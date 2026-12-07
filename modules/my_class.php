@@ -275,20 +275,84 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             </p>
         </div>
 
-        <!-- Quick Summary Pills -->
-        <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-bold bg-white text-[#59443F] border border-[#E8C7C5]/60 shadow-xs">
-                <i class="fa-solid fa-book-open text-[#D6A6A6]"></i>
-                <span><?php echo count($enrolled_subjects); ?> Subjects</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-bold bg-[#F8EEEE] text-[#59443F] border border-[#E8C7C5]/70 shadow-xs">
-                <i class="fa-solid fa-layer-group text-[#D6A6A6]"></i>
-                <span><?php echo number_format($total_enrolled_units, 1); ?> Total Units</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-bold bg-white text-[#59443F] border border-[#E8C7C5]/60 shadow-xs">
-                <i class="fa-regular fa-calendar-check text-[#D6A6A6]"></i>
-                <span><?php echo count($today_schedule); ?> Timetable Items</span>
-            </span>
+        <!-- Quick Summary Pills & Download Calendar (.ics) -->
+        <div class="flex flex-col items-start md:items-end gap-1.5 self-start md:self-auto">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-bold bg-white text-[#59443F] border border-[#E8C7C5]/60 shadow-xs">
+                    <i class="fa-solid fa-book-open text-[#D6A6A6]"></i>
+                    <span><?php echo count($enrolled_subjects); ?> Subjects</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-bold bg-[#F8EEEE] text-[#59443F] border border-[#E8C7C5]/70 shadow-xs">
+                    <i class="fa-solid fa-layer-group text-[#D6A6A6]"></i>
+                    <span><?php echo number_format($total_enrolled_units, 1); ?> Total Units</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-bold bg-white text-[#59443F] border border-[#E8C7C5]/60 shadow-xs">
+                    <i class="fa-regular fa-calendar-check text-[#D6A6A6]"></i>
+                    <span><?php echo count($today_schedule); ?> Timetable Items</span>
+                </span>
+
+                <!-- Download Calendar (.ics) Dropdown Menu -->
+                <div class="relative inline-block" id="myClassExportWrap">
+                    <button type="button"
+                            id="myClassExportToggle"
+                            aria-haspopup="menu"
+                            aria-expanded="false"
+                            aria-controls="myClassExportMenu"
+                            title="Opening the downloaded .ics file automatically adds events and reminders to your phone or computer's built-in calendar"
+                            class="btn-seminary-primary px-3.5 py-2 rounded-2xl text-xs font-bold shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+                        <span>Download Calendar (.ics)</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] opacity-85" aria-hidden="true"></i>
+                    </button>
+                    <div id="myClassExportMenu"
+                         role="menu"
+                         class="hidden absolute right-0 top-full mt-2 w-72 bg-white rounded-2xl border border-[#E8C7C5] shadow-soft-lg p-2 z-50 text-left">
+                        <a href="export_calendar.php?scope=classes&amp;academic_year=<?php echo urlencode($filter_ay); ?>&amp;semester=<?php echo urlencode($filter_sem); ?>"
+                           download="enformasys-calendar.ics"
+                           data-no-loading="1"
+                           role="menuitem"
+                           class="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-[#F8EEEE] text-[#59443F] transition no-underline">
+                            <span class="w-8 h-8 rounded-xl bg-[#F8EEEE] text-[#5c3a31] border border-[#E8C7C5]/60 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-chalkboard-user text-xs"></i>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-extrabold text-[#59443F]">Class Timetable (.ics)</span>
+                                <span class="block text-[11px] font-medium text-[#8B7168]">Weekly recurring lectures &amp; 15-min reminders</span>
+                            </span>
+                        </a>
+                        <a href="export_calendar.php?scope=events&amp;academic_year=<?php echo urlencode($filter_ay); ?>&amp;semester=<?php echo urlencode($filter_sem); ?>"
+                           download="enformasys-calendar.ics"
+                           data-no-loading="1"
+                           role="menuitem"
+                           class="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-[#F8EEEE] text-[#59443F] transition no-underline">
+                            <span class="w-8 h-8 rounded-xl bg-[#F8EEEE] text-[#5c3a31] border border-[#E8C7C5]/60 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-church text-xs"></i>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-extrabold text-[#59443F]">Seminary Events (.ics)</span>
+                                <span class="block text-[11px] font-medium text-[#8B7168]">Retreats, holidays, &amp; 1-hour reminders</span>
+                            </span>
+                        </a>
+                        <a href="export_calendar.php?scope=all&amp;academic_year=<?php echo urlencode($filter_ay); ?>&amp;semester=<?php echo urlencode($filter_sem); ?>"
+                           download="enformasys-calendar.ics"
+                           data-no-loading="1"
+                           role="menuitem"
+                           class="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-[#F8EEEE] text-[#59443F] transition no-underline border-t border-[#E8C7C5]/40 mt-1 pt-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-[#F8EEEE] text-[#5c3a31] border border-[#E8C7C5]/60 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-layer-group text-xs"></i>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-extrabold text-[#59443F]">Complete Calendar (.ics)</span>
+                                <span class="block text-[11px] font-medium text-[#8B7168]">Download both classes &amp; seminary events</span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <p class="text-[11px] font-medium text-[#8B7168] m-0">
+                <i class="fa-solid fa-mobile-screen-button text-[10px] mr-1" aria-hidden="true"></i>
+                Opening the downloaded <code>.ics</code> file automatically adds events &amp; reminders to your device calendar.
+            </p>
         </div>
     </div>
 
@@ -492,6 +556,37 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    // Export Calendar (.ics) dropdown toggle
+    const exportWrap = document.getElementById('myClassExportWrap');
+    const exportToggle = document.getElementById('myClassExportToggle');
+    const exportMenu = document.getElementById('myClassExportMenu');
+    if (exportToggle && exportMenu) {
+        function closeExportMenu() {
+            exportMenu.classList.add('hidden');
+            exportToggle.setAttribute('aria-expanded', 'false');
+        }
+        exportToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = exportMenu.classList.contains('hidden');
+            exportMenu.classList.toggle('hidden', !isHidden);
+            exportToggle.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        });
+        document.addEventListener('click', (e) => {
+            if (exportWrap && !exportWrap.contains(e.target)) closeExportMenu();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeExportMenu();
+        });
+        exportMenu.querySelectorAll('a').forEach(a => {
+            a.addEventListener('click', () => {
+                setTimeout(closeExportMenu, 120);
+                if (typeof window.showToast === 'function') {
+                    window.showToast('Downloading enformasys-calendar.ics — open it to add reminders to your calendar.', 'success', 3500);
+                }
+            });
+        });
+    }
+
     // Utility: HTML Escape
     function escapeHtml(str) {
         if (!str) return '';

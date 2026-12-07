@@ -38,12 +38,17 @@ class ModernMiniCalendar {
     }
 
     renderStructure() {
+        const exportUrl = this.timetableUrl.replace(/timetable\.php(?:.*)?$/, 'export_calendar.php?scope=events');
         this.container.innerHTML = `
             <div class="bg-white rounded-3xl border border-[#E8C7C5]/50 p-5 sm:p-6 shadow-soft font-['Inter',sans-serif]">
                 <!-- Header: Month Title & Subtle Nav Chevrons (Matches Student Calendar) -->
                 <div class="flex items-center justify-between mb-3 gap-2">
                     <h4 class="mc-title font-heading font-extrabold text-sm text-[#59443F] tracking-tight truncate"></h4>
                     <div class="flex items-center gap-1.5 shrink-0">
+                        <a href="${exportUrl}" download="enformasys-calendar.ics" data-no-loading="1" class="mc-export-ics-btn inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-[#59443F] hover:bg-[#462a23] text-white text-[10px] font-bold transition shadow-2xs no-underline" title="Download Calendar (.ics) with 1-hour device reminders">
+                            <i class="fa-solid fa-download text-[9px]"></i>
+                            <span>.ics</span>
+                        </a>
                         <a href="${this.timetableUrl}" class="mc-full-timetable-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs" title="Open Full View Timetable">
                             <i class="fa-solid fa-calendar-days text-[10px] text-[#D6A6A6]"></i>
                             <span class="hidden sm:inline">Full View Timetable</span>

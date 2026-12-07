@@ -249,23 +249,44 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 <div>
                     <h1 class="page-title" style="margin: 0; font-size: 1.5rem; font-weight: 800;"><i class="fas fa-calendar-alt" style="color: #0f766e; margin-right: 0.35rem;"></i> Timetable & Events</h1>
                     <div style="color: #64748b; font-size: 0.85rem; font-weight: 600;">Seminary schedule, liturgy, formation, and academic activities.</div>
+                    <div style="color: #8B7168; font-size: 0.74rem; font-weight: 600; margin-top: 0.25rem;">
+                        <i class="fa-solid fa-bell text-[10px]" style="margin-right: 0.25rem;"></i>
+                        Opening a downloaded <code>.ics</code> file automatically adds events &amp; reminders to your phone or computer&rsquo;s built-in calendar.
+                    </div>
                 </div>
-				<?php if ($can_archive_events) { ?>
-					<div style="display: flex; align-items: center; gap: 0.5rem;">
-						<a href="timetable.php?year=<?php echo (int)$year; ?>&month=<?php echo (int)$month; ?>&archived=<?php echo $show_archived ? 0 : 1; ?>" class="action-btn-secondary" style="font-size: 0.8rem; padding: 0.45rem 0.85rem;">
+				<div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+					<a href="export_calendar.php?scope=<?php echo ($role === 'Student') ? 'all' : 'events'; ?>"
+					   download="enformasys-calendar.ics"
+					   data-no-loading="1"
+					   class="btn-seminary-primary px-3.5 py-2 text-xs"
+					   style="text-decoration: none;"
+					   title="Opening the downloaded .ics file automatically adds events and reminders to your phone or computer's built-in calendar">
+						<i class="fa-solid fa-calendar-arrow-down"></i>
+						<i class="fa-solid fa-download" style="font-size: 0.7rem;"></i>
+						<span>Download Calendar (.ics)</span>
+					</a>
+					<?php if ($role === 'Student') { ?>
+						<a href="export_calendar.php?scope=classes"
+						   download="enformasys-calendar.ics"
+						   data-no-loading="1"
+						   class="action-btn-secondary"
+						   style="font-size: 0.78rem; padding: 0.48rem 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;"
+						   title="Download only your weekly recurring class schedules (.ics) with 15-minute reminders">
+							<i class="fa-solid fa-chalkboard-user"></i>
+							<span>Class Schedule (.ics)</span>
+						</a>
+					<?php } ?>
+					<?php if ($can_archive_events) { ?>
+						<a href="timetable.php?year=<?php echo (int)$year; ?>&month=<?php echo (int)$month; ?>&archived=<?php echo $show_archived ? 0 : 1; ?>" class="action-btn-secondary" style="font-size: 0.8rem; padding: 0.48rem 0.85rem;">
 							<i class="fas fa-archive"></i> <?php echo $show_archived ? 'Show Active' : 'Show Archived'; ?>
 						</a>
-						<?php if (!$show_archived) { ?>
-							<button type="button" id="openAddEventModal" class="action-btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">
-								<i class="fas fa-plus"></i> Add Event
-							</button>
-						<?php } ?>
-					</div>
-				<?php } elseif ($can_add_events && !$show_archived) { ?>
-					<button type="button" id="openAddEventModal" class="action-btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">
-						<i class="fas fa-plus"></i> Add Event
-					</button>
-				<?php } ?>
+					<?php } ?>
+					<?php if ($can_add_events && !$show_archived) { ?>
+						<button type="button" id="openAddEventModal" class="action-btn-primary" style="padding: 0.48rem 0.95rem; font-size: 0.85rem;">
+							<i class="fas fa-plus"></i> Add Event
+						</button>
+					<?php } ?>
+				</div>
             </div>
 
             <?php if (isset($success)) { ?>
@@ -407,6 +428,14 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     </span>
                                 </td>
                                 <td style="white-space: nowrap; text-align: right;">
+                                    <a href="export_calendar.php?event_id=<?php echo (int)$row['id']; ?>"
+                                       download="enformasys-calendar.ics"
+                                       data-no-loading="1"
+                                       class="action-btn-secondary"
+                                       style="padding: 0.3rem 0.6rem; font-size: 0.75rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem;"
+                                       title="Save this event to your phone or computer calendar (.ics)">
+                                        <i class="fas fa-calendar-plus"></i> .ics
+                                    </a>
                                     <button type="button" class="viewEventBtn action-btn-secondary" 
                                         data-event-id="<?php echo (int)$row['id']; ?>"
                                         data-event-title="<?php echo htmlspecialchars($row['event']); ?>"
@@ -502,6 +531,15 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 </div>
 
                 <div class="modal-actions" style="margin-top: 1.25rem;">
+                    <a id="viewEventExportIcs"
+                       href="export_calendar.php"
+                       download="enformasys-calendar.ics"
+                       data-no-loading="1"
+                       class="btn-seminary-primary"
+                       style="padding: 0.45rem 0.85rem; font-size: 0.78rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;"
+                       title="Opening this .ics file adds the event and a 1-hour reminder to your built-in calendar">
+                        <i class="fas fa-calendar-plus"></i> Save to Calendar (.ics)
+                    </a>
                     <button type="button" class="modal-close" data-modal-close>Close</button>
                     <?php if ($can_update_events) { ?>
                         <?php if (!$show_archived) { ?>
@@ -703,6 +741,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         const viewType = document.getElementById('viewEventValueType');
         const viewDate = document.getElementById('viewEventValueDate');
         const viewTime = document.getElementById('viewEventValueTime');
+        const viewExportIcs = document.getElementById('viewEventExportIcs');
         const deleteId = document.getElementById('deleteEventId');
         const openEditFromView = document.getElementById('openEditFromView');
 
@@ -714,6 +753,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             if (viewType) viewType.textContent = ev.type || '';
             if (viewDate) viewDate.textContent = ev.date || '';
             if (viewTime) viewTime.textContent = ev.time || '';
+            if (viewExportIcs && ev.id) {
+                viewExportIcs.href = 'export_calendar.php?event_id=' + encodeURIComponent(ev.id);
+            }
             if (deleteId) deleteId.value = ev.id || '';
             const locSection = document.getElementById('viewEventLocationSection');
             const locEl = document.getElementById('viewEventValueLocation');
