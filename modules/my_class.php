@@ -6,6 +6,7 @@ if (!isset($_SESSION['user']) || ($_SESSION['role'] ?? '') !== 'Student') {
 }
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/access_requests.php';
+require_once __DIR__ . '/../includes/timetable_helpers.php';
 
 $user_id = (int)$_SESSION['user'];
 
@@ -346,33 +347,21 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                 <span class="block text-[11px] font-medium text-[#8B7168]">Download both classes &amp; seminary events</span>
                             </span>
                         </a>
-                        <a href="https://calendar.google.com/calendar/u/0/r/settings/import"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           role="menuitem"
-                           class="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-[#F8EEEE] text-[#59443F] transition no-underline border-t border-[#E8C7C5]/40 mt-1 pt-2.5">
-                            <span class="w-8 h-8 rounded-xl bg-[#F8EEEE] text-[#5c3a31] border border-[#E8C7C5]/60 flex items-center justify-center shrink-0 mt-0.5">
-                                <i class="fa-brands fa-google text-xs"></i>
-                            </span>
-                            <span class="min-w-0">
-                                <span class="block text-xs font-extrabold text-[#59443F]">Open in Google Calendar</span>
-                                <span class="block text-[11px] font-medium text-[#8B7168]">Import downloaded .ics directly (bypasses WPS Office)</span>
-                            </span>
-                        </a>
                     </div>
                 </div>
-                <a href="https://calendar.google.com/calendar/u/0/r/settings/import"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   title="Downloaded .ics opening in WPS Office? Download .ics first, then tap here to import directly into Google Calendar."
-                   class="gcal-action-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-bold bg-white hover:bg-[#F8EEEE] text-[#59443F] border border-[#E8C7C5]/70 shadow-xs transition no-underline">
+                <button type="button"
+                        id="openMyClassGoogleCalModal"
+                        aria-haspopup="dialog"
+                        aria-controls="myClassGoogleCalModal"
+                        title="Pick any enrolled subject for 1-tap Add to Google Calendar or download full .ics"
+                        class="gcal-action-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-bold bg-white hover:bg-[#F8EEEE] text-[#59443F] border border-[#E8C7C5]/70 shadow-xs transition cursor-pointer">
                     <i class="fa-brands fa-google text-[11px]" aria-hidden="true"></i>
-                    <span>Open in Google Calendar</span>
-                </a>
+                    <span>Add to Google Calendar</span>
+                </button>
             </div>
             <p class="text-[11px] font-medium text-[#8B7168] m-0">
                 <i class="fa-solid fa-mobile-screen-button text-[10px] mr-1" aria-hidden="true"></i>
-                Opening a downloaded <code>.ics</code> file adds events &amp; reminders to your device calendar. On Android phones that open <code>.ics</code> in WPS Office, download the file first then tap <strong>Open in Google Calendar</strong> to import it directly.
+                Tap <strong>Add to Google Calendar</strong> on any subject for one-tap recurring class reminders, or <strong>Download Calendar (.ics)</strong> for full-schedule import.
             </p>
         </div>
     </div>
@@ -446,7 +435,16 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         </div>
 
                         <!-- Action Right Section (Vertically Centered) -->
-                        <div class="flex items-center justify-end lg:self-center pt-3 lg:pt-0 border-t lg:border-t-0 border-[#E8C7C5]/30 shrink-0">
+                        <div class="flex flex-wrap items-center justify-end gap-2 lg:self-center pt-3 lg:pt-0 border-t lg:border-t-0 border-[#E8C7C5]/30 shrink-0">
+                            <a href="<?php echo htmlspecialchars(timetable_google_calendar_class_url($subj, $filter_ay, $filter_sem)); ?>"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               data-subject-code="<?php echo htmlspecialchars($code); ?>"
+                               title="Add <?php echo htmlspecialchars($code); ?> weekly schedule to Google Calendar"
+                               class="subject-google-cal-btn gcal-action-btn w-full sm:w-auto px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-[#F8EEEE] text-[#59443F] border border-[#E8C7C5]/70 transition-all shadow-2xs flex items-center justify-center gap-1.5 no-underline shrink-0">
+                                <i class="fa-brands fa-google text-xs" aria-hidden="true"></i>
+                                <span>Google Calendar</span>
+                            </a>
                             <button type="button" 
                                     class="open-edit-subject-btn w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-bold bg-[#E8C7C5] hover:bg-[#D6A6A6] text-[#59443F] border border-[#D6A6A6]/60 transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                                     data-subject-id="<?php echo (int)($subj['subject_id'] ?? 0); ?>"
@@ -575,8 +573,172 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     </div>
 </div>
 
+<!-- ========================================================================= -->
+<!-- GOOGLE CALENDAR QUICK-ADD MODAL (Per-Subject 1-Tap & Bulk .ics Export)    -->
+<!-- ========================================================================= -->
+<div id="myClassGoogleCalModal" data-global-modal="1" class="<?php echo htmlspecialchars(global_modal_overlay_classes('transition-opacity hidden'), ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true" role="dialog" aria-labelledby="myClassGoogleCalTitle">
+    <div class="relative w-full max-w-lg max-h-[88vh] overflow-hidden bg-white rounded-2xl border border-[#E8C7C5] shadow-2xl flex flex-col">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-[#E8C7C5]/40 shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-[#F8EEEE] text-[#59443F] flex items-center justify-center border border-[#E8C7C5]/60">
+                    <i class="fa-brands fa-google text-sm" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <h3 id="myClassGoogleCalTitle" class="font-heading font-extrabold text-sm sm:text-base text-[#59443F]">Add Class to Google Calendar</h3>
+                    <p class="text-[11px] text-[#8B7168] font-medium">Pick a subject for one-tap recurring reminders, or download all classes as <code>.ics</code></p>
+                </div>
+            </div>
+            <button type="button" id="closeMyClassGoogleCalBtn" class="w-8 h-8 rounded-full bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] flex items-center justify-center transition cursor-pointer" aria-label="Close modal">
+                <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-2.5 flex-1">
+            <?php if (empty($enrolled_subjects)): ?>
+                <div class="p-6 text-center rounded-2xl bg-[#F8EEEE]/50 border border-[#E8C7C5]/40 text-xs text-[#8B7168] font-semibold">
+                    No enrolled subjects found for <?php echo htmlspecialchars($filter_ay . ' (' . $filter_sem . ' Sem)'); ?>.
+                </div>
+            <?php else: ?>
+                <?php foreach ($enrolled_subjects as $subj):
+                    $mCode = (string)($subj['subject_code'] ?? 'SUBJ');
+                    $mTitle = (string)($subj['subject_name'] ?? 'Subject');
+                    $mTime = (string)($subj['time'] ?? 'MWF 08:00 AM - 09:30 AM');
+                    $mRoom = (string)($subj['room'] ?? 'TBA');
+                    $mInst = (string)($subj['instructor'] ?? 'TBA / Faculty');
+                    $mUrl = timetable_google_calendar_class_url($subj, $filter_ay, $filter_sem);
+                ?>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-2xl bg-[#F8EEEE]/45 border border-[#E8C7C5]/50" data-gcal-modal-code="<?php echo htmlspecialchars($mCode); ?>">
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-[#59443F] truncate"><?php echo htmlspecialchars($mCode . ': ' . $mTitle); ?></div>
+                        <div class="text-[11px] font-medium text-[#8B7168] mt-0.5 truncate gcal-modal-meta">
+                            <?php echo htmlspecialchars($mTime . ' · ' . $mRoom . ' · ' . $mInst); ?>
+                        </div>
+                    </div>
+                    <a href="<?php echo htmlspecialchars($mUrl); ?>"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="gcal-modal-link btn-seminary-primary px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 inline-flex items-center justify-center gap-1.5 no-underline">
+                        <i class="fa-brands fa-google text-[10px]" aria-hidden="true"></i>
+                        <span>Add to Google Calendar</span>
+                    </a>
+                </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+
+        <div class="px-6 py-3.5 border-t border-[#E8C7C5]/40 bg-[#F8EEEE]/40 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <a href="export_calendar.php?scope=all&amp;academic_year=<?php echo urlencode($filter_ay); ?>&amp;semester=<?php echo urlencode($filter_sem); ?>"
+               download="enformasys-calendar.ics"
+               data-no-loading="1"
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#59443F] hover:bg-[#462a23] text-white shadow-2xs no-underline transition">
+                <i class="fa-solid fa-download text-[10px]" aria-hidden="true"></i>
+                <span>Download Full Schedule (.ics)</span>
+            </a>
+            <button type="button" id="cancelMyClassGoogleCalBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-[#F8EEEE] text-[#59443F] border border-[#E8C7C5]/70 cursor-pointer transition">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    // Google Calendar Quick-Add Modal wiring
+    const gcalQuickBtn = document.getElementById('openMyClassGoogleCalModal');
+    const gcalQuickModal = document.getElementById('myClassGoogleCalModal');
+    const closeGcalQuickBtn = document.getElementById('closeMyClassGoogleCalBtn');
+    const cancelGcalQuickBtn = document.getElementById('cancelMyClassGoogleCalBtn');
+    if (gcalQuickBtn && gcalQuickModal) {
+        const closeGcalModal = () => {
+            gcalQuickModal.classList.add('hidden');
+            gcalQuickModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        };
+        gcalQuickBtn.addEventListener('click', () => {
+            gcalQuickModal.classList.remove('hidden');
+            gcalQuickModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        });
+        if (closeGcalQuickBtn) closeGcalQuickBtn.addEventListener('click', closeGcalModal);
+        if (cancelGcalQuickBtn) cancelGcalQuickBtn.addEventListener('click', closeGcalModal);
+        gcalQuickModal.addEventListener('click', (e) => {
+            if (e.target === gcalQuickModal) closeGcalModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !gcalQuickModal.classList.contains('hidden')) closeGcalModal();
+        });
+    }
+
+    function buildClassGoogleCalUrl(code, name, daysRaw, startRaw, endRaw, room, teacher) {
+        const parseByday = (raw) => {
+            const clean = String(raw || '').toUpperCase().trim();
+            if (!clean || clean === 'MWF') return ['MO', 'WE', 'FR'];
+            if (clean === 'TTH' || clean === 'T/TH' || clean === 'T-TH') return ['TU', 'TH'];
+            if (clean === 'TTHS') return ['TU', 'TH', 'SA'];
+            if (clean === 'MW') return ['MO', 'WE'];
+            if (clean === 'WF') return ['WE', 'FR'];
+            if (clean === 'DAILY' || clean === 'MTWTHF') return ['MO', 'TU', 'WE', 'TH', 'FR'];
+            const map = { MON:'MO', MONDAY:'MO', TUE:'TU', TUES:'TU', TUESDAY:'TU', WED:'WE', WEDNESDAY:'WE', THU:'TH', THUR:'TH', THURS:'TH', THURSDAY:'TH', FRI:'FR', FRIDAY:'FR', SAT:'SA', SATURDAY:'SA', SUN:'SU', SUNDAY:'SU' };
+            const found = {};
+            clean.split(/[\s,\/\-&]+/).forEach((tok) => {
+                if (!tok) return;
+                if (map[tok]) { found[map[tok]] = true; return; }
+                let i = 0;
+                while (i < tok.length) {
+                    const two = tok.slice(i, i + 2);
+                    if (two === 'TH' || two === 'SU' || two === 'SA') { found[two] = true; i += 2; continue; }
+                    const c = tok[i];
+                    if (c === 'M') found.MO = true;
+                    else if (c === 'T') found.TU = true;
+                    else if (c === 'W') found.WE = true;
+                    else if (c === 'R') found.TH = true;
+                    else if (c === 'F') found.FR = true;
+                    else if (c === 'S') found.SA = true;
+                    i++;
+                }
+            });
+            const order = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].filter((d) => found[d]);
+            return order.length ? order : ['MO', 'WE', 'FR'];
+        };
+        const toHHMMSS = (tStr, fallback) => {
+            const m = String(tStr || '').trim().match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
+            if (!m) return fallback;
+            let hh = parseInt(m[1], 10);
+            const mm = parseInt(m[2], 10);
+            const ap = (m[3] || '').toUpperCase();
+            if (ap === 'PM' && hh < 12) hh += 12;
+            if (ap === 'AM' && hh === 12) hh = 0;
+            return String(hh).padStart(2, '0') + String(mm).padStart(2, '0') + '00';
+        };
+        const byDays = parseByday(daysRaw);
+        const isoMap = { SU:0, MO:1, TU:2, WE:3, TH:4, FR:5, SA:6 };
+        const wanted = new Set(byDays.map((d) => isoMap[d]));
+        const now = new Date();
+        let match = now;
+        for (let off = 0; off < 7; off++) {
+            const cand = new Date(now.getFullYear(), now.getMonth(), now.getDate() + off);
+            if (wanted.has(cand.getDay())) { match = cand; break; }
+        }
+        const dateCompact = match.getFullYear() + String(match.getMonth() + 1).padStart(2, '0') + String(match.getDate()).padStart(2, '0');
+        const st = toHHMMSS(startRaw, '080000');
+        let en = toHHMMSS(endRaw, '093000');
+        if (en <= st) {
+            const nh = Math.min(23, parseInt(st.slice(0, 2), 10) + 1);
+            en = String(nh).padStart(2, '0') + st.slice(2, 4) + '00';
+        }
+        const title = `${code}: ${name}`.slice(0, 140);
+        const details = `Teacher: ${teacher || 'TBA / Faculty'}\nSchedule: ${daysRaw}`.slice(0, 350);
+        const loc = String(room || '').slice(0, 100);
+        const recur = `RRULE:FREQ=WEEKLY;BYDAY=${byDays.join(',')}`;
+        return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+            + '&text=' + encodeURIComponent(title)
+            + '&dates=' + dateCompact + 'T' + st + '/' + dateCompact + 'T' + en
+            + '&details=' + encodeURIComponent(details)
+            + (loc ? '&location=' + encodeURIComponent(loc) : '')
+            + '&recur=' + encodeURIComponent(recur)
+            + '&ctz=' + encodeURIComponent('Asia/Manila');
+    }
+
     // Export Calendar (.ics) dropdown toggle
     const exportWrap = document.getElementById('myClassExportWrap');
     const exportToggle = document.getElementById('myClassExportToggle');
@@ -745,6 +907,24 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (timeLabel) timeLabel.textContent = newTime;
                         const teacherLabel = card.querySelector('.subject-teacher-label');
                         if (teacherLabel) teacherLabel.textContent = displayTeacher;
+                        const updatedUrl = buildClassGoogleCalUrl(
+                            updatedCode,
+                            modalSubjectName ? modalSubjectName.value : '',
+                            newDays,
+                            newStart,
+                            newEnd,
+                            newRoom,
+                            displayTeacher
+                        );
+                        const gcalBtn = card.querySelector('.subject-google-cal-btn');
+                        if (gcalBtn) gcalBtn.href = updatedUrl;
+                        const modalRow = document.querySelector(`[data-gcal-modal-code="${updatedCode}"]`);
+                        if (modalRow) {
+                            const modalMeta = modalRow.querySelector('.gcal-modal-meta');
+                            if (modalMeta) modalMeta.textContent = `${newTime} · ${newRoom} · ${displayTeacher}`;
+                            const modalLink = modalRow.querySelector('.gcal-modal-link');
+                            if (modalLink) modalLink.href = updatedUrl;
+                        }
                     }
 
                     if (activeTriggerBtn) {

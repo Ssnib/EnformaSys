@@ -68,107 +68,12 @@ function ics_fold_line(string $line): string
  */
 function ics_parse_byday(string $daysRaw): array
 {
-    $clean = strtoupper(trim($daysRaw));
-    if ($clean === '') {
-        return ['MO', 'WE', 'FR'];
-    }
-
-    $map = [
-        'MON' => 'MO', 'MONDAY' => 'MO',
-        'TUE' => 'TU', 'TUES' => 'TU', 'TUESDAY' => 'TU',
-        'WED' => 'WE', 'WEDNESDAY' => 'WE',
-        'THU' => 'TH', 'THUR' => 'TH', 'THURS' => 'TH', 'THURSDAY' => 'TH',
-        'FRI' => 'FR', 'FRIDAY' => 'FR',
-        'SAT' => 'SA', 'SATURDAY' => 'SA',
-        'SUN' => 'SU', 'SUNDAY' => 'SU',
-    ];
-
-    // Exact multi-day shorthand tokens first
-    if ($clean === 'MWF') return ['MO', 'WE', 'FR'];
-    if ($clean === 'TTH' || $clean === 'T/TH' || $clean === 'T-TH') return ['TU', 'TH'];
-    if ($clean === 'TTHS') return ['TU', 'TH', 'SA'];
-    if ($clean === 'MW') return ['MO', 'WE'];
-    if ($clean === 'WF') return ['WE', 'FR'];
-    if ($clean === 'DAILY' || $clean === 'MTWTHF') return ['MO', 'TU', 'WE', 'TH', 'FR'];
-
-    $days = [];
-    // Tokenize separated words/abbreviations
-    $tokens = preg_split('/[\s,\/\-&]+/', $clean) ?: [];
-    foreach ($tokens as $tok) {
-        if ($tok === '') continue;
-        if (isset($map[$tok])) {
-            $days[$map[$tok]] = $map[$tok];
-            continue;
-        }
-        // Parse compact pattern inside token (e.g., "MTWTHF", "TTH", "MWF")
-        $pos = 0;
-        $tLen = strlen($tok);
-        while ($pos < $tLen) {
-            if (substr($tok, $pos, 2) === 'TH') {
-                $days['TH'] = 'TH';
-                $pos += 2;
-            } elseif (substr($tok, $pos, 2) === 'SU') {
-                $days['SU'] = 'SU';
-                $pos += 2;
-            } elseif (substr($tok, $pos, 2) === 'SA') {
-                $days['SA'] = 'SA';
-                $pos += 2;
-            } else {
-                $c = $tok[$pos];
-                if ($c === 'M') $days['MO'] = 'MO';
-                elseif ($c === 'T') $days['TU'] = 'TU';
-                elseif ($c === 'W') $days['WE'] = 'WE';
-                elseif ($c === 'R') $days['TH'] = 'TH';
-                elseif ($c === 'F') $days['FR'] = 'FR';
-                elseif ($c === 'S') $days['SA'] = 'SA';
-                $pos++;
-            }
-        }
-    }
-
-    if (empty($days)) {
-        return ['MO', 'WE', 'FR'];
-    }
-
-    $ordered = [];
-    foreach (['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'] as $wk) {
-        if (isset($days[$wk])) {
-            $ordered[] = $wk;
-        }
-    }
-    return $ordered;
+    return timetable_parse_byday($daysRaw);
 }
 
-/**
- * Finds the first YYYYMMDD date on or after $anchorDate matching one of $byDays.
- *
- * @param string[] $byDays
- */
 function ics_first_matching_date(string $anchorDate, array $byDays): string
 {
-    $isoMap = [
-        'MO' => 1, 'TU' => 2, 'WE' => 3, 'TH' => 4,
-        'FR' => 5, 'SA' => 6, 'SU' => 7,
-    ];
-    $wanted = [];
-    foreach ($byDays as $bd) {
-        if (isset($isoMap[$bd])) {
-            $wanted[$isoMap[$bd]] = true;
-        }
-    }
-    if (empty($wanted)) {
-        return date('Ymd', strtotime($anchorDate) ?: time());
-    }
-
-    $baseTs = strtotime($anchorDate) ?: time();
-    for ($offset = 0; $offset < 7; $offset++) {
-        $ts = strtotime("+{$offset} days", $baseTs);
-        $dow = (int)date('N', $ts);
-        if (isset($wanted[$dow])) {
-            return date('Ymd', $ts);
-        }
-    }
-    return date('Ymd', $baseTs);
+    return timetable_first_matching_date($anchorDate, $byDays);
 }
 
 /**

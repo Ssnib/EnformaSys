@@ -239,6 +239,10 @@ if (!$show_archived) {
 }
 $stmt_upcoming->execute();
 $result = $stmt_upcoming->get_result();
+$upcoming_rows = [];
+while ($result && ($uRow = $result->fetch_assoc())) {
+    $upcoming_rows[] = $uRow;
+}
 ?>
 <?php
 $pageTitle = 'Timetable';
@@ -251,7 +255,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     <div style="color: #64748b; font-size: 0.85rem; font-weight: 600;">Seminary schedule, liturgy, formation, and academic activities.</div>
                     <div style="color: #8B7168; font-size: 0.74rem; font-weight: 600; margin-top: 0.25rem;">
                         <i class="fa-solid fa-bell text-[10px]" style="margin-right: 0.25rem;"></i>
-                        Opening a downloaded <code>.ics</code> file adds events &amp; reminders to your built-in calendar. On Android phones that open <code>.ics</code> with WPS Office, tap <strong>Open in Google Calendar</strong> after downloading to import directly.
+                        Tap <strong>Add to Google Calendar</strong> on any event for instant 1-tap reminders, or <strong>Download Calendar (.ics)</strong> for full-schedule import.
                     </div>
                 </div>
 				<div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
@@ -260,7 +264,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 					   data-no-loading="1"
 					   class="btn-seminary-primary px-3.5 py-2 text-xs"
 					   style="text-decoration: none;"
-					   title="Opening the downloaded .ics file automatically adds events and reminders to your phone or computer's built-in calendar">
+					   title="Download full calendar (.ics) with built-in device reminders">
 						<i class="fa-solid fa-calendar-arrow-down"></i>
 						<i class="fa-solid fa-download" style="font-size: 0.7rem;"></i>
 						<span>Download Calendar (.ics)</span>
@@ -276,15 +280,14 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 							<span>Class Schedule (.ics)</span>
 						</a>
 					<?php } ?>
-					<a href="https://calendar.google.com/calendar/u/0/r/settings/import"
-					   target="_blank"
-					   rel="noopener noreferrer"
-					   class="action-btn-secondary gcal-action-btn"
-					   style="font-size: 0.78rem; padding: 0.48rem 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;"
-					   title="Open Google Calendar Import directly in your browser (helpful if Android opens .ics files in WPS Office)">
+					<button type="button"
+					        id="openGoogleCalQuickBtn"
+					        class="action-btn-secondary gcal-action-btn"
+					        style="font-size: 0.78rem; padding: 0.48rem 0.85rem; display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer;"
+					        title="Pick any upcoming seminary event for 1-tap Add to Google Calendar">
 						<i class="fa-brands fa-google"></i>
-						<span>Open in Google Calendar</span>
-					</a>
+						<span>Add to Google Calendar</span>
+					</button>
 					<?php if ($can_archive_events) { ?>
 						<a href="timetable.php?year=<?php echo (int)$year; ?>&month=<?php echo (int)$month; ?>&archived=<?php echo $show_archived ? 0 : 1; ?>" class="action-btn-secondary" style="font-size: 0.8rem; padding: 0.48rem 0.85rem;">
 							<i class="fas fa-archive"></i> <?php echo $show_archived ? 'Show Active' : 'Show Archived'; ?>
@@ -411,7 +414,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             </tr>
                         </thead>
                         <tbody>
-                            <?php while ($row = $result->fetch_assoc()) {
+                            <?php foreach ($upcoming_rows as $row) {
                                 $row_end_disp = !empty($row['end_time']) ? (' – ' . date('h:i A', strtotime($row['end_time']))) : '';
                                 $row_time_range = date('h:i A', strtotime($row['time'])) . $row_end_disp;
                                 $row_end_input = !empty($row['end_time']) ? substr((string)$row['end_time'], 0, 5) : date('H:i', min(86399, strtotime('1970-01-01 ' . substr((string)$row['time'], 0, 8)) + 3600));
@@ -733,6 +736,56 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     </div>
     <?php } ?>
 
+    <div class="modal" id="googleCalQuickModal" aria-hidden="true">
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="googleCalQuickTitle" style="max-width: 580px;">
+            <div class="modal-header">
+                <div class="modal-title" id="googleCalQuickTitle"><i class="fa-brands fa-google"></i> Add Event to Google Calendar</div>
+                <button type="button" class="modal-close" data-modal-close aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="font-size: 0.82rem; color: #64748b; margin-bottom: 0.85rem; font-weight: 600;">
+                    Tap any event below to add it directly to Google Calendar on mobile or desktop, or download the full <code>.ics</code> file for bulk import.
+                </div>
+                <div style="max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6rem;">
+                    <?php if (empty($upcoming_rows)) { ?>
+                        <div class="empty-state" style="padding: 1.25rem; text-align: center; border-radius: 0.75rem;">
+                            No upcoming seminary events scheduled yet.
+                        </div>
+                    <?php } else { foreach ($upcoming_rows as $gRow) {
+                        $gEndDisp = !empty($gRow['end_time']) ? (' – ' . date('h:i A', strtotime($gRow['end_time']))) : '';
+                        $gTimeDisp = !empty($gRow['time']) ? (date('h:i A', strtotime($gRow['time'])) . $gEndDisp) : 'All Day';
+                        $gLoc = trim((string)($gRow['location'] ?? ''));
+                        $gMeta = date('M d, Y', strtotime((string)$gRow['date'])) . ' · ' . $gTimeDisp . ($gLoc !== '' ? ' · ' . $gLoc : '');
+                    ?>
+                        <div class="minimal-card" style="padding: 0.75rem 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+                            <div style="min-width: 0; flex: 1 1 200px;">
+                                <div style="font-weight: 800; font-size: 0.9rem; color: #0f172a;"><?php echo htmlspecialchars((string)$gRow['event']); ?></div>
+                                <div style="font-size: 0.76rem; color: #64748b; margin-top: 0.15rem;"><?php echo htmlspecialchars($gMeta); ?></div>
+                            </div>
+                            <a href="<?php echo htmlspecialchars(timetable_google_calendar_url($gRow)); ?>"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="btn-seminary-primary"
+                               style="padding: 0.42rem 0.8rem; font-size: 0.75rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap;">
+                                <i class="fa-brands fa-google"></i> Add Event
+                            </a>
+                        </div>
+                    <?php } } ?>
+                </div>
+                <div class="modal-actions" style="margin-top: 1.1rem; justify-content: space-between; flex-wrap: wrap;">
+                    <a href="export_calendar.php?scope=<?php echo ($role === 'Student') ? 'all' : 'events'; ?>"
+                       download="enformasys-calendar.ics"
+                       data-no-loading="1"
+                       class="btn-seminary-primary"
+                       style="padding: 0.48rem 0.9rem; font-size: 0.78rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;">
+                        <i class="fa-solid fa-download"></i> Download Full Schedule (.ics)
+                    </a>
+                    <button type="button" class="modal-close" data-modal-close>Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
     (function () {
         function openModal(modal, focusEl) {
@@ -805,17 +858,30 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             const detailLines = [];
             if (ev.type) detailLines.push('Category: ' + ev.type);
             if (ev.note) detailLines.push(ev.note);
-            detailLines.push('Exported from EnformaSys Seminary Portal');
+            detailLines.push('EnformaSys Seminary Portal');
 
-            const params = new URLSearchParams({
-                action: 'TEMPLATE',
-                text: ev.title || 'Seminary Event',
-                ctz: 'Asia/Manila',
-                details: detailLines.join('\n'),
-            });
-            if (datesParam) params.set('dates', datesParam);
-            if (ev.location) params.set('location', ev.location);
-            return 'https://calendar.google.com/calendar/render?' + params.toString();
+            const titleSafe = String(ev.title || 'Seminary Event').trim().slice(0, 140);
+            const locSafe = String(ev.location || '').trim().slice(0, 100);
+            const makeUrl = function (det) {
+                const p = [
+                    'action=TEMPLATE',
+                    'text=' + encodeURIComponent(titleSafe),
+                ];
+                if (datesParam) p.push('dates=' + datesParam);
+                if (det) p.push('details=' + encodeURIComponent(det));
+                if (locSafe) p.push('location=' + encodeURIComponent(locSafe));
+                p.push('ctz=' + encodeURIComponent('Asia/Manila'));
+                return 'https://calendar.google.com/calendar/render?' + p.join('&');
+            };
+
+            let url = makeUrl(detailLines.join('\n').slice(0, 420));
+            if (url.length > 1450) {
+                url = makeUrl(detailLines.join('\n').slice(0, 140));
+            }
+            if (url.length > 1450) {
+                url = makeUrl('');
+            }
+            return url;
         }
 
         function setCurrentEvent(ev) {
@@ -1116,9 +1182,19 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             }
         }
 
+        const gcalQuickBtn = document.getElementById('openGoogleCalQuickBtn');
+        const gcalQuickModal = document.getElementById('googleCalQuickModal');
+        if (gcalQuickBtn && gcalQuickModal) {
+            wireClose(gcalQuickModal, gcalQuickBtn);
+            gcalQuickBtn.addEventListener('click', function () {
+                const closeBtn = gcalQuickModal.querySelector('[data-modal-close]');
+                openModal(gcalQuickModal, closeBtn);
+            });
+        }
+
         document.addEventListener('keydown', function (e) {
             if (e.key !== 'Escape') return;
-            [viewModal, editModal, addModal].forEach(function (m) {
+            [viewModal, editModal, addModal, gcalQuickModal].forEach(function (m) {
                 if (m && m.classList.contains('open')) {
                     closeModal(m);
                 }
