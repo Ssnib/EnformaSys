@@ -784,9 +784,9 @@ if ($total_enrolled_units <= 0) {
                             October 2026
                         </h4>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <a href="export_calendar.php?scope=all" download="enformasys-calendar.ics" data-no-loading="1" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#59443F] hover:bg-[#462a23] text-white text-[10px] font-bold transition shadow-2xs no-underline" title="Download Calendar (.ics) — Opening the file adds events & reminders to your built-in device calendar">
+                            <a href="export_calendar.php?scope=all" download="enformasys-calendar.ics" data-no-loading="1" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#59443F] hover:bg-[#462a23] text-white text-[10px] font-bold transition shadow-2xs no-underline" title="Download Calendar (.ics) — Opening this file adds seminary events &amp; reminders to your phone or computer's built-in calendar">
                                 <i class="fa-solid fa-download text-[9px]"></i>
-                                <span>.ics</span>
+                                <span>Download Calendar (.ics)</span>
                             </a>
                             <a href="timetable.php" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs" title="Open Full View Timetable">
                                 <i class="fa-solid fa-calendar-days text-[10px] text-[#D6A6A6]"></i>

@@ -14,6 +14,8 @@ require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/timetable_helpers.php';
 require_once __DIR__ . '/../includes/access_requests.php';
 
+date_default_timezone_set('Asia/Manila');
+
 /**
  * Escapes RFC 5545 TEXT property values.
  */
@@ -177,6 +179,7 @@ function ics_first_matching_date(string $anchorDate, array $byDays): string
  *   dtstamp:string,
  *   dtstart:string,
  *   dtend:string,
+ *   all_day?:bool,
  *   summary:string,
  *   description?:string,
  *   location?:string,
@@ -189,12 +192,13 @@ function ics_first_matching_date(string $anchorDate, array $byDays): string
  */
 function ics_build_vevent_lines(array $ev): array
 {
+    $isAllDay = !empty($ev['all_day']);
     $lines = [
         'BEGIN:VEVENT',
         'UID:' . $ev['uid'],
         'DTSTAMP:' . $ev['dtstamp'],
-        'DTSTART;TZID=Asia/Manila:' . $ev['dtstart'],
-        'DTEND;TZID=Asia/Manila:' . $ev['dtend'],
+        ($isAllDay ? 'DTSTART;VALUE=DATE:' : 'DTSTART;TZID=Asia/Manila:') . $ev['dtstart'],
+        ($isAllDay ? 'DTEND;VALUE=DATE:' : 'DTEND;TZID=Asia/Manila:') . $ev['dtend'],
     ];
     if (!empty($ev['rrule'])) {
         $lines[] = 'RRULE:' . $ev['rrule'];
@@ -210,7 +214,7 @@ function ics_build_vevent_lines(array $ev): array
         $lines[] = 'CATEGORIES:' . ics_escape_text($ev['categories']);
     }
     $lines[] = 'STATUS:CONFIRMED';
-    $lines[] = 'TRANSP:OPAQUE';
+    $lines[] = 'TRANSP:' . ($isAllDay ? 'TRANSPARENT' : 'OPAQUE');
     $lines[] = 'BEGIN:VALARM';
     $lines[] = 'ACTION:DISPLAY';
     $lines[] = 'TRIGGER:' . $ev['alarm_trigger'];
@@ -218,6 +222,56 @@ function ics_build_vevent_lines(array $ev): array
     $lines[] = 'END:VALARM';
     $lines[] = 'END:VEVENT';
     return $lines;
+}
+
+/**
+ * Convert a timetable database row into RFC 5545 VEVENT lines, supporting
+ * both timed (Asia/Manila) and all-day (VALUE=DATE) events.
+ *
+ * @param array<string, mixed> $row
+ * @return string[]
+ */
+function ics_build_timetable_event_lines(array $row, string $dtstamp, string $sourceNote): array
+{
+    $rawDate = (string)$row['date'];
+    $dateCompact = date('Ymd', strtotime($rawDate));
+    $rawTime = trim((string)($row['time'] ?? ''));
+    $rawEndTime = trim((string)($row['end_time'] ?? ''));
+
+    $startNorm = $rawTime !== '' ? timetable_normalize_time($rawTime) : null;
+    $endNormRaw = $rawEndTime !== '' ? timetable_normalize_time($rawEndTime) : null;
+    $isAllDay = ($startNorm === null || ($startNorm === '00:00:00' && $endNormRaw === null));
+
+    if ($isAllDay) {
+        $dtstart = $dateCompact;
+        $dtend = date('Ymd', strtotime($rawDate . ' +1 day'));
+    } else {
+        $endNorm = timetable_effective_end_time($startNorm, $row['end_time'] ?? null);
+        $dtstart = $dateCompact . 'T' . str_replace(':', '', $startNorm);
+        $dtend = $dateCompact . 'T' . str_replace(':', '', $endNorm);
+    }
+
+    $title = trim((string)($row['event'] ?? 'Seminary Event'));
+    $type = trim((string)($row['type'] ?? 'Event'));
+    $note = trim((string)($row['note'] ?? ''));
+    $descParts = [];
+    if ($type !== '') $descParts[] = 'Category: ' . $type;
+    if ($note !== '') $descParts[] = $note;
+    $descParts[] = $sourceNote;
+
+    return ics_build_vevent_lines([
+        'uid' => 'enformasys-event-' . (int)$row['id'] . '@enformasys.local',
+        'dtstamp' => $dtstamp,
+        'dtstart' => $dtstart,
+        'dtend' => $dtend,
+        'all_day' => $isAllDay,
+        'summary' => $title,
+        'location' => trim((string)($row['location'] ?? '')),
+        'description' => implode("\n", $descParts),
+        'categories' => $type,
+        'alarm_trigger' => '-PT1H',
+        'alarm_description' => 'Upcoming Seminary Event in 1 hour: ' . $title,
+    ]);
 }
 
 $role = (string)($_SESSION['role'] ?? '');
@@ -278,32 +332,10 @@ if ($eventId > 0) {
         exit;
     }
 
-    $dateCompact = date('Ymd', strtotime((string)$row['date']));
-    $startNorm = timetable_normalize_time((string)($row['time'] ?? '08:00:00')) ?: '08:00:00';
-    $endNorm = timetable_effective_end_time($startNorm, $row['end_time'] ?? null);
-    $startCompact = str_replace(':', '', $startNorm);
-    $endCompact = str_replace(':', '', $endNorm);
-
-    $title = trim((string)($row['event'] ?? 'Seminary Event'));
-    $type = trim((string)($row['type'] ?? 'Event'));
-    $note = trim((string)($row['note'] ?? ''));
-    $descParts = [];
-    if ($type !== '') $descParts[] = 'Category: ' . $type;
-    if ($note !== '') $descParts[] = $note;
-    $descParts[] = 'Exported from EnformaSys Seminary Portal';
-
-    $veventLines = array_merge($veventLines, ics_build_vevent_lines([
-        'uid' => 'enformasys-event-' . (int)$row['id'] . '@enformasys.local',
-        'dtstamp' => $dtstamp,
-        'dtstart' => $dateCompact . 'T' . $startCompact,
-        'dtend' => $dateCompact . 'T' . $endCompact,
-        'summary' => $title,
-        'location' => trim((string)($row['location'] ?? '')),
-        'description' => implode("\n", $descParts),
-        'categories' => $type,
-        'alarm_trigger' => '-PT1H',
-        'alarm_description' => 'Upcoming Seminary Event in 1 hour: ' . $title,
-    ]));
+    $veventLines = array_merge(
+        $veventLines,
+        ics_build_timetable_event_lines($row, $dtstamp, 'Exported from EnformaSys Seminary Portal')
+    );
 } else {
     // 2. Seminary Events Export (`scope=events` or `scope=all`)
     if ($scope === 'events' || $scope === 'all') {
@@ -342,32 +374,10 @@ if ($eventId > 0) {
             $stEv->execute();
             $resEv = $stEv->get_result();
             while ($resEv && ($row = $resEv->fetch_assoc())) {
-                $dateCompact = date('Ymd', strtotime((string)$row['date']));
-                $startNorm = timetable_normalize_time((string)($row['time'] ?? '08:00:00')) ?: '08:00:00';
-                $endNorm = timetable_effective_end_time($startNorm, $row['end_time'] ?? null);
-                $startCompact = str_replace(':', '', $startNorm);
-                $endCompact = str_replace(':', '', $endNorm);
-
-                $title = trim((string)($row['event'] ?? 'Seminary Event'));
-                $type = trim((string)($row['type'] ?? 'Event'));
-                $note = trim((string)($row['note'] ?? ''));
-                $descParts = [];
-                if ($type !== '') $descParts[] = 'Category: ' . $type;
-                if ($note !== '') $descParts[] = $note;
-                $descParts[] = 'EnformaSys Seminary Calendar';
-
-                $veventLines = array_merge($veventLines, ics_build_vevent_lines([
-                    'uid' => 'enformasys-event-' . (int)$row['id'] . '@enformasys.local',
-                    'dtstamp' => $dtstamp,
-                    'dtstart' => $dateCompact . 'T' . $startCompact,
-                    'dtend' => $dateCompact . 'T' . $endCompact,
-                    'summary' => $title,
-                    'location' => trim((string)($row['location'] ?? '')),
-                    'description' => implode("\n", $descParts),
-                    'categories' => $type,
-                    'alarm_trigger' => '-PT1H',
-                    'alarm_description' => 'Upcoming Seminary Event in 1 hour: ' . $title,
-                ]));
+                $veventLines = array_merge(
+                    $veventLines,
+                    ics_build_timetable_event_lines($row, $dtstamp, 'EnformaSys Seminary Calendar')
+                );
             }
             $stEv->close();
         }
@@ -529,7 +539,7 @@ if ($scope === 'classes' && $eventId <= 0) {
 $lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//EnformaSys//Littleway College Seminary Calendar//EN',
+    'PRODID:-//EnformaSys//Seminary Calendar//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'X-WR-CALNAME:' . ics_escape_text($calendarTitle),
