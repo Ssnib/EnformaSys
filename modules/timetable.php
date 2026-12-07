@@ -251,7 +251,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     <div style="color: #64748b; font-size: 0.85rem; font-weight: 600;">Seminary schedule, liturgy, formation, and academic activities.</div>
                     <div style="color: #8B7168; font-size: 0.74rem; font-weight: 600; margin-top: 0.25rem;">
                         <i class="fa-solid fa-bell text-[10px]" style="margin-right: 0.25rem;"></i>
-                        Opening a downloaded <code>.ics</code> file automatically adds events &amp; reminders to your phone or computer&rsquo;s built-in calendar.
+                        Opening a downloaded <code>.ics</code> file adds events &amp; reminders to your built-in calendar. On Android phones that open <code>.ics</code> with WPS Office, tap <strong>Open in Google Calendar</strong> after downloading to import directly.
                     </div>
                 </div>
 				<div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
@@ -276,6 +276,15 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 							<span>Class Schedule (.ics)</span>
 						</a>
 					<?php } ?>
+					<a href="https://calendar.google.com/calendar/u/0/r/settings/import"
+					   target="_blank"
+					   rel="noopener noreferrer"
+					   class="action-btn-secondary gcal-action-btn"
+					   style="font-size: 0.78rem; padding: 0.48rem 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;"
+					   title="Open Google Calendar Import directly in your browser (helpful if Android opens .ics files in WPS Office)">
+						<i class="fa-brands fa-google"></i>
+						<span>Open in Google Calendar</span>
+					</a>
 					<?php if ($can_archive_events) { ?>
 						<a href="timetable.php?year=<?php echo (int)$year; ?>&month=<?php echo (int)$month; ?>&archived=<?php echo $show_archived ? 0 : 1; ?>" class="action-btn-secondary" style="font-size: 0.8rem; padding: 0.48rem 0.85rem;">
 							<i class="fas fa-archive"></i> <?php echo $show_archived ? 'Show Active' : 'Show Archived'; ?>
@@ -327,8 +336,6 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         <a href="timetable.php" class="pill-btn <?php echo ($year === (int)date('Y') && $month === (int)date('n')) ? 'active' : ''; ?>" aria-label="Go to current month">Today</a>
                         <a href="timetable.php?year=<?php echo $next_year; ?>&month=<?php echo $next_month; ?>" class="pill-btn" aria-label="Next month">Next <i class="fas fa-chevron-right text-xs"></i></a>
                     </div>
-                </div>
-			<?php } ?>
                 </div>
                 <div class="calendar-weekdays">
                     <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
@@ -387,6 +394,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     ?>
                 </div>
             </div>
+            <?php } ?>
 
             <div class="minimal-card">
                 <div class="minimal-toolbar">
@@ -435,6 +443,14 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                        style="padding: 0.3rem 0.6rem; font-size: 0.75rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem;"
                                        title="Save this event to your phone or computer calendar (.ics)">
                                         <i class="fas fa-calendar-plus"></i> .ics
+                                    </a>
+                                    <a href="<?php echo htmlspecialchars(timetable_google_calendar_url($row)); ?>"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="action-btn-secondary gcal-action-btn"
+                                       style="padding: 0.3rem 0.6rem; font-size: 0.75rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem;"
+                                       title="Add this event directly to Google Calendar with one tap">
+                                        <i class="fa-brands fa-google"></i> Google
                                     </a>
                                     <button type="button" class="viewEventBtn action-btn-secondary" 
                                         data-event-id="<?php echo (int)$row['id']; ?>"
@@ -530,7 +546,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     <div id="viewEventValueNote" style="font-size: 0.95rem; color: #334155; margin-top: 0.25rem;"></div>
                 </div>
 
-                <div class="modal-actions" style="margin-top: 1.25rem;">
+                <div class="modal-actions" style="margin-top: 1.25rem; flex-wrap: wrap;">
                     <a id="viewEventExportIcs"
                        href="export_calendar.php"
                        download="enformasys-calendar.ics"
@@ -539,6 +555,15 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                        style="padding: 0.45rem 0.85rem; font-size: 0.78rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;"
                        title="Opening this .ics file adds the event and a 1-hour reminder to your built-in calendar">
                         <i class="fas fa-calendar-plus"></i> Save to Calendar (.ics)
+                    </a>
+                    <a id="viewEventGoogleCal"
+                       href="https://calendar.google.com/calendar/render?action=TEMPLATE"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="action-btn-secondary gcal-action-btn"
+                       style="padding: 0.45rem 0.85rem; font-size: 0.78rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;"
+                       title="Add this event directly to Google Calendar with one tap">
+                        <i class="fa-brands fa-google"></i> Add to Google Calendar
                     </a>
                     <button type="button" class="modal-close" data-modal-close>Close</button>
                     <?php if ($can_update_events) { ?>
@@ -742,10 +767,56 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         const viewDate = document.getElementById('viewEventValueDate');
         const viewTime = document.getElementById('viewEventValueTime');
         const viewExportIcs = document.getElementById('viewEventExportIcs');
+        const viewGoogleCal = document.getElementById('viewEventGoogleCal');
         const deleteId = document.getElementById('deleteEventId');
         const openEditFromView = document.getElementById('openEditFromView');
 
         let currentEvent = null;
+
+        function buildGoogleCalendarUrl(ev) {
+            const rawDate = (ev.date || '').replace(/[^0-9]/g, '');
+            const compactDate = rawDate.length === 8 ? rawDate : '';
+            const normHHMM = function (t) {
+                const m = String(t || '').trim().match(/^(\d{2}):(\d{2})/);
+                return m ? (m[1] + m[2] + '00') : '';
+            };
+            const st = normHHMM(ev.start_time);
+            let en = normHHMM(ev.end_time);
+            let datesParam = '';
+            if (compactDate) {
+                if (st && st !== '000000') {
+                    if (!en || en <= st) {
+                        const hh = parseInt(st.slice(0, 2), 10);
+                        const mm = st.slice(2, 4);
+                        en = String(Math.min(23, hh + 1)).padStart(2, '0') + mm + '00';
+                    }
+                    datesParam = compactDate + 'T' + st + '/' + compactDate + 'T' + en;
+                } else {
+                    const y = parseInt(compactDate.slice(0, 4), 10);
+                    const mo = parseInt(compactDate.slice(4, 6), 10) - 1;
+                    const da = parseInt(compactDate.slice(6, 8), 10);
+                    const nextDay = new Date(y, mo, da + 1);
+                    const nextStr = nextDay.getFullYear()
+                        + String(nextDay.getMonth() + 1).padStart(2, '0')
+                        + String(nextDay.getDate()).padStart(2, '0');
+                    datesParam = compactDate + '/' + nextStr;
+                }
+            }
+            const detailLines = [];
+            if (ev.type) detailLines.push('Category: ' + ev.type);
+            if (ev.note) detailLines.push(ev.note);
+            detailLines.push('Exported from EnformaSys Seminary Portal');
+
+            const params = new URLSearchParams({
+                action: 'TEMPLATE',
+                text: ev.title || 'Seminary Event',
+                ctz: 'Asia/Manila',
+                details: detailLines.join('\n'),
+            });
+            if (datesParam) params.set('dates', datesParam);
+            if (ev.location) params.set('location', ev.location);
+            return 'https://calendar.google.com/calendar/render?' + params.toString();
+        }
 
         function setCurrentEvent(ev) {
             currentEvent = ev;
@@ -755,6 +826,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             if (viewTime) viewTime.textContent = ev.time || '';
             if (viewExportIcs && ev.id) {
                 viewExportIcs.href = 'export_calendar.php?event_id=' + encodeURIComponent(ev.id);
+            }
+            if (viewGoogleCal) {
+                viewGoogleCal.href = buildGoogleCalendarUrl(ev);
             }
             if (deleteId) deleteId.value = ev.id || '';
             const locSection = document.getElementById('viewEventLocationSection');

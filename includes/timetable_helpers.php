@@ -328,3 +328,58 @@ function timetable_mark_notifications_read(mysqli $conn, int $user_id, array $ev
     }
     return $marked;
 }
+
+/**
+ * Build a 1-tap "Add to Google Calendar" URL (calendar.google.com/calendar/render?action=TEMPLATE)
+ * for a single timetable event row using Asia/Manila timezone, with all-day date support.
+ *
+ * @param array<string, mixed> $row
+ */
+function timetable_google_calendar_url(array $row): string {
+    $rawDate = trim((string)($row['date'] ?? ''));
+    if ($rawDate === '' || strtotime($rawDate) === false) {
+        $rawDate = date('Y-m-d');
+    }
+    $dateCompact = date('Ymd', strtotime($rawDate));
+    $rawTime = trim((string)($row['time'] ?? ''));
+    $rawEndTime = trim((string)($row['end_time'] ?? ''));
+
+    $startNorm = $rawTime !== '' ? timetable_normalize_time($rawTime) : null;
+    $endNormRaw = $rawEndTime !== '' ? timetable_normalize_time($rawEndTime) : null;
+    $isAllDay = ($startNorm === null || ($startNorm === '00:00:00' && $endNormRaw === null));
+
+    if ($isAllDay) {
+        $datesParam = $dateCompact . '/' . date('Ymd', strtotime($rawDate . ' +1 day'));
+    } else {
+        $endNorm = timetable_effective_end_time($startNorm, $row['end_time'] ?? null);
+        $datesParam = $dateCompact . 'T' . str_replace(':', '', $startNorm)
+            . '/' . $dateCompact . 'T' . str_replace(':', '', $endNorm);
+    }
+
+    $title = trim((string)($row['event'] ?? 'Seminary Event'));
+    $type = trim((string)($row['type'] ?? 'Event'));
+    $note = trim((string)($row['note'] ?? ''));
+    $loc = trim((string)($row['location'] ?? ''));
+
+    $details = [];
+    if ($type !== '') {
+        $details[] = 'Category: ' . $type;
+    }
+    if ($note !== '') {
+        $details[] = $note;
+    }
+    $details[] = 'Exported from EnformaSys Seminary Portal';
+
+    $params = [
+        'action' => 'TEMPLATE',
+        'text' => $title,
+        'dates' => $datesParam,
+        'ctz' => 'Asia/Manila',
+        'details' => implode("\n", $details),
+    ];
+    if ($loc !== '') {
+        $params['location'] = $loc;
+    }
+
+    return 'https://calendar.google.com/calendar/render?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+}

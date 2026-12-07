@@ -3752,7 +3752,141 @@ html[data-theme="dark"] .page-link.active {
     color: #181210 !important;
 }
 
-/* 7. Final Light-Paper Fortress for Official Statements of Account (SOA) */
+/* 7. Timetable / FullCalendar Grid & Evaluation Card Headers in Dark Mode */
+html[data-theme="dark"] .minimal-card.calendar,
+html[data-theme="dark"] .calendar,
+html[data-theme="dark"] .fc,
+html[data-theme="dark"] .fc .fc-view-harness,
+html[data-theme="dark"] .fc .fc-scrollgrid {
+    background: #1b1817 !important;
+    border-color: rgba(245, 240, 236, 0.10) !important;
+    color: #f5f0ec !important;
+}
+
+html[data-theme="dark"] .calendar-weekdays,
+html[data-theme="dark"] .fc .fc-col-header,
+html[data-theme="dark"] .fc .fc-col-header-cell,
+html[data-theme="dark"] .fc .fc-scrollgrid-section-header th,
+html[data-theme="dark"] .fc th.fc-col-header-cell {
+    background: #231f1d !important;
+    border-color: rgba(245, 240, 236, 0.10) !important;
+}
+
+html[data-theme="dark"] .calendar-weekdays div,
+html[data-theme="dark"] .fc .fc-col-header-cell-cushion,
+html[data-theme="dark"] .fc .fc-scrollgrid-section-header th {
+    color: #d6cdc6 !important;
+}
+
+html[data-theme="dark"] .calendar-grid,
+html[data-theme="dark"] .fc .fc-daygrid-body,
+html[data-theme="dark"] .fc .fc-scrollgrid-sync-table {
+    background: #1b1817 !important;
+    border-color: rgba(245, 240, 236, 0.10) !important;
+}
+
+html[data-theme="dark"] .calendar-day,
+html[data-theme="dark"] .fc td,
+html[data-theme="dark"] .fc th,
+html[data-theme="dark"] .fc .fc-daygrid-day {
+    background: #1b1817 !important;
+    border-color: rgba(245, 240, 236, 0.10) !important;
+}
+
+html[data-theme="dark"] .calendar-day.muted,
+html[data-theme="dark"] .fc .fc-day-other,
+html[data-theme="dark"] .fc .fc-day-disabled {
+    background: #161312 !important;
+    color: #7a706a !important;
+}
+
+html[data-theme="dark"] .calendar-day-number,
+html[data-theme="dark"] .fc .fc-daygrid-day-number {
+    color: #f5f0ec !important;
+}
+
+html[data-theme="dark"] .calendar-day.muted .calendar-day-number,
+html[data-theme="dark"] .fc .fc-day-other .fc-daygrid-day-number,
+html[data-theme="dark"] .fc .fc-day-disabled .fc-daygrid-day-number {
+    color: #7a706a !important;
+}
+
+html[data-theme="dark"] .calendar-day.today,
+html[data-theme="dark"] .fc .fc-day-today {
+    background: rgba(201, 138, 107, 0.12) !important;
+    outline-color: rgba(201, 138, 107, 0.55) !important;
+}
+
+html[data-theme="dark"] .calendar-event {
+    background: rgba(201, 138, 107, 0.18) !important;
+    border-color: rgba(201, 138, 107, 0.34) !important;
+    color: #f5f0ec !important;
+}
+
+html[data-theme="dark"] .calendar-event:hover {
+    background: rgba(201, 138, 107, 0.28) !important;
+}
+
+html[data-theme="dark"] .calendar-event .meta,
+html[data-theme="dark"] .calendar-more {
+    color: #d6cdc6 !important;
+}
+
+/* Muted leading/trailing days in compact dashboard calendar grids */
+html[data-theme="dark"] #calendarDaysGrid > div[class*="text-[#8B7168]/30"],
+html[data-theme="dark"] .ac-days-grid > div[class*="text-[#8B7168]/30"],
+html[data-theme="dark"] .mc-grid > div[class*="text-[#8B7168]/30"] {
+    color: #7a706a !important;
+}
+
+html[data-theme="dark"] #appShell main .eval-history-header,
+html[data-theme="dark"] #appShell main [class*="bg-gradient-to-"][class*="from-white"],
+html[data-theme="dark"] #appShell main [class*="bg-gradient-to-"][class*="from-\[\#F8EEEE\]"],
+html[data-theme="dark"] #appShell main [class*="bg-gradient-to-"][class*="from-\[\#E8C7C5\]"],
+html[data-theme="dark"] [data-global-modal="1"] [class*="bg-gradient-to-"][class*="from-white"],
+html[data-theme="dark"] #appShell main .data-card-header[style*="linear-gradient"] {
+    background-image: linear-gradient(135deg, #27211e 0%, #1b1817 100%) !important;
+    background-color: #1b1817 !important;
+    border-bottom-color: rgba(245, 240, 236, 0.10) !important;
+    color: #f5f0ec !important;
+}
+
+html[data-theme="dark"] .data-card-header {
+    background: linear-gradient(135deg, #27211e 0%, #1b1817 100%) !important;
+}
+
+html[data-theme="dark"] #appShell main .eval-history-header h3,
+html[data-theme="dark"] #appShell main [class*="bg-gradient-to-"][class*="from-white"] h3,
+html[data-theme="dark"] #appShell main [class*="bg-gradient-to-"][class*="from-\[\#F8EEEE\]"] h3 {
+    color: #f5f0ec !important;
+}
+
+html[data-theme="dark"] #appShell main .eval-history-header p,
+html[data-theme="dark"] #appShell main [class*="bg-gradient-to-"][class*="from-white"] p,
+html[data-theme="dark"] #appShell main [class*="bg-gradient-to-"][class*="from-\[\#F8EEEE\]"] p {
+    color: #b8aea7 !important;
+}
+
+html[data-theme="dark"] #myClassExportMenu,
+html[data-theme="dark"] #appShell main .gcal-action-btn {
+    background-color: #231f1d !important;
+    border-color: rgba(245, 240, 236, 0.14) !important;
+    color: #f5f0ec !important;
+}
+
+html[data-theme="dark"] #appShell main .gcal-action-btn:hover {
+    background-color: #2e2825 !important;
+    border-color: rgba(201, 138, 107, 0.45) !important;
+}
+
+html[data-theme="dark"] #appShell main code {
+    background-color: rgba(245, 240, 236, 0.08) !important;
+    color: #f3c6ae !important;
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.35rem;
+}
+
+/* 8. Final Light-Paper Fortress for Official Statements of Account (SOA) */
 html[data-theme="dark"] .soa-document,
 html[data-theme="dark"] .soa-document-sheet {
     color-scheme: only light;

@@ -346,12 +346,33 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                 <span class="block text-[11px] font-medium text-[#8B7168]">Download both classes &amp; seminary events</span>
                             </span>
                         </a>
+                        <a href="https://calendar.google.com/calendar/u/0/r/settings/import"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           role="menuitem"
+                           class="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-[#F8EEEE] text-[#59443F] transition no-underline border-t border-[#E8C7C5]/40 mt-1 pt-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-[#F8EEEE] text-[#5c3a31] border border-[#E8C7C5]/60 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-brands fa-google text-xs"></i>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-extrabold text-[#59443F]">Open in Google Calendar</span>
+                                <span class="block text-[11px] font-medium text-[#8B7168]">Import downloaded .ics directly (bypasses WPS Office)</span>
+                            </span>
+                        </a>
                     </div>
                 </div>
+                <a href="https://calendar.google.com/calendar/u/0/r/settings/import"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   title="Downloaded .ics opening in WPS Office? Download .ics first, then tap here to import directly into Google Calendar."
+                   class="gcal-action-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-bold bg-white hover:bg-[#F8EEEE] text-[#59443F] border border-[#E8C7C5]/70 shadow-xs transition no-underline">
+                    <i class="fa-brands fa-google text-[11px]" aria-hidden="true"></i>
+                    <span>Open in Google Calendar</span>
+                </a>
             </div>
             <p class="text-[11px] font-medium text-[#8B7168] m-0">
                 <i class="fa-solid fa-mobile-screen-button text-[10px] mr-1" aria-hidden="true"></i>
-                Opening the downloaded <code>.ics</code> file automatically adds events &amp; reminders to your device calendar.
+                Opening a downloaded <code>.ics</code> file adds events &amp; reminders to your device calendar. On Android phones that open <code>.ics</code> in WPS Office, download the file first then tap <strong>Open in Google Calendar</strong> to import it directly.
             </p>
         </div>
     </div>

@@ -428,7 +428,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
                 <!-- Academic Evaluation History Table Card -->
                 <div class="bg-white rounded-2xl border border-[#E8C7C5]/50 shadow-soft overflow-hidden">
-                    <div class="px-6 py-5 border-b border-[#E8C7C5]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-white to-[#F8EEEE]/30">
+                    <div class="eval-history-header px-6 py-5 border-b border-[#E8C7C5]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-white to-[#F8EEEE]/30">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-[#F8EEEE] text-[#59443F] flex items-center justify-center text-base border border-[#E8C7C5]/60 shadow-xs">
                                 <i class="fa-solid fa-graduation-cap text-[#8B7168]"></i>
@@ -592,7 +592,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
                 <!-- Spiritual Evaluation History Table Card -->
                 <div class="bg-white rounded-2xl border border-[#E8C7C5]/50 shadow-soft overflow-hidden">
-                    <div class="px-6 py-5 border-b border-[#E8C7C5]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-white to-[#F8EEEE]/30">
+                    <div class="eval-history-header px-6 py-5 border-b border-[#E8C7C5]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-white to-[#F8EEEE]/30">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-[#F8EEEE] text-[#59443F] flex items-center justify-center text-base border border-[#E8C7C5]/60 shadow-xs">
                                 <i class="fa-solid fa-hands-praying text-[#8B7168]"></i>
@@ -738,7 +738,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
                 <!-- Human Evaluation History Table Card -->
                 <div class="bg-white rounded-2xl border border-[#E8C7C5]/50 shadow-soft overflow-hidden">
-                    <div class="px-6 py-5 border-b border-[#E8C7C5]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-white to-[#F8EEEE]/30">
+                    <div class="eval-history-header px-6 py-5 border-b border-[#E8C7C5]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-white to-[#F8EEEE]/30">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-[#F8EEEE] text-[#59443F] flex items-center justify-center text-base border border-[#E8C7C5]/60 shadow-xs">
                                 <i class="fa-solid fa-user-check text-[#8B7168]"></i>
@@ -884,7 +884,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
                 <!-- Pastoral Evaluation History Table Card -->
                 <div class="bg-white rounded-2xl border border-[#E8C7C5]/50 shadow-soft overflow-hidden">
-                    <div class="px-6 py-5 border-b border-[#E8C7C5]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-white to-[#F8EEEE]/30">
+                    <div class="eval-history-header px-6 py-5 border-b border-[#E8C7C5]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-white to-[#F8EEEE]/30">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-[#F8EEEE] text-[#59443F] flex items-center justify-center text-base border border-[#E8C7C5]/60 shadow-xs">
                                 <i class="fa-solid fa-hands-holding-circle text-[#8B7168]"></i>

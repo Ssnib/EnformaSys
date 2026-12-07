@@ -779,14 +779,18 @@ if ($total_enrolled_units <= 0) {
                 <!-- 2. Clean, Minimalist Monthly Calendar Widget (Read-Only) -->
                 <div class="bg-white rounded-3xl border border-[#E8C7C5]/50 p-5 sm:p-6 shadow-soft">
                     <!-- Calendar Header -->
-                    <div class="flex items-center justify-between mb-3 gap-2">
+                    <div class="flex flex-wrap items-center justify-between mb-3 gap-2">
                         <h4 id="calendarMonthYear" class="font-heading font-extrabold text-sm text-[#59443F] tracking-tight">
                             October 2026
                         </h4>
-                        <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
                             <a href="export_calendar.php?scope=all" download="enformasys-calendar.ics" data-no-loading="1" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#59443F] hover:bg-[#462a23] text-white text-[10px] font-bold transition shadow-2xs no-underline" title="Download Calendar (.ics) — Opening this file adds seminary events &amp; reminders to your phone or computer's built-in calendar">
                                 <i class="fa-solid fa-download text-[9px]"></i>
                                 <span>Download Calendar (.ics)</span>
+                            </a>
+                            <a href="https://calendar.google.com/calendar/u/0/r/settings/import" target="_blank" rel="noopener noreferrer" class="gcal-action-btn inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs no-underline" title="Open Google Calendar Import directly (helpful if Android opens .ics files in WPS Office)" aria-label="Open in Google Calendar">
+                                <i class="fa-brands fa-google text-[9px]"></i>
+                                <span class="hidden sm:inline">Google</span>
                             </a>
                             <a href="timetable.php" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs" title="Open Full View Timetable">
                                 <i class="fa-solid fa-calendar-days text-[10px] text-[#D6A6A6]"></i>

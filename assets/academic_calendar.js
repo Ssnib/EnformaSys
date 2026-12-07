@@ -132,10 +132,14 @@ class AcademicCalendar {
                         <h4 class="ac-month-label font-heading font-extrabold text-sm text-[#59443F] tracking-tight truncate"></h4>
                         <span class="ac-event-count text-[10px] font-semibold text-[#8B7168]"></span>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
+                    <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
                         <a href="${exportUrl}" download="enformasys-calendar.ics" data-no-loading="1" class="ac-export-ics-btn inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-[#59443F] hover:bg-[#462a23] text-white text-[10px] font-bold transition shadow-2xs no-underline" title="Download Calendar (.ics) — Opening this file adds seminary events &amp; 1-hour reminders to your phone or computer's built-in calendar" aria-label="Download Calendar (.ics)">
                             <i class="fa-solid fa-download text-[9px]"></i>
                             <span>Download Calendar (.ics)</span>
+                        </a>
+                        <a href="https://calendar.google.com/calendar/u/0/r/settings/import" target="_blank" rel="noopener noreferrer" class="gcal-action-btn inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs no-underline" title="Open Google Calendar Import directly (helpful if Android opens .ics files in WPS Office)" aria-label="Open in Google Calendar">
+                            <i class="fa-brands fa-google text-[9px]"></i>
+                            <span class="hidden 2xl:inline">Google</span>
                         </a>
                         <a href="${this.timetableUrl}" class="ac-full-timetable-btn inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs" title="Open Full View Timetable">
                             <i class="fa-solid fa-calendar-days text-[10px] text-[#D6A6A6]"></i>
