@@ -563,21 +563,21 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     </td>
                                     <td class="px-4 py-4 text-center whitespace-nowrap tabular-nums">
                                         <?php if ($row_unlocked): ?>
-                                            <?php echo $eval['prelim'] !== null ? '<span class="font-semibold">' . htmlspecialchars(number_format((float)$eval['prelim'], 2)) . '</span>' : '<span class="text-[#8B7168] font-bold">—</span>'; ?>
+                                            <?php echo $eval['prelim'] !== null ? '<span class="font-semibold">' . htmlspecialchars(afms_format_grade($eval['prelim'])) . '</span>' : '<span class="text-[#8B7168] font-bold">—</span>'; ?>
                                         <?php else: ?>
                                             <span class="text-xs text-[#8B7168] opacity-60"><i class="fa-solid fa-lock text-[10px] text-amber-500"></i></span>
                                         <?php endif; ?>
                                     </td>
                                     <td class="px-4 py-4 text-center whitespace-nowrap tabular-nums">
                                         <?php if ($row_unlocked): ?>
-                                            <?php echo $eval['midterm'] !== null ? '<span class="font-semibold">' . htmlspecialchars(number_format((float)$eval['midterm'], 2)) . '</span>' : '<span class="text-[#8B7168] font-bold">—</span>'; ?>
+                                            <?php echo $eval['midterm'] !== null ? '<span class="font-semibold">' . htmlspecialchars(afms_format_grade($eval['midterm'])) . '</span>' : '<span class="text-[#8B7168] font-bold">—</span>'; ?>
                                         <?php else: ?>
                                             <span class="text-xs text-[#8B7168] opacity-60"><i class="fa-solid fa-lock text-[10px] text-amber-500"></i></span>
                                         <?php endif; ?>
                                     </td>
                                     <td class="px-4 py-4 text-center whitespace-nowrap tabular-nums">
                                         <?php if ($row_unlocked): ?>
-                                            <?php echo $eval['final'] !== null ? '<span class="font-semibold">' . htmlspecialchars(number_format((float)$eval['final'], 2)) . '</span>' : '<span class="text-[#8B7168] font-bold">—</span>'; ?>
+                                            <?php echo $eval['final'] !== null ? '<span class="font-semibold">' . htmlspecialchars(afms_format_grade($eval['final'])) . '</span>' : '<span class="text-[#8B7168] font-bold">—</span>'; ?>
                                         <?php else: ?>
                                             <span class="text-xs text-[#8B7168] opacity-60"><i class="fa-solid fa-lock text-[10px] text-amber-500"></i></span>
                                         <?php endif; ?>
@@ -586,7 +586,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         <?php if ($row_unlocked): ?>
                                             <?php if ($eval['grade'] !== null): ?>
                                                 <span class="font-extrabold text-[#59443F] tabular-nums">
-                                                    <?php echo htmlspecialchars(number_format((float)$eval['grade'], 2)); ?>
+                                                    <?php echo htmlspecialchars(afms_format_grade($eval['grade'])); ?>
                                                 </span>
                                             <?php else: ?>
                                                 <span class="text-[#8B7168] font-bold">—</span>
@@ -624,7 +624,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                 </td>
                                 <td class="px-4 py-3.5 text-center font-extrabold tabular-nums">
                                     <?php if ($is_whole_term_unlocked): ?>
-                                        <?php echo $term_simple_average !== null ? htmlspecialchars(number_format((float)$term_simple_average, 2)) : '—'; ?>
+                                        <?php echo htmlspecialchars(afms_format_grade($term_simple_average)); ?>
                                     <?php else: ?>
                                         <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8B7168]">
                                             <i class="fa-solid fa-lock text-[10px] text-amber-500"></i> Locked
@@ -692,7 +692,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     <td class="px-6 py-4 text-[#8B7168]"><?php echo htmlspecialchars((string)$r['semester']); ?></td>
                                     <td class="px-6 py-4 font-semibold text-[#59443F] tabular-nums">
                                         <?php if ($hist_unlocked): ?>
-                                            <?php echo $r['term_average'] === null ? '-' : htmlspecialchars(number_format((float)$r['term_average'], 2)); ?>
+                                            <?php echo $r['term_average'] === null ? '-' : htmlspecialchars(afms_format_grade($r['term_average'], '-')); ?>
                                         <?php else: ?>
                                             <span class="inline-flex items-center gap-1.5 text-xs text-[#8B7168]">
                                                 <i class="fa-solid fa-lock text-[10px] text-amber-500"></i> Locked
@@ -701,7 +701,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     </td>
                                     <td class="px-6 py-4 font-bold text-[#59443F] tabular-nums">
                                         <?php if ($hist_unlocked): ?>
-                                            <?php echo $r['cumulative_average'] === null ? '-' : htmlspecialchars(number_format((float)$r['cumulative_average'], 2)); ?>
+                                            <?php echo $r['cumulative_average'] === null ? '-' : htmlspecialchars(afms_format_grade($r['cumulative_average'], '-')); ?>
                                         <?php else: ?>
                                             <span class="inline-flex items-center gap-1.5 text-xs text-[#8B7168]">
                                                 <i class="fa-solid fa-lock text-[10px] text-amber-500"></i> Locked

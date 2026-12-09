@@ -280,7 +280,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                             <?php echo htmlspecialchars($r['year_level']); ?>
                                         </td>
                                         <td class="py-3.5 px-5 whitespace-nowrap text-center font-bold text-gray-900 tabular-nums">
-                                            <?php echo $r['average'] !== null ? htmlspecialchars(number_format((float)$r['average'], 2)) : '<span class="text-gray-400 font-medium">—</span>'; ?>
+                                            <?php echo $r['average'] !== null ? htmlspecialchars(afms_format_grade($r['average'])) : '<span class="text-gray-400 font-medium">—</span>'; ?>
                                         </td>
                                         <td class="py-3.5 px-5 whitespace-nowrap text-right">
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold <?php echo htmlspecialchars($r['badge_class']); ?>">

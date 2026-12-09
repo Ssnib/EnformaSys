@@ -234,7 +234,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                                 $badgeClass = $isPass ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-800 border-rose-200';
                                             ?>
                                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black border <?php echo $badgeClass; ?>">
-                                                    <?php echo htmlspecialchars(number_format($score, 2)) . ($isPct ? '%' : ''); ?>
+                                                    <?php echo htmlspecialchars(afms_format_grade($score)) . ($isPct ? '%' : ''); ?>
                                                 </span>
                                             <?php endif; ?>
                                         </td>

@@ -677,16 +677,16 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     </td>
                                     <td style="padding: 0.9rem 0.75rem;"><span class="badge badge-primary"><?php echo (float)($row['units'] ?? 0) == (int)($row['units'] ?? 0) ? (int)($row['units'] ?? 0) : number_format((float)($row['units'] ?? 0), 1); ?></span></td>
                                     <td style="padding: 0.9rem 0.65rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums;">
-                                        <?php echo $eval_row['prelim'] !== null ? htmlspecialchars(number_format((float)$eval_row['prelim'], 2)) : '<span style="color:#D6A6A6;">—</span>'; ?>
+                                        <?php echo $eval_row['prelim'] !== null ? htmlspecialchars(afms_format_grade($eval_row['prelim'])) : '<span style="color:#D6A6A6;">—</span>'; ?>
                                     </td>
                                     <td style="padding: 0.9rem 0.65rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums;">
-                                        <?php echo $eval_row['midterm'] !== null ? htmlspecialchars(number_format((float)$eval_row['midterm'], 2)) : '<span style="color:#D6A6A6;">—</span>'; ?>
+                                        <?php echo $eval_row['midterm'] !== null ? htmlspecialchars(afms_format_grade($eval_row['midterm'])) : '<span style="color:#D6A6A6;">—</span>'; ?>
                                     </td>
                                     <td style="padding: 0.9rem 0.65rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums;">
-                                        <?php echo $eval_row['final'] !== null ? htmlspecialchars(number_format((float)$eval_row['final'], 2)) : '<span style="color:#D6A6A6;">—</span>'; ?>
+                                        <?php echo $eval_row['final'] !== null ? htmlspecialchars(afms_format_grade($eval_row['final'])) : '<span style="color:#D6A6A6;">—</span>'; ?>
                                     </td>
                                     <td style="padding: 0.9rem 0.75rem; text-align: center; color: #0f172a; font-weight: 800; font-variant-numeric: tabular-nums;">
-                                        <?php echo $eval_row['grade'] !== null ? htmlspecialchars(number_format((float)$eval_row['grade'], 2)) : '<span style="color:#D6A6A6;">—</span>'; ?>
+                                        <?php echo $eval_row['grade'] !== null ? htmlspecialchars(afms_format_grade($eval_row['grade'])) : '<span style="color:#D6A6A6;">—</span>'; ?>
                                     </td>
                                     <td style="padding: 0.9rem 1rem;">
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold <?php echo htmlspecialchars($eval_row['badge_class']); ?>">
@@ -829,7 +829,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                                            name="grades[<?php echo $sid; ?>][prelim]" 
                                                            class="term-grade-input prelim-grade-input" 
                                                            min="0" max="100" step="0.01" 
-                                                           value="<?php echo $init_eval['prelim'] !== null ? htmlspecialchars(number_format((float)$init_eval['prelim'], 2, '.', '')) : ''; ?>" 
+                                                           value="<?php echo htmlspecialchars(afms_format_grade($init_eval['prelim'], '')); ?>" 
                                                            placeholder="—"
                                                            <?php echo ($is_item_locked || $is_dropped_init) ? ($is_item_locked ? 'readonly disabled' : 'disabled') : ''; ?>
                                                            style="width: 88px; padding: 0.45rem 0.5rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid <?php echo ($is_item_locked || $is_dropped_init) ? '#e2e8f0' : '#cbd5e1'; ?>; border-radius: 8px; font-size: 0.9rem; <?php echo ($is_item_locked || $is_dropped_init) ? 'opacity: 0.65; cursor: not-allowed;' : ''; ?>">
@@ -839,7 +839,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                                            name="grades[<?php echo $sid; ?>][midterm]" 
                                                            class="term-grade-input midterm-grade-input" 
                                                            min="0" max="100" step="0.01" 
-                                                           value="<?php echo $init_eval['midterm'] !== null ? htmlspecialchars(number_format((float)$init_eval['midterm'], 2, '.', '')) : ''; ?>" 
+                                                           value="<?php echo htmlspecialchars(afms_format_grade($init_eval['midterm'], '')); ?>" 
                                                            placeholder="—"
                                                            <?php echo ($is_item_locked || $is_dropped_init) ? ($is_item_locked ? 'readonly disabled' : 'disabled') : ''; ?>
                                                            style="width: 88px; padding: 0.45rem 0.5rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid <?php echo ($is_item_locked || $is_dropped_init) ? '#e2e8f0' : '#cbd5e1'; ?>; border-radius: 8px; font-size: 0.9rem; <?php echo ($is_item_locked || $is_dropped_init) ? 'opacity: 0.65; cursor: not-allowed;' : ''; ?>">
@@ -849,14 +849,14 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                                            name="grades[<?php echo $sid; ?>][final]" 
                                                            class="term-grade-input final-grade-input" 
                                                            min="0" max="100" step="0.01" 
-                                                           value="<?php echo $init_eval['final'] !== null ? htmlspecialchars(number_format((float)$init_eval['final'], 2, '.', '')) : ''; ?>" 
+                                                           value="<?php echo htmlspecialchars(afms_format_grade($init_eval['final'], '')); ?>" 
                                                            placeholder="—"
                                                            <?php echo ($is_item_locked || $is_dropped_init) ? ($is_item_locked ? 'readonly disabled' : 'disabled') : ''; ?>
                                                            style="width: 88px; padding: 0.45rem 0.5rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid <?php echo ($is_item_locked || $is_dropped_init) ? '#e2e8f0' : '#cbd5e1'; ?>; border-radius: 8px; font-size: 0.9rem; <?php echo ($is_item_locked || $is_dropped_init) ? 'opacity: 0.65; cursor: not-allowed;' : ''; ?>">
                                                 </td>
                                                 <td class="py-3.5 px-3 text-center align-middle">
                                                     <span class="row-computed-grade font-black text-base tabular-nums text-[#59443F]">
-                                                        <?php echo $init_eval['grade'] !== null ? htmlspecialchars(number_format((float)$init_eval['grade'], 2)) : '—'; ?>
+                                                        <?php echo htmlspecialchars(afms_format_grade($init_eval['grade'])); ?>
                                                     </span>
                                                 </td>
                                                 <td class="py-3.5 px-4 align-middle">
@@ -923,8 +923,8 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         </div>
 
         <!-- Modal: Assign / Edit Subject Teacher -->
-        <div id="assignTeacherModal" style="display: none; position: fixed; inset: 0; background: rgba(89, 68, 63, 0.5); backdrop-filter: blur(4px); z-index: 10050; align-items: center; justify-content: center; padding: 1.25rem;">
-            <div style="background: #ffffff; border-radius: 1.5rem; width: 100%; max-width: 520px; box-shadow: 0 20px 45px -10px rgba(89, 68, 63, 0.25); overflow: hidden; border: 1px solid rgba(232, 199, 197, 0.7);">
+        <div id="assignTeacherModal" data-global-modal="1" style="display: none; position: fixed; inset: 0; background: rgba(89, 68, 63, 0.5); backdrop-filter: blur(4px); z-index: 10050; align-items: center; justify-content: center; padding: 1.25rem;">
+            <div class="global-modal-panel" style="background: #ffffff; border-radius: 1.5rem; width: 100%; max-width: 520px; box-shadow: 0 20px 45px -10px rgba(89, 68, 63, 0.25); overflow: hidden; border: 1px solid rgba(232, 199, 197, 0.7);">
                 <!-- Modal Header -->
                 <div style="padding: 1.25rem 1.75rem; background: #F8EEEE; border-bottom: 1px solid rgba(232, 199, 197, 0.6); display: flex; justify-content: space-between; align-items: center;">
                     <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #59443F; display: flex; align-items: center; gap: 0.5rem;">
@@ -984,10 +984,10 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         </div>
 
         <!-- Modal: Request to Edit Grades (Directed to Registrar) -->
-        <div id="requestEditModal" style="display: none; position: fixed; inset: 0; background: rgba(89, 68, 63, 0.5); backdrop-filter: blur(4px); z-index: 10060; align-items: center; justify-content: center; padding: 1.25rem;">
-            <div style="background: #ffffff; border-radius: 1.5rem; width: 100%; max-width: 540px; box-shadow: 0 20px 45px -10px rgba(89, 68, 63, 0.25); overflow: hidden; border: 1px solid rgba(232, 199, 197, 0.7);">
+        <div id="requestEditModal" data-global-modal="1" style="display: none; position: fixed; inset: 0; background: rgba(89, 68, 63, 0.5); backdrop-filter: blur(4px); z-index: 10060; align-items: center; justify-content: center; padding: 1.25rem;">
+            <div class="global-modal-panel" style="background: #ffffff; border-radius: 1.5rem; width: 100%; max-width: 540px; box-shadow: 0 20px 45px -10px rgba(89, 68, 63, 0.25); overflow: hidden; border: 1px solid rgba(232, 199, 197, 0.7);">
                 <!-- Modal Header -->
-                <div style="padding: 1.25rem 1.75rem; background: #fef2f2; border-bottom: 1px solid #fecaca; display: flex; justify-content: space-between; align-items: center;">
+                <div class="enforma-modal-danger-header" style="padding: 1.25rem 1.75rem; background: #fef2f2; border-bottom: 1px solid #fecaca; display: flex; justify-content: space-between; align-items: center;">
                     <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #991b1b; display: flex; align-items: center; gap: 0.5rem;">
                         <i class="fas fa-lock-open" style="color: #ef4444;"></i> Request Grade Edit Permission
                     </h3>
@@ -1001,7 +1001,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     <input type="hidden" name="academic_year" value="<?php echo htmlspecialchars($filter_academic_year); ?>">
                     <input type="hidden" name="semester" value="<?php echo htmlspecialchars($filter_semester); ?>">
 
-                    <div style="margin-bottom: 1rem; padding: 0.75rem 1rem; background: #F8EEEE; border-radius: 0.75rem; border: 1px solid #E8C7C5; font-size: 0.825rem; color: #59443F; display: flex; align-items: center; gap: 0.65rem;">
+                    <div class="enforma-modal-info-box" style="margin-bottom: 1rem; padding: 0.75rem 1rem; background: #F8EEEE; border-radius: 0.75rem; border: 1px solid #E8C7C5; font-size: 0.825rem; color: #59443F; display: flex; align-items: center; gap: 0.65rem;">
                         <i class="fas fa-shield-alt text-[#8B7168]" style="font-size: 1.25rem;"></i>
                         <div>
                             Submitting to the <strong>Office of the Registrar</strong> for <strong><?php echo htmlspecialchars($display_name); ?></strong> (<?php echo htmlspecialchars($filter_academic_year . ' · ' . $filter_semester); ?>).
@@ -1259,6 +1259,13 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 return { remark: '', rating: null, cls: 'bg-slate-100 text-slate-500' };
             }
 
+            function formatGradeDisplay(val) {
+                if (val === null || val === undefined || val === '' || isNaN(Number(val))) return '—';
+                const rounded = Math.round((Number(val) + Number.EPSILON) * 100) / 100;
+                if (Math.abs(rounded) < 0.005) return '0';
+                return parseFloat(rounded.toFixed(2)).toString();
+            }
+
             function styleRemarkBadge(row, outcome) {
                 const remarksInput = row.querySelector('.row-remarks-input');
                 const badgeEl = row.querySelector('.row-remarks-badge');
@@ -1267,7 +1274,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
                 if (remarksInput) remarksInput.value = remark;
                 if (computedEl) {
-                    computedEl.textContent = outcome.rating !== null ? outcome.rating.toFixed(2) : '—';
+                    computedEl.textContent = formatGradeDisplay(outcome.rating);
                 }
 
                 if (badgeEl) {
@@ -1324,7 +1331,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 if (gradedCountEl) gradedCountEl.textContent = completeCount;
                 const avgEl = document.getElementById('modalTermAverage');
                 if (avgEl) {
-                    avgEl.textContent = gradeCount > 0 ? (gradeSum / gradeCount).toFixed(2) : '—';
+                    avgEl.textContent = gradeCount > 0 ? formatGradeDisplay(gradeSum / gradeCount) : '—';
                 }
             }
 

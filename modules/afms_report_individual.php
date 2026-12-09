@@ -220,11 +220,11 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         <div style="color: var(--text-secondary); font-size: 0.85rem;"><?php echo htmlspecialchars((string)$row['subject_name']); ?></div>
                                     </td>
                                     <td><span class="badge badge-primary tabular-nums"><?php echo (float)$row['units'] == (int)$row['units'] ? (int)$row['units'] : number_format((float)$row['units'], 1); ?></span></td>
-                                    <td class="text-center tabular-nums"><?php echo $row['prelim_grade'] === null ? '—' : htmlspecialchars(number_format((float)$row['prelim_grade'], 2)); ?></td>
-                                    <td class="text-center tabular-nums"><?php echo $row['midterm_grade'] === null ? '—' : htmlspecialchars(number_format((float)$row['midterm_grade'], 2)); ?></td>
-                                    <td class="text-center tabular-nums"><?php echo $row['final_grade'] === null ? '—' : htmlspecialchars(number_format((float)$row['final_grade'], 2)); ?></td>
+                                    <td class="text-center tabular-nums"><?php echo $row['prelim_grade'] === null ? '—' : htmlspecialchars(afms_format_grade($row['prelim_grade'])); ?></td>
+                                    <td class="text-center tabular-nums"><?php echo $row['midterm_grade'] === null ? '—' : htmlspecialchars(afms_format_grade($row['midterm_grade'])); ?></td>
+                                    <td class="text-center tabular-nums"><?php echo $row['final_grade'] === null ? '—' : htmlspecialchars(afms_format_grade($row['final_grade'])); ?></td>
                                     <td class="text-center tabular-nums" style="font-weight: 800;">
-                                        <?php echo $row['resolved_final_grade'] !== null ? htmlspecialchars(number_format((float)$row['resolved_final_grade'], 2)) : '—'; ?>
+                                        <?php echo $row['resolved_final_grade'] !== null ? htmlspecialchars(afms_format_grade($row['resolved_final_grade'])) : '—'; ?>
                                     </td>
                                     <td><?php echo htmlspecialchars((string)$row['status']); ?></td>
                                     <td><?php echo htmlspecialchars((string)($row['remarks'] ?? '')); ?></td>
@@ -238,8 +238,8 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             <div class="card print:bg-white print:shadow-none print:break-inside-avoid" style="margin-top: 1rem;">
                 <h3 style="margin-bottom: 0.75rem;"><i class="fas fa-graduation-cap"></i> Final Grade Summary</h3>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1.5rem;">
-                    <div><span style="color:#64748b; font-weight: 900;">Term General Average:</span> <?php echo $term_general_avg !== null ? htmlspecialchars(number_format((float)$term_general_avg, 2)) : '-'; ?></div>
-                    <div><span style="color:#64748b; font-weight: 900;">Cumulative General Average:</span> <?php echo $cumulative_general_avg !== null ? htmlspecialchars(number_format((float)$cumulative_general_avg, 2)) : '-'; ?></div>
+                    <div><span style="color:#64748b; font-weight: 900;">Term General Average:</span> <?php echo $term_general_avg !== null ? htmlspecialchars(afms_format_grade($term_general_avg)) : '-'; ?></div>
+                    <div><span style="color:#64748b; font-weight: 900;">Cumulative General Average:</span> <?php echo $cumulative_general_avg !== null ? htmlspecialchars(afms_format_grade($cumulative_general_avg)) : '-'; ?></div>
                     <div><span style="color:#64748b; font-weight: 900;">Performance Standing:</span> <?php echo htmlspecialchars($performance_standing); ?></div>
                     <div><span style="color:#64748b; font-weight: 900;">Growth Indicator:</span> <?php echo htmlspecialchars($growth_status); ?><?php echo $growth_percentage !== null ? " (" . ($growth_percentage > 0 ? '+' : '') . htmlspecialchars(number_format((float)$growth_percentage, 2)) . "%)" : ''; ?></div>
                 </div>

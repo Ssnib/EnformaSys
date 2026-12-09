@@ -716,7 +716,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     </div>
                     <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                         <div style="font-size: 0.9rem; color: #334155; font-weight: 600;">
-                            Average: <strong style="font-size: 1.1rem; font-variant-numeric: tabular-nums; color: <?php echo $avg_color; ?>;"><?php echo $avg !== null ? htmlspecialchars(number_format($avg, 2)) : '—'; ?></strong>
+                            Average: <strong style="font-size: 1.1rem; font-variant-numeric: tabular-nums; color: <?php echo $avg_color; ?>;"><?php echo $avg !== null ? htmlspecialchars(afms_format_grade($avg)) : '—'; ?></strong>
                         </div>
                         <?php if ($can_edit) { ?>
                         <a href="afms_student_record.php?student_id=<?php echo (int)$group['student_id']; ?>&academic_year=<?php echo urlencode($group['academic_year']); ?>&semester=<?php echo urlencode($group['semester']); ?>&open_manage=1" class="action-btn-primary" style="font-size: 0.78rem; padding: 0.3rem 0.8rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 6px; font-weight: 700; color: #fff; background: #0f766e;" title="Manage grades for this seminarian in Academic Record">
@@ -763,16 +763,16 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     </td>
                                     <td style="text-align: center;" class="whitespace-nowrap"><span class="status-badge status-info"><?php echo (float)($item['units'] ?? 0) == (int)($item['units'] ?? 0) ? (int)($item['units'] ?? 0) : number_format((float)($item['units'] ?? 0), 1); ?></span></td>
                                     <td class="num-col whitespace-nowrap" style="text-align: center; font-weight: 600; color: #334155; font-variant-numeric: tabular-nums;">
-                                        <?php echo $item['_prelim_grade'] !== null ? htmlspecialchars(number_format((float)$item['_prelim_grade'], 2)) : '—'; ?>
+                                        <?php echo htmlspecialchars(afms_format_grade($item['_prelim_grade'])); ?>
                                     </td>
                                     <td class="num-col whitespace-nowrap" style="text-align: center; font-weight: 600; color: #334155; font-variant-numeric: tabular-nums;">
-                                        <?php echo $item['_midterm_grade'] !== null ? htmlspecialchars(number_format((float)$item['_midterm_grade'], 2)) : '—'; ?>
+                                        <?php echo htmlspecialchars(afms_format_grade($item['_midterm_grade'])); ?>
                                     </td>
                                     <td class="num-col whitespace-nowrap" style="text-align: center; font-weight: 600; color: #334155; font-variant-numeric: tabular-nums;">
-                                        <?php echo $item['_final_term_grade'] !== null ? htmlspecialchars(number_format((float)$item['_final_term_grade'], 2)) : '—'; ?>
+                                        <?php echo htmlspecialchars(afms_format_grade($item['_final_term_grade'])); ?>
                                     </td>
                                     <td class="num-col whitespace-nowrap" style="text-align: center; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums;">
-                                        <?php echo $item['_final_grade'] !== null ? htmlspecialchars(number_format((float)$item['_final_grade'], 2)) : '—'; ?>
+                                        <?php echo htmlspecialchars(afms_format_grade($item['_final_grade'])); ?>
                                     </td>
                                     <td class="whitespace-nowrap">
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold <?php echo htmlspecialchars((string)$item['_badge_class']); ?>">
@@ -817,10 +817,10 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                                 data-student-name="<?php echo htmlspecialchars($group['student_name']); ?>"
                                                 data-subject-code="<?php echo htmlspecialchars((string)$item['subject_code']); ?>"
                                                 data-subject-name="<?php echo htmlspecialchars((string)$item['subject_name']); ?>"
-                                                data-prelim="<?php echo $item['_prelim_grade'] !== null ? htmlspecialchars(number_format((float)$item['_prelim_grade'], 2, '.', '')) : ''; ?>"
-                                                data-midterm="<?php echo $item['_midterm_grade'] !== null ? htmlspecialchars(number_format((float)$item['_midterm_grade'], 2, '.', '')) : ''; ?>"
-                                                data-final="<?php echo $item['_final_term_grade'] !== null ? htmlspecialchars(number_format((float)$item['_final_term_grade'], 2, '.', '')) : ''; ?>"
-                                                data-final-grade="<?php echo $item['_final_grade'] !== null ? htmlspecialchars(number_format((float)$item['_final_grade'], 2, '.', '')) : ''; ?>"
+                                                data-prelim="<?php echo htmlspecialchars(afms_format_grade($item['_prelim_grade'], '')); ?>"
+                                                data-midterm="<?php echo htmlspecialchars(afms_format_grade($item['_midterm_grade'], '')); ?>"
+                                                data-final="<?php echo htmlspecialchars(afms_format_grade($item['_final_term_grade'], '')); ?>"
+                                                data-final-grade="<?php echo htmlspecialchars(afms_format_grade($item['_final_grade'], '')); ?>"
                                                 data-dropped="<?php echo !empty($item['_is_dropped']) ? '1' : '0'; ?>"
                                                 style="width: auto; padding: 0.35rem 0.65rem; font-size: 0.78rem;">
                                                 <i class="fas fa-edit"></i> Edit
@@ -837,7 +837,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                 <td style="text-align: center;"><span class="badge badge-primary"><?php echo (float)$group['total_units'] == (int)$group['total_units'] ? (int)$group['total_units'] : number_format((float)$group['total_units'], 1); ?> units</span></td>
                                 <td colspan="3" style="text-align: center; font-size: 0.72rem; color: #64748b; font-weight: 600;">30% Prelim · 30% Midterm · 40% Final</td>
                                 <td class="num-col" style="text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; color: <?php echo $avg_color; ?>;">
-                                    <?php echo $avg !== null ? htmlspecialchars(number_format($avg, 2)) : '—'; ?>
+                                    <?php echo $avg !== null ? htmlspecialchars(afms_format_grade($avg)) : '—'; ?>
                                 </td>
                                 <td>
                                     <?php
@@ -865,8 +865,8 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
         <?php if ($can_edit) { ?>
         <!-- Edit Grade Modal -->
-        <div id="editGradeModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 10000; align-items: center; justify-content: center; padding: 1rem;">
-            <div style="background: #fff; border-radius: 1rem; width: 100%; max-width: 520px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); overflow: hidden;">
+        <div id="editGradeModal" data-global-modal="1" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 10000; align-items: center; justify-content: center; padding: 1rem;">
+            <div class="global-modal-panel" style="background: #fff; border-radius: 1rem; width: 100%; max-width: 520px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); overflow: hidden;">
                 <div style="padding: 1.25rem 1.5rem; background: #0f172a; color: #fff; display: flex; justify-content: space-between; align-items: center;">
                     <div>
                         <h3 style="margin: 0; font-size: 1.1rem; color: #fff;"><i class="fas fa-edit"></i> Edit Subject Grade</h3>
@@ -920,9 +920,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         </div>
 
         <!-- Global Request Grade Edit Modal -->
-        <div id="requestEditModalGlobal" style="display: none; position: fixed; inset: 0; background: rgba(89, 68, 63, 0.5); backdrop-filter: blur(4px); z-index: 10060; align-items: center; justify-content: center; padding: 1.25rem;">
-            <div style="background: #ffffff; border-radius: 1.5rem; width: 100%; max-width: 520px; box-shadow: 0 20px 45px -10px rgba(89, 68, 63, 0.25); overflow: hidden; border: 1px solid rgba(232, 199, 197, 0.7); font-family: 'Inter', sans-serif;">
-                <div style="padding: 1.25rem 1.75rem; background: #fef2f2; border-bottom: 1px solid #fecaca; display: flex; justify-content: space-between; align-items: center;">
+        <div id="requestEditModalGlobal" data-global-modal="1" style="display: none; position: fixed; inset: 0; background: rgba(89, 68, 63, 0.5); backdrop-filter: blur(4px); z-index: 10060; align-items: center; justify-content: center; padding: 1.25rem;">
+            <div class="global-modal-panel" style="background: #ffffff; border-radius: 1.5rem; width: 100%; max-width: 520px; box-shadow: 0 20px 45px -10px rgba(89, 68, 63, 0.25); overflow: hidden; border: 1px solid rgba(232, 199, 197, 0.7); font-family: 'Inter', sans-serif;">
+                <div class="enforma-modal-danger-header" style="padding: 1.25rem 1.75rem; background: #fef2f2; border-bottom: 1px solid #fecaca; display: flex; justify-content: space-between; align-items: center;">
                     <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #991b1b; display: flex; align-items: center; gap: 0.5rem;">
                         <i class="fas fa-lock-open" style="color: #ef4444;"></i> Request Grade Edit Permission
                     </h3>
@@ -936,7 +936,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     <input type="hidden" name="academic_year" id="edit_modal_academic_year">
                     <input type="hidden" name="semester" id="edit_modal_semester">
 
-                    <div style="margin-bottom: 1rem; padding: 0.75rem 1rem; background: #F8EEEE; border-radius: 0.75rem; border: 1px solid #E8C7C5; font-size: 0.825rem; color: #59443F;">
+                    <div class="enforma-modal-info-box" style="margin-bottom: 1rem; padding: 0.75rem 1rem; background: #F8EEEE; border-radius: 0.75rem; border: 1px solid #E8C7C5; font-size: 0.825rem; color: #59443F;">
                         <div>Target Seminarian: <strong id="edit_modal_student_label" class="text-[#59443F]">—</strong></div>
                         <div style="margin-top: 2px;">Subject: <strong id="edit_modal_subject_label" class="text-[#59443F]">—</strong></div>
                         <div style="margin-top: 2px; font-size: 0.75rem; color: #8B7168;">Submitting request to the <strong>Office of the Registrar</strong>.</div>
@@ -1065,13 +1065,20 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         const modalFinalGrade = document.getElementById('editFinalGrade');
         const modalDropped = document.getElementById('editMarkDropped');
 
+        function formatGradeDisplay(val) {
+            if (val === null || val === undefined || val === '' || isNaN(Number(val))) return '—';
+            const rounded = Math.round((Number(val) + Number.EPSILON) * 100) / 100;
+            if (Math.abs(rounded) < 0.005) return '0';
+            return parseFloat(rounded.toFixed(2)).toString();
+        }
+
         function updateModalPreview() {
             if (!modalFinalGrade) return;
             const isDropped = modalDropped ? modalDropped.checked : false;
             [modalPrelimGrade, modalMidtermGrade, modalFinalGrade].forEach(inp => {
                 if (!inp) return;
                 inp.disabled = isDropped;
-                inp.style.background = isDropped ? '#f1f5f9' : '';
+                inp.style.opacity = isDropped ? '0.65' : '';
             });
 
             const outcome = evaluateThreeTermGrades(
@@ -1083,7 +1090,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             const gEl = document.getElementById('modal_preview_grade');
             const sEl = document.getElementById('modal_preview_status');
             if (gEl) {
-                gEl.textContent = outcome.grade !== null ? outcome.grade.toFixed(2) : '—';
+                gEl.textContent = formatGradeDisplay(outcome.grade);
             }
             if (sEl) {
                 sEl.textContent = outcome.remark;

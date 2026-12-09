@@ -34,6 +34,21 @@ function afms_parse_term_grade_input($raw): ?float {
     return round((float)$str, 2, PHP_ROUND_HALF_UP);
 }
 
+/**
+ * Format numeric grade up to 2 decimals without unnecessary trailing zeros (87.00 -> 87, 88.40 -> 88.4).
+ */
+function afms_format_grade($grade, string $empty = '—'): string {
+    if ($grade === null || $grade === '' || !is_numeric($grade)) {
+        return $empty;
+    }
+    $rounded = round((float)$grade, 2, PHP_ROUND_HALF_UP);
+    if (abs($rounded) < 0.005) {
+        return '0';
+    }
+    $formatted = rtrim(rtrim(number_format($rounded, 2, '.', ''), '0'), '.');
+    return $formatted === '-0' ? '0' : $formatted;
+}
+
 function afms_compute_final_percent($prelim, $midterm, $final) {
     $p = afms_parse_term_grade_input($prelim);
     $m = afms_parse_term_grade_input($midterm);

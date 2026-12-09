@@ -2207,12 +2207,27 @@ html[data-theme="dark"] .eval-filter-grid select,
 html[data-theme="dark"] .eval-filter-grid input,
 html[data-theme="dark"] .eval-meta-grid select,
 html[data-theme="dark"] .eval-meta-grid input,
-html[data-theme="dark"] [data-global-modal="1"] input,
+html[data-theme="dark"] [data-global-modal="1"] input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]),
 html[data-theme="dark"] [data-global-modal="1"] select,
-html[data-theme="dark"] [data-global-modal="1"] textarea {
-    background-color: var(--surface-subtle) !important;
-    border-color: rgba(245, 240, 236, 0.13) !important;
-    color: var(--text-primary) !important;
+html[data-theme="dark"] [data-global-modal="1"] textarea,
+html[data-theme="dark"] #requestEditModalGlobal input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+html[data-theme="dark"] #requestEditModalGlobal select,
+html[data-theme="dark"] #requestEditModalGlobal textarea,
+html[data-theme="dark"] #requestEditModal input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+html[data-theme="dark"] #requestEditModal select,
+html[data-theme="dark"] #requestEditModal textarea,
+html[data-theme="dark"] #editGradeModal input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+html[data-theme="dark"] #editGradeModal select,
+html[data-theme="dark"] #editGradeModal textarea,
+html[data-theme="dark"] #assignTeacherModal input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+html[data-theme="dark"] #assignTeacherModal select,
+html[data-theme="dark"] #assignTeacherModal textarea,
+html[data-theme="dark"] #manageGradesModal input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+html[data-theme="dark"] #manageGradesModal select,
+html[data-theme="dark"] #manageGradesModal textarea {
+    background-color: #161312 !important;
+    border-color: rgba(245, 240, 236, 0.14) !important;
+    color: #f5f0ec !important;
 }
 
 html[data-theme="dark"] select option {
@@ -2221,7 +2236,13 @@ html[data-theme="dark"] select option {
 }
 
 html[data-theme="dark"] #appShell input::placeholder,
-html[data-theme="dark"] #appShell textarea::placeholder {
+html[data-theme="dark"] #appShell textarea::placeholder,
+html[data-theme="dark"] [data-global-modal="1"] input::placeholder,
+html[data-theme="dark"] [data-global-modal="1"] textarea::placeholder,
+html[data-theme="dark"] #requestEditModalGlobal textarea::placeholder,
+html[data-theme="dark"] #requestEditModal textarea::placeholder,
+html[data-theme="dark"] #editGradeModal input::placeholder,
+html[data-theme="dark"] #assignTeacherModal input::placeholder {
     color: rgba(184, 174, 167, 0.58) !important;
 }
 
@@ -2344,6 +2365,21 @@ html[data-theme="dark"] #appShell main .text-amber-800,
 html[data-theme="dark"] #appShell main .text-yellow-700,
 html[data-theme="dark"] #appShell main .text-yellow-800 {
     color: #fcd34d !important;
+}
+
+html[data-theme="dark"] #appShell main .bg-orange-50,
+html[data-theme="dark"] #appShell main .bg-orange-100,
+html[data-theme="dark"] [data-global-modal="1"] .bg-orange-50,
+html[data-theme="dark"] [data-global-modal="1"] .bg-orange-100 {
+    background-color: rgba(251, 146, 60, 0.16) !important;
+    border-color: rgba(251, 146, 60, 0.30) !important;
+    color: #fdba74 !important;
+}
+
+html[data-theme="dark"] #appShell main .text-orange-700,
+html[data-theme="dark"] #appShell main .text-orange-800,
+html[data-theme="dark"] [data-global-modal="1"] .text-orange-700 {
+    color: #fdba74 !important;
 }
 
 html[data-theme="dark"] .badge-danger,
@@ -3339,6 +3375,82 @@ html[data-theme="dark"] body .text-yellow-800 {
     color: #fcd34d !important;
 }
 
+html[data-theme="dark"] body .bg-orange-50,
+html[data-theme="dark"] body .bg-orange-100 {
+    background-color: rgba(251, 146, 60, 0.16) !important;
+    border-color: rgba(251, 146, 60, 0.30) !important;
+    color: #fdba74 !important;
+}
+html[data-theme="dark"] body .text-orange-700,
+html[data-theme="dark"] body .text-orange-800 {
+    color: #fdba74 !important;
+}
+
+/* Dark Mode Translucent Status Badges & Danger Modal Headers (Inline Style Overrides) */
+html[data-theme="dark"] body [style*="background:#fee2e2"],
+html[data-theme="dark"] body [style*="background: #fee2e2"],
+html[data-theme="dark"] body [style*="background:#fef2f2"],
+html[data-theme="dark"] body [style*="background: #fef2f2"] {
+    background-color: rgba(244, 63, 94, 0.16) !important;
+    border-color: rgba(244, 63, 94, 0.30) !important;
+    color: #fda4af !important;
+}
+
+html[data-theme="dark"] body [style*="background:#fffbeb"],
+html[data-theme="dark"] body [style*="background: #fffbeb"] {
+    background-color: rgba(245, 158, 11, 0.16) !important;
+    border-color: rgba(245, 158, 11, 0.30) !important;
+    color: #fcd34d !important;
+}
+
+html[data-theme="dark"] body [style*="background:#ecfdf5"],
+html[data-theme="dark"] body [style*="background: #ecfdf5"] {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    border-color: rgba(16, 185, 129, 0.30) !important;
+    color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] body [style*="color:#991b1b"],
+html[data-theme="dark"] body [style*="color: #991b1b"] {
+    color: #fca5a5 !important;
+}
+
+html[data-theme="dark"] body [style*="color:#b45309"],
+html[data-theme="dark"] body [style*="color: #b45309"] {
+    color: #fcd34d !important;
+}
+
+html[data-theme="dark"] body [style*="color:#065f46"],
+html[data-theme="dark"] body [style*="color: #065f46"] {
+    color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] body .enforma-modal-danger-header,
+html[data-theme="dark"] #requestEditModalGlobal .enforma-modal-danger-header,
+html[data-theme="dark"] #requestEditModal .enforma-modal-danger-header,
+html[data-theme="dark"] #requestEditModalGlobal [style*="background: #fef2f2"],
+html[data-theme="dark"] #requestEditModal [style*="background: #fef2f2"] {
+    background: #241b19 !important;
+    background-color: #241b19 !important;
+    border-bottom: 1px solid rgba(248, 113, 113, 0.24) !important;
+    color: #fca5a5 !important;
+}
+
+html[data-theme="dark"] body .enforma-modal-danger-header h3,
+html[data-theme="dark"] body .enforma-modal-danger-header button {
+    color: #fca5a5 !important;
+}
+
+html[data-theme="dark"] body .enforma-modal-danger-header i {
+    color: #f87171 !important;
+}
+
+html[data-theme="dark"] body .enforma-modal-info-box {
+    background: #231f1d !important;
+    border-color: rgba(245, 240, 236, 0.12) !important;
+    color: #f5f0ec !important;
+}
+
 html[data-theme="dark"] body .bg-rose-50,
 html[data-theme="dark"] body .bg-rose-100,
 html[data-theme="dark"] body .bg-red-50,
@@ -3393,6 +3505,8 @@ html[data-theme="dark"] body [style*="background: #f8eeee"],
 html[data-theme="dark"] body [style*="background: #f8fafc"],
 html[data-theme="dark"] body [style*="background: #F8FAFC"],
 html[data-theme="dark"] body [style*="background: #f1f5f9"],
+html[data-theme="dark"] body [style*="background: #e2e8f0"],
+html[data-theme="dark"] body [style*="background:#e2e8f0"],
 html[data-theme="dark"] body [style*="background: #f9fafb"],
 html[data-theme="dark"] body [style*="background-color: #f8fafc"],
 html[data-theme="dark"] body [style*="background-color: #f1f5f9"],

@@ -178,7 +178,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     <tr>
                                         <td><span class="badge badge-primary"><?php echo (int)($i + 1); ?></span></td>
                                         <td><strong><?php echo htmlspecialchars($r['display_name']); ?></strong></td>
-                                        <td><?php echo htmlspecialchars(number_format((float)$r['term_avg'], 2)); ?></td>
+                                        <td><?php echo htmlspecialchars(afms_format_grade($r['term_avg'])); ?></td>
                                     </tr>
                                 <?php } ?>
                             </tbody>
@@ -209,7 +209,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                 ?>
                                     <tr>
                                         <td><strong><?php echo htmlspecialchars($r['display_name']); ?></strong></td>
-                                        <td><?php echo htmlspecialchars(number_format((float)$r['term_avg'], 2)); ?></td>
+                                        <td><?php echo htmlspecialchars(afms_format_grade($r['term_avg'])); ?></td>
                                         <td>
                                             <?php
                                             if ($fail) {
@@ -252,8 +252,8 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                 <tr>
                                     <td><?php echo (int)($i + 1); ?></td>
                                     <td><strong><?php echo htmlspecialchars($r['display_name']); ?></strong></td>
-                                    <td><?php echo htmlspecialchars(number_format((float)$r['term_avg'], 2)); ?></td>
-                                    <td><?php echo $r['cumulative_avg'] === null ? '-' : htmlspecialchars(number_format((float)$r['cumulative_avg'], 2)); ?></td>
+                                    <td><?php echo htmlspecialchars(afms_format_grade($r['term_avg'])); ?></td>
+                                    <td><?php echo $r['cumulative_avg'] === null ? '-' : htmlspecialchars(afms_format_grade($r['cumulative_avg'], '-')); ?></td>
                                     <td><?php echo htmlspecialchars((string)($r['performance_category'] ?? '')); ?></td>
                                 </tr>
                             <?php } ?>
