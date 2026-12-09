@@ -120,6 +120,13 @@ if (isset($_POST['login'])) {
     (function(){try{if(localStorage.getItem('enformasys_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute('content','dark');}}catch(e){}})();
     </script>
     <title>Login - EnformaSys | Littleway College Seminary</title>
+<?php
+require_once __DIR__ . '/includes/seo_meta.php';
+enformasys_render_head_meta([
+    'title' => 'EnformaSys — Littleway College Seminary Portal',
+    'description' => 'Sign in to EnformaSys, the official seminary formation, academic grades, student accounts, and scheduling portal of Littleway College Seminary.',
+]);
+?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -321,6 +328,11 @@ if (isset($_POST['login'])) {
 
                 <div class="form-footer mt-7 pt-5 border-t border-[#EBD3CC]/75 text-center">
                     <p class="help-subtitle text-xs text-[#8B7168] font-medium m-0">Need help? Contact the EnformaSys Administrator.</p>
+                    <p class="mt-2.5 mb-0 text-[11px] font-semibold text-[#8B7168] flex items-center justify-center gap-2.5">
+                        <a href="privacy.php" class="hover:text-[#5c3a31] hover:underline no-underline transition">Privacy Policy</a>
+                        <span aria-hidden="true">&middot;</span>
+                        <a href="terms.php" class="hover:text-[#5c3a31] hover:underline no-underline transition">Terms of Use</a>
+                    </p>
                 </div>
             </div>
         </section>
@@ -542,6 +554,39 @@ if (isset($_POST['login'])) {
                     }
                 });
             }
+        })();
+    </script>
+    <!-- Subtle Essential Session-Cookie Notice (One-Time Dismissible) -->
+    <aside id="enformasysCookieBanner" role="status" aria-live="polite" style="display: none; position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 9000; width: calc(100% - 1.5rem); max-width: 560px; padding: 0.75rem 1rem; border-radius: 16px; background: var(--surface-card, #ffffff); border: 1px solid var(--border-hairline, rgba(92,58,49,0.14)); box-shadow: 0 12px 28px -8px rgba(45,27,22,0.18); backdrop-filter: blur(12px); align-items: center; justify-content: space-between; gap: 0.85rem; flex-wrap: wrap;">
+        <p style="margin: 0; font-size: 0.78rem; line-height: 1.45; color: var(--text-secondary, #68554e); flex: 1 1 240px;">
+            <i class="fa-solid fa-shield-halved" style="color: var(--brand-primary, #5c3a31); margin-right: 0.35rem;" aria-hidden="true"></i>
+            EnformaSys uses only essential session cookies to keep your sign-in secure—no ad or tracking cookies.
+            <a href="privacy.php" style="color: var(--brand-primary, #5c3a31); font-weight: 700; text-decoration: underline;">Privacy Policy</a>
+        </p>
+        <button type="button" id="dismissCookieNoticeBtn" style="flex-shrink: 0; padding: 0.42rem 0.95rem; border-radius: 9999px; border: none; background: var(--brand-primary, #5c3a31); color: #ffffff; font-size: 0.75rem; font-weight: 700; cursor: pointer; min-height: 34px;">
+            Got it
+        </button>
+    </aside>
+
+    <script>
+        (function () {
+            try {
+                var cbKey = 'enformasys_cookie_notice_ok';
+                var banner = document.getElementById('enformasysCookieBanner');
+                var btn = document.getElementById('dismissCookieNoticeBtn');
+                if (banner && localStorage.getItem(cbKey) !== '1') {
+                    banner.style.display = 'flex';
+                    if (document.documentElement.getAttribute('data-theme') === 'dark' && btn) {
+                        btn.style.color = '#181210';
+                    }
+                }
+                if (btn && banner) {
+                    btn.addEventListener('click', function () {
+                        try { localStorage.setItem(cbKey, '1'); } catch (_) {}
+                        banner.style.display = 'none';
+                    });
+                }
+            } catch (_) {}
         })();
     </script>
 </body>

@@ -41,6 +41,9 @@ $allowedRootRoutes = [
     '/login.php',
     '/logout.php',
     '/forgot_password.php',
+    '/privacy.php',
+    '/terms.php',
+    '/404.php',
     '/apply.php',
     '/migrate.php',
     '/setup.php',
@@ -87,6 +90,14 @@ if (in_array($reqPath, $allowedRootRoutes, true)) {
 }
 
 if ($target === null) {
+    $notFoundPage = realpath($projectRoot . DIRECTORY_SEPARATOR . '404.php');
+    if ($notFoundPage !== false && is_file($notFoundPage)) {
+        $_SERVER['PHP_SELF'] = '/404.php';
+        $_SERVER['SCRIPT_NAME'] = '/404.php';
+        $_SERVER['SCRIPT_FILENAME'] = $notFoundPage;
+        require $notFoundPage;
+        exit;
+    }
     http_response_code(404);
     exit('Not Found.');
 }

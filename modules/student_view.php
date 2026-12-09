@@ -219,6 +219,14 @@ if ($total_enrolled_units <= 0) {
     (function(){try{if(localStorage.getItem('enformasys_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute('content','dark');}}catch(e){}})();
     </script>
     <title>Seminarian Portal • EnformaSys</title>
+<?php
+require_once __DIR__ . '/../includes/seo_meta.php';
+enformasys_render_head_meta([
+    'title' => 'Seminarian Portal — EnformaSys | Littleway College Seminary',
+    'description' => 'Access your Littleway College Seminary classes, grades, holistic formation evaluations, schedule, and student account balance.',
+    'robots' => 'noindex, nofollow',
+]);
+?>
     <!-- Modern Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

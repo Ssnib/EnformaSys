@@ -620,6 +620,14 @@ if ($is_student) {
     </script>
     <meta name="csrf-token" content="<?php echo htmlspecialchars((string)($_SESSION['csrf_token'] ?? '')); ?>">
     <title><?php echo htmlspecialchars($pageTitle === $appName ? $appName : ($pageTitle . ' - ' . $appName)); ?></title>
+<?php
+require_once __DIR__ . '/seo_meta.php';
+enformasys_render_head_meta([
+    'title' => $pageTitle === $appName ? ($appName . ' — ' . $systemName) : ($pageTitle . ' — ' . $appName),
+    'description' => $pageTitle . ' — EnformaSys seminary formation, academic records, and student services portal for Littleway College Seminary.',
+    'robots' => 'noindex, nofollow',
+]);
+?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>

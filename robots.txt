@@ -1,0 +1,22 @@
+# EnformaSys — Littleway College Seminary Portal
+# Protect private modules, student records, uploads, and internal directories from search indexing.
+
+User-agent: *
+Allow: /login.php
+Allow: /privacy.php
+Allow: /terms.php
+Disallow: /modules/
+Disallow: /includes/
+Disallow: /uploads/
+Disallow: /api/
+Disallow: /sessions/
+Disallow: /backups/
+Disallow: /sql/
+Disallow: /scripts/
+Disallow: /scratch/
+Disallow: /dist/
+Disallow: /forgot_password.php
+Disallow: /logout.php
+Disallow: /apply.php
+Disallow: /setup.php
+Disallow: /migrate.php

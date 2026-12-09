@@ -1,6 +1,7 @@
 # EnformaSys Apache Configuration (InfinityFree & Local Apache)
 
 DirectoryIndex index.php index.html
+ErrorDocument 404 /404.php
 
 # Disable directory listings across all folders
 <IfModule mod_autoindex.c>
@@ -32,6 +33,12 @@ DirectoryIndex index.php index.html
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Force HTTPS in production (skip local XAMPP/127.0.0.1 and respect reverse-proxy headers)
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
     # Block direct HTTP requests to internal directories
     RewriteRule ^(includes|sessions|sql|backups|dist|scripts|scratch|\.git)(/|$) - [F,L,NC]
 
@@ -46,4 +53,38 @@ DirectoryIndex index.php index.html
     # Clean extensionless PHP routing (e.g., /login -> login.php, /modules/student_profiles -> modules/student_profiles.php)
     RewriteCond %{REQUEST_FILENAME}.php -f
     RewriteRule ^(.*)$ $1.php [L,QSA]
+
+    # Route non-existent paths to custom branded 404 page (works at root and subfolder installs)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ 404.php [L]
+</IfModule>
+
+# Gzip Compression for faster mobile & InfinityFree page loads
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/x-javascript application/json application/xml image/svg+xml image/x-icon
+</IfModule>
+
+# Static Asset Browser Caching (CSS/JS use ?v=filemtime cache-busting)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(jpg|jpeg|png|webp|gif|svg|ico|woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
 </IfModule>

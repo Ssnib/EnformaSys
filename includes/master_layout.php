@@ -58,6 +58,14 @@ if ($role === 'Student') {
     </script>
     <meta name="csrf-token" content="<?= htmlspecialchars((string)($_SESSION['csrf_token'] ?? '')) ?>">
     <title><?= htmlspecialchars($pageTitle === $appName ? $appName : ($pageTitle . ' - ' . $appName)) ?></title>
+<?php
+require_once __DIR__ . '/seo_meta.php';
+enformasys_render_head_meta([
+    'title' => $pageTitle === $appName ? ($appName . ' — ' . $systemName) : ($pageTitle . ' — ' . $appName),
+    'description' => $pageTitle . ' — EnformaSys portal for Littleway College Seminary.',
+    'robots' => 'noindex, nofollow',
+]);
+?>
     
     <!-- Modern Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
