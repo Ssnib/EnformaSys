@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/../includes/session_fix.php';
-require_once __DIR__ . '/../includes/db.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -20,108 +19,22 @@ if ($action === '') {
     ajax_error('Missing action.', 400);
 }
 
-try {
-    if ($action === 'save_live_css' || $action === 'reset_live_css') {
-        if (!isset($_SESSION['user'])) {
-            ajax_error('Authentication required.', 401);
-        }
-        $role = (string)($_SESSION['role'] ?? '');
-        if (!in_array($role, ['Admin', 'Dean', 'Rector'], true)) {
-            ajax_error('Forbidden: Administrator privileges required.', 403);
-        }
-        $csrf = (string)($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf_token'] ?? ''));
-        if (!verify_csrf_token($csrf)) {
-            ajax_error('CSRF token validation failed.', 403);
-        }
-
-        $defaultThemeConfig = [
-            'preset'  => 'seminary-burgundy',
-            'primary' => '#5c3a31',
-            'accent'  => '#b8860b',
-            'radius'  => '16',
-            'density' => 'comfortable',
-            'scale'   => '100',
-        ];
-        $buildLiveHeader = static function (array $cfg): string {
-            $json = json_encode($cfg, JSON_UNESCAPED_SLASHES);
-            return "/**\n * @enformasys-theme: {$json}\n * EnformaSys Live Theme & Style Stylesheet\n * Managed via the built-in Administrator Live Theme & Style Controller.\n * Rules saved here load after css/floating_theme.css across all portals.\n */\n";
-        };
-        $targetFile = __DIR__ . '/../css/live.css';
-
-        if ($action === 'reset_live_css') {
-            $defaultCss = $buildLiveHeader($defaultThemeConfig);
-            $written = @file_put_contents($targetFile, $defaultCss, LOCK_EX);
-            if ($written === false) {
-                ajax_error('Unable to write css/live.css. Ensure the css directory is writable.', 500);
-            }
-            if (function_exists('log_activity')) {
-                try {
-                    log_activity((int)($_SESSION['user'] ?? 0), 'Reset Live Theme & Style (css/live.css)');
-                } catch (Throwable $_) {
-                }
-            }
-            ajax_ok([
-                'reset' => true,
-                'css' => $defaultCss,
-                'theme_config' => $defaultThemeConfig,
-                'mtime' => (int)@filemtime($targetFile),
-                'message' => 'Live Theme reset to Pro Max defaults.',
-            ]);
-        }
-
-        $themeConfig = $defaultThemeConfig;
-        $rawThemeJson = trim((string)($_POST['theme_config'] ?? ''));
-        if ($rawThemeJson !== '') {
-            $decodedCfg = json_decode($rawThemeJson, true);
-            if (is_array($decodedCfg)) {
-                if (!empty($decodedCfg['preset']) && preg_match('/^[a-z0-9\-]+$/', (string)$decodedCfg['preset'])) {
-                    $themeConfig['preset'] = (string)$decodedCfg['preset'];
-                }
-                if (!empty($decodedCfg['primary']) && preg_match('/^#[0-9a-fA-F]{6}$/', (string)$decodedCfg['primary'])) {
-                    $themeConfig['primary'] = strtolower((string)$decodedCfg['primary']);
-                }
-                if (!empty($decodedCfg['accent']) && preg_match('/^#[0-9a-fA-F]{6}$/', (string)$decodedCfg['accent'])) {
-                    $themeConfig['accent'] = strtolower((string)$decodedCfg['accent']);
-                }
-                if (isset($decodedCfg['radius']) && in_array((string)$decodedCfg['radius'], ['8', '16', '24'], true)) {
-                    $themeConfig['radius'] = (string)$decodedCfg['radius'];
-                }
-                if (!empty($decodedCfg['density']) && in_array((string)$decodedCfg['density'], ['compact', 'comfortable', 'spacious'], true)) {
-                    $themeConfig['density'] = (string)$decodedCfg['density'];
-                }
-                if (isset($decodedCfg['scale']) && in_array((string)$decodedCfg['scale'], ['95', '100', '105'], true)) {
-                    $themeConfig['scale'] = (string)$decodedCfg['scale'];
-                }
-            }
-        }
-
-        $rawCss = (string)($_POST['css'] ?? '');
-        if (strlen($rawCss) > 131072) {
-            ajax_error('Generated theme CSS exceeds maximum size limit (128 KB).', 400);
-        }
-        $cleanCss = str_replace(["\r\n", "\r"], "\n", $rawCss);
-        $cleanCss = (string)preg_replace('/<\s*\/\s*style/i', '/* blocked */', $cleanCss);
-        $cleanCss = trim($cleanCss);
-        $finalContent = $buildLiveHeader($themeConfig) . ($cleanCss !== '' ? "\n" . $cleanCss . "\n" : '');
-
-        $written = @file_put_contents($targetFile, $finalContent, LOCK_EX);
-        if ($written === false) {
-            ajax_error('Unable to write css/live.css. Ensure the css directory is writable.', 500);
-        }
-        if (function_exists('log_activity')) {
-            try {
-                log_activity((int)($_SESSION['user'] ?? 0), 'Updated Live Theme & Style (' . $themeConfig['preset'] . ', ' . strlen($finalContent) . ' bytes)');
-            } catch (Throwable $_) {
-            }
-        }
-        ajax_ok([
-            'saved' => true,
-            'bytes' => strlen($finalContent),
-            'theme_config' => $themeConfig,
-            'mtime' => (int)@filemtime($targetFile),
-            'message' => 'Live Theme & Style saved globally to css/live.css.',
-        ]);
+// Fast, zero-DB stylesheet version check for silent background CSS hot-reload
+if ($action === 'css_version') {
+    if (!isset($_SESSION['user'])) {
+        ajax_error('Authentication required.', 401);
     }
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    $themeCssPath = __DIR__ . '/../css/floating_theme.css';
+    clearstatcache(true, $themeCssPath);
+    $mtime = is_file($themeCssPath) ? (int)@filemtime($themeCssPath) : 0;
+    ajax_ok(['version' => $mtime]);
+}
+
+require_once __DIR__ . '/../includes/db.php';
+
+try {
 
     if ($action === 'upcoming_events_notifications') {
         if (!isset($_SESSION['user'])) {
