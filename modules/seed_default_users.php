@@ -95,7 +95,7 @@ if (isset($_POST['test_login'])) {
 ?>
 <?php
 $pageTitle = 'Seed Default Users';
-$activeNav = 'migrations';
+$activeNav = '';
 require_once __DIR__ . '/../includes/layout_app_start.php';
 ?>
         <div class="content-body">

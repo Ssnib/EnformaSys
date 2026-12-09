@@ -1,5 +1,10 @@
 <?php
 include __DIR__ . '/includes/session_fix.php';
+// Migration UI & direct web route disabled for Admin/Registrar portals; redirect to dashboard.
+if (PHP_SAPI !== 'cli') {
+    header('Location: index.php');
+    exit;
+}
 if (!isset($_SESSION['user']) || !in_array($_SESSION['role'], ['Registrar', 'Dean'])) {
     header('Location: index.php');
     exit;

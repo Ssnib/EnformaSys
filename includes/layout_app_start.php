@@ -199,14 +199,6 @@ if ($can_manage) {
             'icon' => 'fa-solid fa-chart-line',
             'href' => capstone_url('modules/admin_analytics.php'),
         ];
-        if ($is_dean) {
-            $reports_sub[] = [
-                'key' => 'migrations',
-                'label' => 'Migrations',
-                'icon' => 'fa-solid fa-database',
-                'href' => capstone_url('migrate.php'),
-            ];
-        }
     }
     $reports_sub[] = [
         'key' => 'backup_audit',
