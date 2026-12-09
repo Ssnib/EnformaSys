@@ -38,10 +38,16 @@ if (!function_exists('enformasys_render_head_meta')) {
         $description = trim((string)($opts['description'] ?? 'EnformaSys is the official seminary formation, academic records, student accounts, and scheduling portal of Littleway College Seminary.'));
         $robots = trim((string)($opts['robots'] ?? ''));
 
-        $favIco = capstone_url('favicon.ico');
-        $favPng = capstone_url('assets/favicon-32x32.png');
-        $appleIcon = capstone_url('assets/apple-touch-icon.png');
-        $ogImgAbs = enformasys_absolute_asset_url('assets/og-preview.jpg');
+        $rootDir = dirname(__DIR__);
+        $ver = static function (string $rel) use ($rootDir): string {
+            $ts = (int)@filemtime($rootDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel));
+            return $ts > 0 ? ('?v=' . $ts) : '';
+        };
+
+        $favIco = capstone_url('favicon.ico') . $ver('favicon.ico');
+        $favPng = capstone_url('assets/favicon-32x32.png') . $ver('assets/favicon-32x32.png');
+        $appleIcon = capstone_url('assets/apple-touch-icon.png') . $ver('assets/apple-touch-icon.png');
+        $ogImgAbs = enformasys_absolute_asset_url('assets/og-preview.jpg') . $ver('assets/og-preview.jpg');
 
         $h = static function (string $s): string {
             return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
@@ -52,8 +58,9 @@ if (!function_exists('enformasys_render_head_meta')) {
             echo '    <meta name="robots" content="' . $h($robots) . '">' . "\n";
         }
         echo '    <meta name="theme-color" content="#5c3a31">' . "\n";
-        echo '    <link rel="icon" href="' . $h($favIco) . '" sizes="any">' . "\n";
         echo '    <link rel="icon" type="image/png" sizes="32x32" href="' . $h($favPng) . '">' . "\n";
+        echo '    <link rel="shortcut icon" href="' . $h($favIco) . '">' . "\n";
+        echo '    <link rel="icon" href="' . $h($favIco) . '" sizes="any">' . "\n";
         echo '    <link rel="apple-touch-icon" sizes="180x180" href="' . $h($appleIcon) . '">' . "\n";
         echo '    <meta property="og:type" content="website">' . "\n";
         echo '    <meta property="og:site_name" content="EnformaSys — Littleway College Seminary">' . "\n";
