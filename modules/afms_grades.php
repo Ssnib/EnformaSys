@@ -148,20 +148,32 @@ if ($can_edit && isset($_POST['add_grade'])) {
     $subject_id = (int)($_POST['subject_id'] ?? 0);
     $semester = (string)($_POST['semester'] ?? '');
     $academic_year = trim((string)($_POST['academic_year'] ?? ''));
-    $raw_final = trim((string)($_POST['final_grade'] ?? ''));
-    $final_input = ($raw_final !== '' && is_numeric($raw_final)) ? (float)$raw_final : null;
-    if ($final_input !== null && ($final_input < 0 || $final_input > 100)) {
-        $final_input = null;
-    }
-    $is_dropped = !empty($_POST['is_dropped']) || ((string)($_POST['status'] ?? '') === 'Dropped');
+    $raw_prelim = trim((string)($_POST['prelim'] ?? $_POST['prelim_grade'] ?? ''));
+    $raw_midterm = trim((string)($_POST['midterm'] ?? $_POST['midterm_grade'] ?? ''));
+    $raw_final = trim((string)($_POST['final'] ?? $_POST['final_grade'] ?? ''));
 
-    $eval = afms_evaluate_single_final_grade($final_input, $is_dropped);
-    $final_val = $eval['grade'];
+    $prelim_input = afms_parse_term_grade_input($raw_prelim);
+    $midterm_input = afms_parse_term_grade_input($raw_midterm);
+    $final_input = afms_parse_term_grade_input($raw_final);
+
+    foreach (['Prelim' => [$raw_prelim, $prelim_input], 'Midterm' => [$raw_midterm, $midterm_input], 'Final' => [$raw_final, $final_input]] as $tlabel => [$traw, $tval]) {
+        if ($traw !== '' && ($tval === null || $tval < 0 || $tval > 100)) {
+            $error = "{$tlabel} grade must be a valid number between 0 and 100.";
+            break;
+        }
+    }
+
+    $is_dropped = !empty($_POST['is_dropped']) || ((string)($_POST['status'] ?? '') === 'Dropped');
+    $eval = afms_evaluate_three_term_grades($prelim_input, $midterm_input, $final_input, $is_dropped);
+    $p_val = $eval['prelim'];
+    $m_val = $eval['midterm'];
+    $f_val = $eval['final'];
+    $computed_val = $eval['grade'];
     $status = $eval['db_status'];
     $remarks = $eval['remark'];
-    $null_grade = null;
+    $lock_flag = $eval['is_complete'] ? 1 : 0;
 
-    if ($student_id > 0 && $subject_id > 0 && $academic_year !== '' && in_array($semester, ['1st','2nd','Summer'], true)) {
+    if (!isset($error) && $student_id > 0 && $subject_id > 0 && $academic_year !== '' && in_array($semester, ['1st','2nd','Summer'], true)) {
         // Strict Backend Validation: verify student is officially enrolled in this subject
         $stmt_enr = $conn->prepare("SELECT COUNT(*) as c FROM student_enrolled_subjects WHERE student_id = ? AND subject_id = ? AND academic_year = ? AND semester = ? AND status <> 'Dropped'");
         $stmt_enr->bind_param('iiss', $student_id, $subject_id, $academic_year, $semester);
@@ -173,15 +185,22 @@ if ($can_edit && isset($_POST['add_grade'])) {
     }
 
     if (!isset($error) && $student_id > 0 && $subject_id > 0 && $academic_year !== '' && in_array($semester, ['1st','2nd','Summer'], true)) {
+        $sg_cols = afms_student_grades_columns($conn);
+        $col_p = $sg_cols['prelim'] ?? 'prelim_grade';
+        $col_m = $sg_cols['midterm'] ?? 'midterm_grade';
+        $col_f = $sg_cols['final'] ?? 'final_grade';
+        $col_c = $sg_cols['computed'] ?? 'final_computed_grade';
         $assessed_by = (int)$_SESSION['user'];
-        $stmt = $conn->prepare("INSERT INTO student_grades (student_id, subject_id, semester, academic_year, prelim_grade, midterm_grade, final_grade, final_computed_grade, status, remarks, is_locked, assessed_by, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULLIF(?,''), 1, ?, NOW(), NOW())
-            ON DUPLICATE KEY UPDATE prelim_grade = NULL, midterm_grade = NULL, final_grade = VALUES(final_grade), final_computed_grade = VALUES(final_computed_grade), status = VALUES(status), remarks = VALUES(remarks), is_locked = 1, assessed_by = VALUES(assessed_by), updated_at = NOW()");
-        $stmt->bind_param('iissddddssi', $student_id, $subject_id, $semester, $academic_year, $null_grade, $null_grade, $final_val, $final_val, $status, $remarks, $assessed_by);
+        $stmt = $conn->prepare("INSERT INTO student_grades (student_id, subject_id, semester, academic_year, {$col_p}, {$col_m}, {$col_f}, {$col_c}, status, remarks, is_locked, assessed_by, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULLIF(?,''), ?, ?, NOW(), NOW())
+            ON DUPLICATE KEY UPDATE {$col_p} = VALUES({$col_p}), {$col_m} = VALUES({$col_m}), {$col_f} = VALUES({$col_f}), {$col_c} = VALUES({$col_c}), status = VALUES(status), remarks = VALUES(remarks), is_locked = VALUES(is_locked), assessed_by = VALUES(assessed_by), updated_at = NOW()");
+        $stmt->bind_param('iissddddssii', $student_id, $subject_id, $semester, $academic_year, $p_val, $m_val, $f_val, $computed_val, $status, $remarks, $lock_flag, $assessed_by);
         $stmt->execute();
 
         afms_recompute_student($conn, $student_id, $academic_year, $semester);
-        $success = 'Final grade saved and locked successfully.';
+        $success = $lock_flag === 1
+            ? 'Three-term grades saved and locked successfully (30% / 30% / 40%).'
+            : 'Partial grade saved as Incomplete. Complete all 3 terms to compute the final grade and lock.';
 
         $filter_student_id = $student_id;
         $filter_academic_year = $academic_year;
@@ -196,20 +215,32 @@ if ($can_edit && isset($_POST['edit_grade'])) {
         die('CSRF token validation failed.');
     }
     $grade_id = (int)($_POST['grade_id'] ?? 0);
-    $raw_final = trim((string)($_POST['final_grade'] ?? ''));
-    $final_input = ($raw_final !== '' && is_numeric($raw_final)) ? (float)$raw_final : null;
-    if ($final_input !== null && ($final_input < 0 || $final_input > 100)) {
-        $final_input = null;
-    }
-    $is_dropped = !empty($_POST['is_dropped']) || ((string)($_POST['status'] ?? '') === 'Dropped');
+    $raw_prelim = trim((string)($_POST['prelim'] ?? $_POST['prelim_grade'] ?? ''));
+    $raw_midterm = trim((string)($_POST['midterm'] ?? $_POST['midterm_grade'] ?? ''));
+    $raw_final = trim((string)($_POST['final'] ?? $_POST['final_grade'] ?? ''));
 
-    $eval = afms_evaluate_single_final_grade($final_input, $is_dropped);
-    $final_val = $eval['grade'];
+    $prelim_input = afms_parse_term_grade_input($raw_prelim);
+    $midterm_input = afms_parse_term_grade_input($raw_midterm);
+    $final_input = afms_parse_term_grade_input($raw_final);
+
+    foreach (['Prelim' => [$raw_prelim, $prelim_input], 'Midterm' => [$raw_midterm, $midterm_input], 'Final' => [$raw_final, $final_input]] as $tlabel => [$traw, $tval]) {
+        if ($traw !== '' && ($tval === null || $tval < 0 || $tval > 100)) {
+            $error = "{$tlabel} grade must be a valid number between 0 and 100.";
+            break;
+        }
+    }
+
+    $is_dropped = !empty($_POST['is_dropped']) || ((string)($_POST['status'] ?? '') === 'Dropped');
+    $eval = afms_evaluate_three_term_grades($prelim_input, $midterm_input, $final_input, $is_dropped);
+    $p_val = $eval['prelim'];
+    $m_val = $eval['midterm'];
+    $f_val = $eval['final'];
+    $computed_val = $eval['grade'];
     $status = $eval['db_status'];
     $remarks = $eval['remark'];
-    $null_grade = null;
+    $lock_flag = $eval['is_complete'] ? 1 : 0;
 
-    if ($grade_id > 0) {
+    if (!isset($error) && $grade_id > 0) {
         $stmt_check = $conn->prepare("SELECT student_id, subject_id, academic_year, semester, is_locked FROM student_grades WHERE grade_id = ? LIMIT 1");
         $stmt_check->bind_param('i', $grade_id);
         $stmt_check->execute();
@@ -232,12 +263,19 @@ if ($can_edit && isset($_POST['edit_grade'])) {
                 if ($enr_cnt === 0) {
                     $error = 'Security Violation: Cannot update grade. The student is not officially enrolled in this subject for this semester.';
                 } else {
-                    $stmt_upd = $conn->prepare("UPDATE student_grades SET prelim_grade = ?, midterm_grade = ?, final_grade = ?, final_computed_grade = ?, status = ?, remarks = NULLIF(?,''), is_locked = 1, assessed_by = ?, updated_at = NOW() WHERE grade_id = ?");
-                    $stmt_upd->bind_param('ddddssii', $null_grade, $null_grade, $final_val, $final_val, $status, $remarks, $assessed_by, $grade_id);
+                    $sg_cols = afms_student_grades_columns($conn);
+                    $col_p = $sg_cols['prelim'] ?? 'prelim_grade';
+                    $col_m = $sg_cols['midterm'] ?? 'midterm_grade';
+                    $col_f = $sg_cols['final'] ?? 'final_grade';
+                    $col_c = $sg_cols['computed'] ?? 'final_computed_grade';
+                    $stmt_upd = $conn->prepare("UPDATE student_grades SET {$col_p} = ?, {$col_m} = ?, {$col_f} = ?, {$col_c} = ?, status = ?, remarks = NULLIF(?,''), is_locked = ?, assessed_by = ?, updated_at = NOW() WHERE grade_id = ?");
+                    $stmt_upd->bind_param('ddddssiii', $p_val, $m_val, $f_val, $computed_val, $status, $remarks, $lock_flag, $assessed_by, $grade_id);
                     $stmt_upd->execute();
 
                     afms_recompute_student($conn, $student_id, $academic_year, $semester);
-                    $success = 'Final grade updated and locked successfully.';
+                    $success = $lock_flag === 1
+                        ? 'Three-term grades updated and locked successfully (30% / 30% / 40%).'
+                        : 'Partial grade updated as Incomplete. Complete all 3 terms to compute the final grade and lock.';
 
                     $filter_student_id = $student_id;
                     $filter_academic_year = $academic_year;
@@ -448,18 +486,18 @@ $append_grade_row = function (array $row) use (&$student_groups, &$seen_subject_
     }
 
     $units = (float)($row['units'] ?? 0);
-    $st = strtolower(trim((string)($row['status'] ?? 'Incomplete')));
-    $rm = strtolower(trim((string)($row['remarks'] ?? '')));
-    $is_dropped = ($st === 'dropped' || $rm === 'dropped');
-    $single_final = afms_resolve_row_single_final_grade($row);
-    $eval = afms_evaluate_single_final_grade($single_final, $is_dropped);
+    $eval = afms_resolve_row_three_term_display($row);
+    $is_dropped = ($eval['db_status'] === 'Dropped');
 
     if ($eval['label'] === 'Failed') {
         $student_groups[$group_key]['has_failed'] = true;
-    } elseif ($eval['label'] === 'Pending') {
+    } elseif ($eval['label'] === 'Pending' || $eval['label'] === 'Incomplete') {
         $student_groups[$group_key]['has_incomplete'] = true;
     }
 
+    $row['_prelim_grade'] = $eval['prelim'];
+    $row['_midterm_grade'] = $eval['midterm'];
+    $row['_final_term_grade'] = $eval['final'];
     $row['_final_grade'] = $eval['grade'];
     $row['_remark_label'] = $eval['label'];
     $row['_badge_class'] = $eval['badge_class'];
@@ -469,6 +507,10 @@ $append_grade_row = function (array $row) use (&$student_groups, &$seen_subject_
     if ($eval['grade'] !== null) {
         $student_groups[$group_key]['grades_sum'] += $eval['grade'];
         $student_groups[$group_key]['grades_count']++;
+        if ($units > 0) {
+            $student_groups[$group_key]['weighted_sum'] += ($eval['grade'] * $units);
+            $student_groups[$group_key]['graded_units'] += $units;
+        }
     }
 
     $student_groups[$group_key]['items'][] = $row;
@@ -641,9 +683,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             <?php } ?>
 
             <?php foreach ($student_groups as $group) {
-                $avg = $group['grades_count'] > 0
-                    ? round($group['grades_sum'] / $group['grades_count'], 2)
-                    : null;
+                $avg = $group['graded_units'] > 0
+                    ? round($group['weighted_sum'] / $group['graded_units'], 2)
+                    : ($group['grades_count'] > 0 ? round($group['grades_sum'] / $group['grades_count'], 2) : null);
                 $avg_color = '#0f172a';
                 if ($avg !== null) {
                     if ($avg < 75) {
@@ -695,18 +737,21 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     <table class="minimal-table w-full" style="width: 100%; table-layout: auto;">
                         <thead>
                             <tr>
-                                <th class="whitespace-nowrap" style="width: 14%;">Code</th>
-                                <th style="width: 34%;">Subject Name</th>
-                                <th class="whitespace-nowrap" style="width: 10%; text-align: center;">Units</th>
-                                <th class="num-col whitespace-nowrap" style="width: 14%; text-align: center;">Final Grade</th>
-                                <th class="whitespace-nowrap" style="width: 16%;">Remarks</th>
-                                <?php if ($can_edit) { ?><th class="whitespace-nowrap" style="width: 12%; text-align: center;">Action</th><?php } ?>
+                                <th class="whitespace-nowrap" style="width: 12%;">Code</th>
+                                <th style="width: 24%;">Subject Name</th>
+                                <th class="whitespace-nowrap" style="width: 8%; text-align: center;">Units</th>
+                                <th class="num-col whitespace-nowrap" style="width: 9%; text-align: center;">Prelim <span style="font-size:0.65rem;opacity:0.75;">(30%)</span></th>
+                                <th class="num-col whitespace-nowrap" style="width: 9%; text-align: center;">Midterm <span style="font-size:0.65rem;opacity:0.75;">(30%)</span></th>
+                                <th class="num-col whitespace-nowrap" style="width: 9%; text-align: center;">Final <span style="font-size:0.65rem;opacity:0.75;">(40%)</span></th>
+                                <th class="num-col whitespace-nowrap" style="width: 10%; text-align: center;">Final Grade</th>
+                                <th class="whitespace-nowrap" style="width: 11%;">Remarks</th>
+                                <?php if ($can_edit) { ?><th class="whitespace-nowrap" style="width: 8%; text-align: center;">Action</th><?php } ?>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($group['items'])) { ?>
                                 <tr>
-                                    <td colspan="<?php echo $can_edit ? '6' : '5'; ?>" style="text-align: center; color: #64748b; padding: 1.5rem; font-style: italic;">
+                                    <td colspan="<?php echo $can_edit ? '9' : '8'; ?>" style="text-align: center; color: #64748b; padding: 1.5rem; font-style: italic;">
                                         No enrolled subjects or grades recorded yet for this term.
                                     </td>
                                 </tr>
@@ -717,6 +762,15 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         <div style="font-weight: 700; color: #1e293b;"><?php echo htmlspecialchars((string)$item['subject_name']); ?></div>
                                     </td>
                                     <td style="text-align: center;" class="whitespace-nowrap"><span class="status-badge status-info"><?php echo (float)($item['units'] ?? 0) == (int)($item['units'] ?? 0) ? (int)($item['units'] ?? 0) : number_format((float)($item['units'] ?? 0), 1); ?></span></td>
+                                    <td class="num-col whitespace-nowrap" style="text-align: center; font-weight: 600; color: #334155; font-variant-numeric: tabular-nums;">
+                                        <?php echo $item['_prelim_grade'] !== null ? htmlspecialchars(number_format((float)$item['_prelim_grade'], 2)) : '—'; ?>
+                                    </td>
+                                    <td class="num-col whitespace-nowrap" style="text-align: center; font-weight: 600; color: #334155; font-variant-numeric: tabular-nums;">
+                                        <?php echo $item['_midterm_grade'] !== null ? htmlspecialchars(number_format((float)$item['_midterm_grade'], 2)) : '—'; ?>
+                                    </td>
+                                    <td class="num-col whitespace-nowrap" style="text-align: center; font-weight: 600; color: #334155; font-variant-numeric: tabular-nums;">
+                                        <?php echo $item['_final_term_grade'] !== null ? htmlspecialchars(number_format((float)$item['_final_term_grade'], 2)) : '—'; ?>
+                                    </td>
                                     <td class="num-col whitespace-nowrap" style="text-align: center; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums;">
                                         <?php echo $item['_final_grade'] !== null ? htmlspecialchars(number_format((float)$item['_final_grade'], 2)) : '—'; ?>
                                     </td>
@@ -763,7 +817,10 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                                 data-student-name="<?php echo htmlspecialchars($group['student_name']); ?>"
                                                 data-subject-code="<?php echo htmlspecialchars((string)$item['subject_code']); ?>"
                                                 data-subject-name="<?php echo htmlspecialchars((string)$item['subject_name']); ?>"
-                                                data-final-grade="<?php echo $item['_final_grade'] !== null ? htmlspecialchars((string)$item['_final_grade']) : ''; ?>"
+                                                data-prelim="<?php echo $item['_prelim_grade'] !== null ? htmlspecialchars(number_format((float)$item['_prelim_grade'], 2, '.', '')) : ''; ?>"
+                                                data-midterm="<?php echo $item['_midterm_grade'] !== null ? htmlspecialchars(number_format((float)$item['_midterm_grade'], 2, '.', '')) : ''; ?>"
+                                                data-final="<?php echo $item['_final_term_grade'] !== null ? htmlspecialchars(number_format((float)$item['_final_term_grade'], 2, '.', '')) : ''; ?>"
+                                                data-final-grade="<?php echo $item['_final_grade'] !== null ? htmlspecialchars(number_format((float)$item['_final_grade'], 2, '.', '')) : ''; ?>"
                                                 data-dropped="<?php echo !empty($item['_is_dropped']) ? '1' : '0'; ?>"
                                                 style="width: auto; padding: 0.35rem 0.65rem; font-size: 0.78rem;">
                                                 <i class="fas fa-edit"></i> Edit
@@ -778,7 +835,8 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <tr style="background: #f8fafc; font-weight: 800; border-top: 2px solid #e2e8f0;">
                                 <td colspan="2" style="text-align: right; color: #475569;">Semester Total:</td>
                                 <td style="text-align: center;"><span class="badge badge-primary"><?php echo (float)$group['total_units'] == (int)$group['total_units'] ? (int)$group['total_units'] : number_format((float)$group['total_units'], 1); ?> units</span></td>
-                                <td style="text-align: center; font-weight: 800; color: <?php echo $avg_color; ?>;">
+                                <td colspan="3" style="text-align: center; font-size: 0.72rem; color: #64748b; font-weight: 600;">30% Prelim · 30% Midterm · 40% Final</td>
+                                <td class="num-col" style="text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; color: <?php echo $avg_color; ?>;">
                                     <?php echo $avg !== null ? htmlspecialchars(number_format($avg, 2)) : '—'; ?>
                                 </td>
                                 <td>
@@ -819,10 +877,23 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 <form method="post" id="editGradeForm" style="padding: 1.5rem; margin: 0; box-shadow: none; border: none;">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
                     <input type="hidden" name="grade_id" id="editGradeId">
-                    <div class="field" style="margin: 0;">
-                        <label for="editFinalGrade" style="font-size: 0.75rem; font-weight: 700;">Final Grade (0-100)</label>
-                        <input type="number" name="final_grade" id="editFinalGrade" min="0" max="100" step="0.01" placeholder="e.g. 90.00">
+                    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem;">
+                        <div class="field" style="margin: 0;">
+                            <label for="editPrelimGrade" style="font-size: 0.75rem; font-weight: 700;">Prelim (30%)</label>
+                            <input type="number" name="prelim" id="editPrelimGrade" min="0" max="100" step="0.01" placeholder="0-100" style="text-align: center; font-variant-numeric: tabular-nums;">
+                        </div>
+                        <div class="field" style="margin: 0;">
+                            <label for="editMidtermGrade" style="font-size: 0.75rem; font-weight: 700;">Midterm (30%)</label>
+                            <input type="number" name="midterm" id="editMidtermGrade" min="0" max="100" step="0.01" placeholder="0-100" style="text-align: center; font-variant-numeric: tabular-nums;">
+                        </div>
+                        <div class="field" style="margin: 0;">
+                            <label for="editFinalGrade" style="font-size: 0.75rem; font-weight: 700;">Final (40%)</label>
+                            <input type="number" name="final" id="editFinalGrade" min="0" max="100" step="0.01" placeholder="0-100" style="text-align: center; font-variant-numeric: tabular-nums;">
+                        </div>
                     </div>
+                    <p style="margin: 0.45rem 0 0; font-size: 0.72rem; color: #64748b;">
+                        Weighted Formula: <strong>(Prelim &times; 0.30) + (Midterm &times; 0.30) + (Final &times; 0.40)</strong>. Leave blank terms empty to save as Incomplete.
+                    </p>
 
                     <div style="margin-top: 0.85rem;">
                         <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: #475569; margin: 0;">
@@ -951,42 +1022,64 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         </div>
 
         <script>
-        // Automated single Final Grade evaluation
-        function evaluateFinalGrade(rawVal, isDropped) {
+        // Automated three-term (30/30/40) Final Grade evaluation
+        function parseTermScore(rawVal) {
+            const str = rawVal !== null && rawVal !== undefined ? String(rawVal).trim() : '';
+            if (str === '' || isNaN(Number(str))) return null;
+            const n = Number(str);
+            if (n < 0 || n > 100) return null;
+            return Math.round((n + Number.EPSILON) * 100) / 100;
+        }
+
+        function evaluateThreeTermGrades(prelimRaw, midtermRaw, finalRaw, isDropped) {
             if (isDropped) {
                 return { grade: null, remark: 'Dropped', cls: 'bg-gray-100 text-gray-600' };
             }
-            const str = rawVal !== null && rawVal !== undefined ? String(rawVal).trim() : '';
-            if (str === '' || isNaN(Number(str))) {
-                return { grade: null, remark: 'Pending', cls: 'bg-slate-100 text-slate-500' };
+            const p = parseTermScore(prelimRaw);
+            const m = parseTermScore(midtermRaw);
+            const f = parseTermScore(finalRaw);
+
+            if (p !== null && m !== null && f !== null) {
+                const weighted = ((p * 0.30) + (m * 0.30) + (f * 0.40)).toFixed(2);
+                const num = Number(weighted);
+                if (num >= 88) {
+                    return { grade: num, remark: 'Passed', cls: 'bg-green-100 text-green-700' };
+                }
+                if (num >= 75) {
+                    return { grade: num, remark: 'Passed - Below Standard', cls: 'bg-orange-100 text-orange-700' };
+                }
+                return { grade: num, remark: 'Failed', cls: 'bg-red-100 text-red-700' };
             }
-            const num = Math.round((Number(str) + Number.EPSILON) * 100) / 100;
-            if (num >= 88) {
-                return { grade: num, remark: 'Passed', cls: 'bg-green-100 text-green-700' };
+
+            if (p !== null || m !== null || f !== null) {
+                return { grade: null, remark: 'Incomplete', cls: 'bg-amber-100 text-amber-700' };
             }
-            if (num >= 75) {
-                return { grade: num, remark: 'Passed - Below Standard', cls: 'bg-orange-100 text-orange-700' };
-            }
-            return { grade: num, remark: 'Failed', cls: 'bg-red-100 text-red-700' };
+
+            return { grade: null, remark: 'Pending', cls: 'bg-slate-100 text-slate-500' };
         }
 
         // Edit Grade Modal wiring
         const modal = document.getElementById('editGradeModal');
+        const modalPrelimGrade = document.getElementById('editPrelimGrade');
+        const modalMidtermGrade = document.getElementById('editMidtermGrade');
         const modalFinalGrade = document.getElementById('editFinalGrade');
         const modalDropped = document.getElementById('editMarkDropped');
 
         function updateModalPreview() {
             if (!modalFinalGrade) return;
             const isDropped = modalDropped ? modalDropped.checked : false;
-            modalFinalGrade.disabled = isDropped;
-            modalFinalGrade.style.background = isDropped ? '#f1f5f9' : '';
-            if (!isDropped) {
-                modalFinalGrade.required = true;
-            } else {
-                modalFinalGrade.required = false;
-            }
+            [modalPrelimGrade, modalMidtermGrade, modalFinalGrade].forEach(inp => {
+                if (!inp) return;
+                inp.disabled = isDropped;
+                inp.style.background = isDropped ? '#f1f5f9' : '';
+            });
 
-            const outcome = evaluateFinalGrade(modalFinalGrade.value, isDropped);
+            const outcome = evaluateThreeTermGrades(
+                modalPrelimGrade ? modalPrelimGrade.value : '',
+                modalMidtermGrade ? modalMidtermGrade.value : '',
+                modalFinalGrade ? modalFinalGrade.value : '',
+                isDropped
+            );
             const gEl = document.getElementById('modal_preview_grade');
             const sEl = document.getElementById('modal_preview_status');
             if (gEl) {
@@ -997,14 +1090,18 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 sEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ' + outcome.cls;
             }
         }
-        modalFinalGrade?.addEventListener('input', updateModalPreview);
+        [modalPrelimGrade, modalMidtermGrade, modalFinalGrade].forEach(inp => {
+            inp?.addEventListener('input', updateModalPreview);
+        });
         modalDropped?.addEventListener('change', updateModalPreview);
 
         function openEditModal(btn) {
             if (!modal) return;
             document.getElementById('editGradeId').value = btn.dataset.gradeId;
             document.getElementById('modalSubTitle').textContent = btn.dataset.studentName + ' · ' + btn.dataset.subjectCode + ' - ' + btn.dataset.subjectName;
-            modalFinalGrade.value = btn.dataset.finalGrade || '';
+            if (modalPrelimGrade) modalPrelimGrade.value = btn.dataset.prelim || '';
+            if (modalMidtermGrade) modalMidtermGrade.value = btn.dataset.midterm || '';
+            modalFinalGrade.value = btn.dataset.final || '';
             if (modalDropped) {
                 modalDropped.checked = (btn.dataset.dropped === '1');
             }

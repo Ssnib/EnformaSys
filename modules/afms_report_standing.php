@@ -76,7 +76,7 @@ while ($res && ($row = $res->fetch_assoc())) {
             'rows' => [],
         ];
     }
-    if ($row['final_grade'] !== null || $row['final_computed_grade'] !== null || $row['status'] !== null) {
+    if ($row['prelim_grade'] !== null || $row['midterm_grade'] !== null || $row['final_grade'] !== null || $row['final_computed_grade'] !== null || $row['status'] !== null) {
         $student_buckets[$sid]['rows'][] = $row;
     }
 }

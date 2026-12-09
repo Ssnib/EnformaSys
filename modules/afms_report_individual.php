@@ -7,7 +7,7 @@ require_once __DIR__ . '/../includes/academic_module.php';
 $student_id = isset($_GET['student_id']) ? (int)$_GET['student_id'] : 0;
 $academic_year = isset($_GET['academic_year']) ? trim((string)$_GET['academic_year']) : '';
 $semester = isset($_GET['semester']) ? trim((string)$_GET['semester']) : '';
-$formula = isset($_GET['formula']) ? trim((string)$_GET['formula']) : 'stored';
+$formula = isset($_GET['formula']) ? trim((string)$_GET['formula']) : 'weighted';
 if (!in_array($formula, ['stored', 'weighted', 'simple'], true)) {
     $formula = 'stored';
 }
@@ -201,10 +201,10 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <tr>
                                 <th>Subject</th>
                                 <th>Units</th>
-                                <th>Prelim</th>
-                                <th>Midterm</th>
-                                <th>Final</th>
-                                <th>Final Grade</th>
+                                <th class="text-center">Prelim (30%)</th>
+                                <th class="text-center">Midterm (30%)</th>
+                                <th class="text-center">Final (40%)</th>
+                                <th class="text-center">Final Grade</th>
                                 <th>Status</th>
                                 <th>Remarks</th>
                             </tr>
@@ -219,12 +219,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         <div style="font-weight: 900;"><?php echo htmlspecialchars((string)$row['subject_code']); ?></div>
                                         <div style="color: var(--text-secondary); font-size: 0.85rem;"><?php echo htmlspecialchars((string)$row['subject_name']); ?></div>
                                     </td>
-                                    <td><span class="badge badge-primary"><?php echo (float)$row['units'] == (int)$row['units'] ? (int)$row['units'] : number_format((float)$row['units'], 1); ?></span></td>
-                                    <td><?php echo $row['prelim_grade'] === null ? '-' : htmlspecialchars(number_format((float)$row['prelim_grade'], 2)); ?></td>
-                                    <td><?php echo $row['midterm_grade'] === null ? '-' : htmlspecialchars(number_format((float)$row['midterm_grade'], 2)); ?></td>
-                                    <td><?php echo $row['final_grade'] === null ? '-' : htmlspecialchars(number_format((float)$row['final_grade'], 2)); ?></td>
-                                    <td style="font-weight: 800; color: #0f172a;">
-                                        <?php echo $row['resolved_final_grade'] !== null ? htmlspecialchars(number_format((float)$row['resolved_final_grade'], 2)) : '-'; ?>
+                                    <td><span class="badge badge-primary tabular-nums"><?php echo (float)$row['units'] == (int)$row['units'] ? (int)$row['units'] : number_format((float)$row['units'], 1); ?></span></td>
+                                    <td class="text-center tabular-nums"><?php echo $row['prelim_grade'] === null ? '—' : htmlspecialchars(number_format((float)$row['prelim_grade'], 2)); ?></td>
+                                    <td class="text-center tabular-nums"><?php echo $row['midterm_grade'] === null ? '—' : htmlspecialchars(number_format((float)$row['midterm_grade'], 2)); ?></td>
+                                    <td class="text-center tabular-nums"><?php echo $row['final_grade'] === null ? '—' : htmlspecialchars(number_format((float)$row['final_grade'], 2)); ?></td>
+                                    <td class="text-center tabular-nums" style="font-weight: 800;">
+                                        <?php echo $row['resolved_final_grade'] !== null ? htmlspecialchars(number_format((float)$row['resolved_final_grade'], 2)) : '—'; ?>
                                     </td>
                                     <td><?php echo htmlspecialchars((string)$row['status']); ?></td>
                                     <td><?php echo htmlspecialchars((string)($row['remarks'] ?? '')); ?></td>

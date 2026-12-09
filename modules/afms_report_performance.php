@@ -6,7 +6,7 @@ require_once __DIR__ . '/../includes/academic_module.php';
 
 $academic_year = isset($_GET['academic_year']) ? trim((string)$_GET['academic_year']) : '';
 $semester = isset($_GET['semester']) ? trim((string)$_GET['semester']) : '';
-$formula = isset($_GET['formula']) ? trim((string)$_GET['formula']) : 'stored';
+$formula = isset($_GET['formula']) ? trim((string)$_GET['formula']) : 'weighted';
 if (!in_array($formula, ['stored', 'weighted', 'simple'], true)) {
     $formula = 'stored';
 }

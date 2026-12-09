@@ -115,17 +115,23 @@ if ($can_edit && isset($_POST['save_batch_grades'])) {
             $assessed_by = (int)($_SESSION['user'] ?? 0);
             $conn->begin_transaction();
             try {
+                $sg_cols = afms_student_grades_columns($conn);
+                $col_p = $sg_cols['prelim'] ?? 'prelim_grade';
+                $col_m = $sg_cols['midterm'] ?? 'midterm_grade';
+                $col_f = $sg_cols['final'] ?? 'final_grade';
+                $col_c = $sg_cols['computed'] ?? 'final_computed_grade';
+
                 $stmt_upsert = $conn->prepare("INSERT INTO student_grades 
-                    (student_id, subject_id, semester, academic_year, prelim_grade, midterm_grade, final_grade, final_computed_grade, status, remarks, is_locked, assessed_by, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULLIF(?,''), 1, ?, NOW(), NOW())
+                    (student_id, subject_id, semester, academic_year, {$col_p}, {$col_m}, {$col_f}, {$col_c}, status, remarks, is_locked, assessed_by, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULLIF(?,''), ?, ?, NOW(), NOW())
                     ON DUPLICATE KEY UPDATE 
-                        prelim_grade = IF(student_grades.is_locked = 1, student_grades.prelim_grade, VALUES(prelim_grade)), 
-                        midterm_grade = IF(student_grades.is_locked = 1, student_grades.midterm_grade, VALUES(midterm_grade)), 
-                        final_grade = IF(student_grades.is_locked = 1, student_grades.final_grade, VALUES(final_grade)), 
-                        final_computed_grade = IF(student_grades.is_locked = 1, student_grades.final_computed_grade, VALUES(final_computed_grade)), 
+                        {$col_p} = IF(student_grades.is_locked = 1, student_grades.{$col_p}, VALUES({$col_p})), 
+                        {$col_m} = IF(student_grades.is_locked = 1, student_grades.{$col_m}, VALUES({$col_m})), 
+                        {$col_f} = IF(student_grades.is_locked = 1, student_grades.{$col_f}, VALUES({$col_f})), 
+                        {$col_c} = IF(student_grades.is_locked = 1, student_grades.{$col_c}, VALUES({$col_c})), 
                         status = IF(student_grades.is_locked = 1, student_grades.status, VALUES(status)), 
                         remarks = IF(student_grades.is_locked = 1, student_grades.remarks, VALUES(remarks)), 
-                        is_locked = 1,
+                        is_locked = IF(student_grades.is_locked = 1, 1, VALUES(is_locked)),
                         assessed_by = VALUES(assessed_by), 
                         updated_at = NOW()");
 
@@ -144,37 +150,48 @@ if ($can_edit && isset($_POST['save_batch_grades'])) {
                         continue;
                     }
 
-                    $final_raw = trim((string)($data['final_grade'] ?? $data['final'] ?? ''));
+                    $prelim_raw = trim((string)($data['prelim'] ?? $data['prelim_grade'] ?? ''));
+                    $midterm_raw = trim((string)($data['midterm'] ?? $data['midterm_grade'] ?? ''));
+                    $final_raw = trim((string)($data['final'] ?? $data['final_grade'] ?? ''));
                     $is_dropped_flag = !empty($data['is_dropped']);
 
-                    $final_input = ($final_raw !== '' && is_numeric($final_raw)) ? (float)$final_raw : null;
+                    $prelim_input = afms_parse_term_grade_input($prelim_raw);
+                    $midterm_input = afms_parse_term_grade_input($midterm_raw);
+                    $final_input = afms_parse_term_grade_input($final_raw);
 
-                    // Bounds check (0-100)
-                    if ($final_input !== null && ($final_input < 0 || $final_input > 100)) {
-                        $final_input = null;
+                    if (!$is_dropped_flag) {
+                        foreach (['Prelim' => [$prelim_raw, $prelim_input], 'Midterm' => [$midterm_raw, $midterm_input], 'Final' => [$final_raw, $final_input]] as $tlabel => [$traw, $tval]) {
+                            if ($traw !== '' && ($tval === null || $tval < 0 || $tval > 100)) {
+                                throw new Exception("{$tlabel} grade for subject #{$sub_id} must be a valid number between 0 and 100.");
+                            }
+                        }
                     }
 
-                    $outcome = afms_evaluate_single_final_grade($final_input, $is_dropped_flag);
+                    $outcome = afms_evaluate_three_term_grades($prelim_input, $midterm_input, $final_input, $is_dropped_flag);
+                    $p_val = $outcome['prelim'];
+                    $m_val = $outcome['midterm'];
+                    $f_val = $outcome['final'];
                     $computed_rating = $outcome['grade'];
                     $remarks = $outcome['remark'];
                     $status = $outcome['db_status'];
-                    $null_grade = null;
+                    $row_lock = $outcome['is_complete'] ? 1 : 0;
 
                     $has_existing = ($ex_lock_row !== null);
-                    $has_input = ($final_input !== null || $is_dropped_flag);
+                    $has_input = $outcome['has_any'];
 
                     if ($has_existing || $has_input) {
-                        $stmt_upsert->bind_param('iissddddssi',
+                        $stmt_upsert->bind_param('iissddddssii',
                             $student_id,
                             $sub_id,
                             $post_semester,
                             $post_academic_year,
-                            $null_grade,
-                            $null_grade,
-                            $computed_rating,
+                            $p_val,
+                            $m_val,
+                            $f_val,
                             $computed_rating,
                             $status,
                             $remarks,
+                            $row_lock,
                             $assessed_by
                         );
                         $stmt_upsert->execute();
@@ -542,13 +559,10 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 $stat_incomplete = 0;
                 $stat_dropped = 0;
                 foreach ($display_rows as $r_stat) {
-                    $st_stat = strtolower(trim((string)($r_stat['grade_status'] ?? '')));
-                    $rm_stat = strtolower(trim((string)($r_stat['remarks'] ?? '')));
-                    $drop_stat = ($st_stat === 'dropped' || $rm_stat === 'dropped');
-                    $grade_stat = afms_resolve_row_single_final_grade($r_stat);
-                    if ($drop_stat) {
+                    $eval_stat = afms_resolve_row_three_term_display($r_stat);
+                    if ($eval_stat['db_status'] === 'Dropped') {
                         $stat_dropped++;
-                    } elseif ($grade_stat !== null) {
+                    } elseif ($eval_stat['grade'] !== null) {
                         $stat_complete++;
                     } else {
                         $stat_incomplete++;
@@ -632,6 +646,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <tr style="background: rgba(248, 238, 238, 0.65); border-bottom: 1px solid rgba(232, 199, 197, 0.45); color: #8B7168; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;">
                                 <th style="padding: 0.85rem 1.25rem;">Subject</th>
                                 <th style="padding: 0.85rem 0.75rem;">Units</th>
+                                <th style="padding: 0.85rem 0.65rem; text-align: center;">Prelim (30%)</th>
+                                <th style="padding: 0.85rem 0.65rem; text-align: center;">Midterm (30%)</th>
+                                <th style="padding: 0.85rem 0.65rem; text-align: center;">Final (40%)</th>
                                 <th style="padding: 0.85rem 0.75rem; text-align: center;">Final Grade</th>
                                 <th style="padding: 0.85rem 1rem;">Remarks</th>
                                 <th style="padding: 0.85rem 0.75rem; text-align: center;">Status</th>
@@ -642,17 +659,14 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         <tbody>
                             <?php if (count($display_rows) === 0) { ?>
                                 <tr>
-                                    <td colspan="7" style="color: #8B7168; text-align: center; padding: 3rem 1rem;">
+                                    <td colspan="10" style="color: #8B7168; text-align: center; padding: 3rem 1rem;">
                                         <i class="fas fa-folder-open" style="font-size: 2.25rem; display: block; margin-bottom: 0.6rem; color: #D6A6A6; opacity: 0.7;"></i>
                                         <span style="font-weight: 600;">No enrolled subjects or grade records found for this term.</span>
                                     </td>
                                 </tr>
                             <?php } ?>
                             <?php foreach ($display_rows as $row) { 
-                                $saved_remark = strtolower(trim((string)($row['remarks'] ?? '')));
-                                $is_row_dropped = (strtolower(trim((string)($row['grade_status'] ?? ''))) === 'dropped') || ($saved_remark === 'dropped');
-                                $single_grade = afms_resolve_row_single_final_grade($row);
-                                $eval_row = afms_evaluate_single_final_grade($single_grade, $is_row_dropped);
+                                $eval_row = afms_resolve_row_three_term_display($row);
                                 $is_row_locked = ((int)($row['is_locked'] ?? 0) === 1);
                                 $has_row_pending = isset($pending_subj_map[(int)$row['subject_id']]) || $has_term_edit_pending;
                             ?>
@@ -662,6 +676,15 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         <div class="text-xs text-[#8B7168]" style="color: #8B7168; font-size: 0.825rem; font-weight: 500; margin-top: 2px;"><?php echo htmlspecialchars((string)$row['subject_name']); ?></div>
                                     </td>
                                     <td style="padding: 0.9rem 0.75rem;"><span class="badge badge-primary"><?php echo (float)($row['units'] ?? 0) == (int)($row['units'] ?? 0) ? (int)($row['units'] ?? 0) : number_format((float)($row['units'] ?? 0), 1); ?></span></td>
+                                    <td style="padding: 0.9rem 0.65rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums;">
+                                        <?php echo $eval_row['prelim'] !== null ? htmlspecialchars(number_format((float)$eval_row['prelim'], 2)) : '<span style="color:#D6A6A6;">—</span>'; ?>
+                                    </td>
+                                    <td style="padding: 0.9rem 0.65rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums;">
+                                        <?php echo $eval_row['midterm'] !== null ? htmlspecialchars(number_format((float)$eval_row['midterm'], 2)) : '<span style="color:#D6A6A6;">—</span>'; ?>
+                                    </td>
+                                    <td style="padding: 0.9rem 0.65rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums;">
+                                        <?php echo $eval_row['final'] !== null ? htmlspecialchars(number_format((float)$eval_row['final'], 2)) : '<span style="color:#D6A6A6;">—</span>'; ?>
+                                    </td>
                                     <td style="padding: 0.9rem 0.75rem; text-align: center; color: #0f172a; font-weight: 800; font-variant-numeric: tabular-nums;">
                                         <?php echo $eval_row['grade'] !== null ? htmlspecialchars(number_format((float)$eval_row['grade'], 2)) : '<span style="color:#D6A6A6;">—</span>'; ?>
                                     </td>
@@ -754,26 +777,27 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <div class="mb-5 px-4 py-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-900 text-xs sm:text-sm flex items-center gap-3">
                                 <i class="fas fa-shield-halved text-emerald-600 text-lg shrink-0"></i>
                                 <div>
-                                    Displaying <strong><?php echo count($enrolled_list); ?></strong> officially enrolled subjects. Standard Grade: <strong>&ge; 88 Passed</strong> | <strong>75&ndash;87 Passed - Below Standard</strong> | <strong>&le; 74 Failed</strong>.
+                                    Displaying <strong><?php echo count($enrolled_list); ?></strong> officially enrolled subjects. Formula: <strong>Prelim (30%) + Midterm (30%) + Final (40%)</strong> &middot; Standard: <strong>&ge; 88 Passed</strong> | <strong>75&ndash;87 Below Standard</strong> | <strong>&le; 74 Failed</strong>.
                                 </div>
                             </div>
 
-                            <div class="overflow-x-auto border border-gray-200 rounded-lg">
+                            <div class="table-responsive overflow-x-auto border border-gray-200 rounded-lg">
                                 <table class="w-full border-collapse !mt-0 text-left text-sm">
                                     <thead>
                                         <tr class="bg-gray-50 border-b border-gray-200 text-gray-500 text-xs font-semibold uppercase tracking-wider">
-                                            <th class="py-3 px-4 min-w-[260px]">Enrolled Subject</th>
-                                            <th class="py-3 px-4 text-center w-40">Final Grade (0-100)</th>
-                                            <th class="py-3 px-4 min-w-[260px]">Remarks (Automated)</th>
+                                            <th class="py-3 px-4 min-w-[220px]">Enrolled Subject</th>
+                                            <th class="py-3 px-2.5 text-center w-28 whitespace-nowrap">Prelim (30%)</th>
+                                            <th class="py-3 px-2.5 text-center w-28 whitespace-nowrap">Midterm (30%)</th>
+                                            <th class="py-3 px-2.5 text-center w-28 whitespace-nowrap">Final (40%)</th>
+                                            <th class="py-3 px-3 text-center w-28 whitespace-nowrap">Final Grade</th>
+                                            <th class="py-3 px-4 min-w-[210px]">Remarks (Automated)</th>
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-gray-100 bg-white">
                                         <?php foreach ($enrolled_list as $item) { 
                                             $sid = (int)$item['subject_id'];
-                                            $saved_remark = strtolower(trim((string)($item['remarks'] ?? '')));
-                                            $is_dropped_init = (strtolower(trim((string)($item['grade_status'] ?? ''))) === 'dropped') || ($saved_remark === 'dropped');
-                                            $resolved_grade = afms_resolve_row_single_final_grade($item);
-                                            $init_eval = afms_evaluate_single_final_grade($resolved_grade, $is_dropped_init);
+                                            $init_eval = afms_resolve_row_three_term_display($item);
+                                            $is_dropped_init = ($init_eval['db_status'] === 'Dropped');
 
                                             $is_item_locked = ((int)($item['is_locked'] ?? 0) === 1);
                                             $is_item_pending = isset($pending_subj_map[$sid]) || $has_term_edit_pending;
@@ -793,22 +817,47 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                                             </span>
                                                         <?php endif; ?>
                                                     </div>
-                                                    <div class="text-xs text-[#8B7168] max-w-[280px] font-medium mt-0.5"><?php echo htmlspecialchars($item['subject_name']); ?></div>
+                                                    <div class="text-xs text-[#8B7168] max-w-[240px] font-medium mt-0.5"><?php echo htmlspecialchars($item['subject_name']); ?></div>
                                                     <div class="mt-1.5">
                                                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">
                                                             <?php echo (float)$item['units'] == (int)$item['units'] ? (int)$item['units'] : number_format((float)$item['units'], 1); ?> units
                                                         </span>
                                                     </div>
                                                 </td>
-                                                <td class="py-3.5 px-4 text-center align-middle">
+                                                <td class="py-3.5 px-2 text-center align-middle">
                                                     <input type="number" 
-                                                           name="grades[<?php echo $sid; ?>][final_grade]" 
-                                                           class="final-grade-input" 
+                                                           name="grades[<?php echo $sid; ?>][prelim]" 
+                                                           class="term-grade-input prelim-grade-input" 
                                                            min="0" max="100" step="0.01" 
-                                                           value="<?php echo $init_eval['grade'] !== null ? htmlspecialchars((string)$init_eval['grade']) : ''; ?>" 
+                                                           value="<?php echo $init_eval['prelim'] !== null ? htmlspecialchars(number_format((float)$init_eval['prelim'], 2, '.', '')) : ''; ?>" 
                                                            placeholder="—"
                                                            <?php echo ($is_item_locked || $is_dropped_init) ? ($is_item_locked ? 'readonly disabled' : 'disabled') : ''; ?>
-                                                           style="width: 112px; padding: 0.5rem 0.65rem; text-align: center; font-weight: 700; border: 1px solid <?php echo ($is_item_locked || $is_dropped_init) ? '#e2e8f0' : '#cbd5e1'; ?>; border-radius: 6px; font-size: 0.95rem; <?php echo ($is_item_locked || $is_dropped_init) ? 'background: #f1f5f9; color: #64748b; cursor: not-allowed;' : ''; ?>">
+                                                           style="width: 88px; padding: 0.45rem 0.5rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid <?php echo ($is_item_locked || $is_dropped_init) ? '#e2e8f0' : '#cbd5e1'; ?>; border-radius: 8px; font-size: 0.9rem; <?php echo ($is_item_locked || $is_dropped_init) ? 'opacity: 0.65; cursor: not-allowed;' : ''; ?>">
+                                                </td>
+                                                <td class="py-3.5 px-2 text-center align-middle">
+                                                    <input type="number" 
+                                                           name="grades[<?php echo $sid; ?>][midterm]" 
+                                                           class="term-grade-input midterm-grade-input" 
+                                                           min="0" max="100" step="0.01" 
+                                                           value="<?php echo $init_eval['midterm'] !== null ? htmlspecialchars(number_format((float)$init_eval['midterm'], 2, '.', '')) : ''; ?>" 
+                                                           placeholder="—"
+                                                           <?php echo ($is_item_locked || $is_dropped_init) ? ($is_item_locked ? 'readonly disabled' : 'disabled') : ''; ?>
+                                                           style="width: 88px; padding: 0.45rem 0.5rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid <?php echo ($is_item_locked || $is_dropped_init) ? '#e2e8f0' : '#cbd5e1'; ?>; border-radius: 8px; font-size: 0.9rem; <?php echo ($is_item_locked || $is_dropped_init) ? 'opacity: 0.65; cursor: not-allowed;' : ''; ?>">
+                                                </td>
+                                                <td class="py-3.5 px-2 text-center align-middle">
+                                                    <input type="number" 
+                                                           name="grades[<?php echo $sid; ?>][final]" 
+                                                           class="term-grade-input final-grade-input" 
+                                                           min="0" max="100" step="0.01" 
+                                                           value="<?php echo $init_eval['final'] !== null ? htmlspecialchars(number_format((float)$init_eval['final'], 2, '.', '')) : ''; ?>" 
+                                                           placeholder="—"
+                                                           <?php echo ($is_item_locked || $is_dropped_init) ? ($is_item_locked ? 'readonly disabled' : 'disabled') : ''; ?>
+                                                           style="width: 88px; padding: 0.45rem 0.5rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid <?php echo ($is_item_locked || $is_dropped_init) ? '#e2e8f0' : '#cbd5e1'; ?>; border-radius: 8px; font-size: 0.9rem; <?php echo ($is_item_locked || $is_dropped_init) ? 'opacity: 0.65; cursor: not-allowed;' : ''; ?>">
+                                                </td>
+                                                <td class="py-3.5 px-3 text-center align-middle">
+                                                    <span class="row-computed-grade font-black text-base tabular-nums text-[#59443F]">
+                                                        <?php echo $init_eval['grade'] !== null ? htmlspecialchars(number_format((float)$init_eval['grade'], 2)) : '—'; ?>
+                                                    </span>
                                                 </td>
                                                 <td class="py-3.5 px-4 align-middle">
                                                     <input type="hidden" name="grades[<?php echo $sid; ?>][remarks]" class="row-remarks-input" value="<?php echo htmlspecialchars($init_eval['remark']); ?>">
@@ -1166,37 +1215,60 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             }
 
             /**
-             * Automated Single Final Grade & Remarks Logic:
-             * - If marked Dropped -> "Dropped" (bg-gray-100 text-gray-600)
-             * - >= 88 -> "Passed" (bg-green-100 text-green-700)
-             * - 75 to 87.99 -> "Passed - Below Standard" (bg-orange-100 text-orange-700)
-             * - < 75 -> "Failed" (bg-red-100 text-red-700)
-             * - Otherwise -> "" (Pending)
+             * Automated Three-Term (30% Prelim / 30% Midterm / 40% Final) Grade & Remarks Logic:
+             * - Dropped -> "Dropped" (bg-gray-100 text-gray-600)
+             * - All 3 terms present -> ((prelim * 0.30) + (midterm * 0.30) + (final * 0.40)).toFixed(2)
+             *   - >= 88 -> "Passed" (bg-green-100 text-green-700)
+             *   - 75 to 87.99 -> "Passed - Below Standard" (bg-orange-100 text-orange-700)
+             *   - < 75 -> "Failed" (bg-red-100 text-red-700)
+             * - Any 1 or 2 terms blank -> "Incomplete" (bg-amber-100 text-amber-700)
+             * - All blank -> "" (Pending)
              */
-            function computeAutomatedOutcome(finalVal, isDroppedChecked) {
+            function parseBatchTermValue(rawVal) {
+                const str = rawVal !== null && rawVal !== undefined ? String(rawVal).trim() : '';
+                if (str === '' || isNaN(Number(str))) return null;
+                const n = Number(str);
+                if (n < 0 || n > 100) return null;
+                return Math.round((n + Number.EPSILON) * 100) / 100;
+            }
+
+            function computeAutomatedOutcome(prelimVal, midtermVal, finalVal, isDroppedChecked) {
                 if (isDroppedChecked) {
                     return { remark: 'Dropped', rating: null, cls: 'bg-gray-100 text-gray-600' };
                 }
-                const str = finalVal !== null && finalVal !== undefined ? String(finalVal).trim() : '';
-                if (str === '' || isNaN(Number(str))) {
-                    return { remark: '', rating: null, cls: 'bg-slate-100 text-slate-500' };
+                const p = parseBatchTermValue(prelimVal);
+                const m = parseBatchTermValue(midtermVal);
+                const f = parseBatchTermValue(finalVal);
+
+                if (p !== null && m !== null && f !== null) {
+                    const weighted = ((p * 0.30) + (m * 0.30) + (f * 0.40)).toFixed(2);
+                    const rounded = Number(weighted);
+                    if (rounded >= 88) {
+                        return { remark: 'Passed', rating: rounded, cls: 'bg-green-100 text-green-700' };
+                    }
+                    if (rounded >= 75) {
+                        return { remark: 'Passed - Below Standard', rating: rounded, cls: 'bg-orange-100 text-orange-700' };
+                    }
+                    return { remark: 'Failed', rating: rounded, cls: 'bg-red-100 text-red-700' };
                 }
-                const rounded = Math.round((Number(str) + Number.EPSILON) * 100) / 100;
-                if (rounded >= 88) {
-                    return { remark: 'Passed', rating: rounded, cls: 'bg-green-100 text-green-700' };
+
+                if (p !== null || m !== null || f !== null) {
+                    return { remark: 'Incomplete', rating: null, cls: 'bg-amber-100 text-amber-700' };
                 }
-                if (rounded >= 75) {
-                    return { remark: 'Passed - Below Standard', rating: rounded, cls: 'bg-orange-100 text-orange-700' };
-                }
-                return { remark: 'Failed', rating: rounded, cls: 'bg-red-100 text-red-700' };
+
+                return { remark: '', rating: null, cls: 'bg-slate-100 text-slate-500' };
             }
 
             function styleRemarkBadge(row, outcome) {
                 const remarksInput = row.querySelector('.row-remarks-input');
                 const badgeEl = row.querySelector('.row-remarks-badge');
+                const computedEl = row.querySelector('.row-computed-grade');
                 const remark = outcome.remark;
 
                 if (remarksInput) remarksInput.value = remark;
+                if (computedEl) {
+                    computedEl.textContent = outcome.rating !== null ? outcome.rating.toFixed(2) : '—';
+                }
 
                 if (badgeEl) {
                     badgeEl.className = 'row-remarks-badge inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ' + outcome.cls;
@@ -1205,21 +1277,29 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             }
 
             function updateBatchRow(row) {
-                const gradeInput = row.querySelector('.final-grade-input');
+                const prelimInput = row.querySelector('.prelim-grade-input');
+                const midtermInput = row.querySelector('.midterm-grade-input');
+                const finalInput = row.querySelector('.final-grade-input');
                 const dropCheckbox = row.querySelector('.row-dropped-checkbox');
                 const isRowLocked = row.dataset.isLocked === '1';
 
-                if (!gradeInput) return;
+                if (!prelimInput || !midtermInput || !finalInput) return;
 
                 const isDropped = dropCheckbox ? dropCheckbox.checked : false;
                 if (!isRowLocked) {
-                    gradeInput.disabled = isDropped;
-                    gradeInput.style.background = isDropped ? '#f1f5f9' : '';
-                    gradeInput.style.color = isDropped ? '#64748b' : '';
-                    gradeInput.style.cursor = isDropped ? 'not-allowed' : '';
+                    [prelimInput, midtermInput, finalInput].forEach(inp => {
+                        inp.disabled = isDropped;
+                        inp.style.opacity = isDropped ? '0.65' : '';
+                        inp.style.cursor = isDropped ? 'not-allowed' : '';
+                    });
                 }
 
-                const outcome = computeAutomatedOutcome(gradeInput.value, isDropped);
+                const outcome = computeAutomatedOutcome(
+                    prelimInput.value,
+                    midtermInput.value,
+                    finalInput.value,
+                    isDropped
+                );
                 styleRemarkBadge(row, outcome);
                 row.dataset.automatedRemark = outcome.remark;
                 row.dataset.resolvedGrade = outcome.rating !== null ? String(outcome.rating) : '';
@@ -1250,18 +1330,31 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
             // Wire input & checkbox listeners on all rows
             document.querySelectorAll('.batch-grade-row').forEach(row => {
-                updateBatchRow(row);
-                const gradeInput = row.querySelector('.final-grade-input');
-                if (gradeInput) {
-                    gradeInput.addEventListener('input', () => {
-                        updateBatchRow(row);
-                        updateCompleteCounter();
-                    });
-                    gradeInput.addEventListener('change', () => {
-                        updateBatchRow(row);
-                        updateCompleteCounter();
-                    });
+                // Only recalculate on initial load if any of the 3 term inputs exist or Dropped is checked, preserving legacy single-grade preview
+                const pVal = row.querySelector('.prelim-grade-input')?.value.trim() || '';
+                const mVal = row.querySelector('.midterm-grade-input')?.value.trim() || '';
+                const fVal = row.querySelector('.final-grade-input')?.value.trim() || '';
+                const dChk = row.querySelector('.row-dropped-checkbox')?.checked || false;
+                if (pVal !== '' || mVal !== '' || fVal !== '' || dChk) {
+                    updateBatchRow(row);
+                } else {
+                    const badgeTxt = row.querySelector('.row-remarks-badge')?.textContent.trim() || '';
+                    const compTxt = row.querySelector('.row-computed-grade')?.textContent.trim() || '';
+                    if (compTxt !== '' && compTxt !== '—' && !isNaN(Number(compTxt))) {
+                        row.dataset.automatedRemark = badgeTxt;
+                        row.dataset.resolvedGrade = compTxt;
+                    }
                 }
+                row.querySelectorAll('.term-grade-input').forEach(inp => {
+                    inp.addEventListener('input', () => {
+                        updateBatchRow(row);
+                        updateCompleteCounter();
+                    });
+                    inp.addEventListener('change', () => {
+                        updateBatchRow(row);
+                        updateCompleteCounter();
+                    });
+                });
                 const dropCb = row.querySelector('.row-dropped-checkbox');
                 if (dropCb) {
                     dropCb.addEventListener('change', () => {

@@ -246,9 +246,7 @@ $stmt_grades->execute();
 $res_grades = $stmt_grades->get_result();
 $grade_rows = [];
 while ($res_grades && ($gr = $res_grades->fetch_assoc())) {
-    $is_drop = (strtolower(trim((string)($gr['status'] ?? ''))) === 'dropped') || (strtolower(trim((string)($gr['remarks'] ?? ''))) === 'dropped');
-    $single_g = afms_resolve_row_single_final_grade($gr);
-    $gr['_eval'] = afms_evaluate_single_final_grade($single_g, $is_drop);
+    $gr['_eval'] = afms_resolve_row_three_term_display($gr);
     $grade_rows[] = $gr;
 }
 $term_simple_average = afms_compute_simple_final_average($grade_rows);
@@ -521,20 +519,23 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     </form>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div class="table-responsive overflow-x-auto">
                     <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-[#F8EEEE]/60 border-b border-[#E8C7C5]/40 text-[11px] font-extrabold uppercase tracking-wider text-[#8B7168]">
-                                <th class="px-6 py-3.5">Subject</th>
-                                <th class="px-6 py-3.5">Units</th>
-                                <th class="px-6 py-3.5 text-center">Final Grade</th>
-                                <th class="px-6 py-3.5 text-right">Remarks</th>
+                        <thead class="sticky top-0 z-10">
+                            <tr class="bg-[#F8EEEE]/80 border-b border-[#E8C7C5]/40 text-[11px] font-extrabold uppercase tracking-wider text-[#8B7168]">
+                                <th class="px-5 py-3.5">Subject</th>
+                                <th class="px-4 py-3.5 text-center whitespace-nowrap">Units</th>
+                                <th class="px-4 py-3.5 text-center whitespace-nowrap">Prelim <span class="opacity-75 font-semibold">(30%)</span></th>
+                                <th class="px-4 py-3.5 text-center whitespace-nowrap">Midterm <span class="opacity-75 font-semibold">(30%)</span></th>
+                                <th class="px-4 py-3.5 text-center whitespace-nowrap">Final <span class="opacity-75 font-semibold">(40%)</span></th>
+                                <th class="px-4 py-3.5 text-center whitespace-nowrap">Final Grade</th>
+                                <th class="px-5 py-3.5 text-right whitespace-nowrap">Remarks</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#E8C7C5]/20 text-sm font-medium text-[#59443F]">
                             <?php if (count($grade_rows) === 0) { ?>
                                 <tr>
-                                    <td colspan="4" class="px-6 py-10 text-center text-sm text-[#8B7168]">
+                                    <td colspan="7" class="px-6 py-10 text-center text-sm text-[#8B7168]">
                                         <div class="flex flex-col items-center justify-center gap-2">
                                             <i class="fa-regular fa-folder-open text-3xl text-[#D6A6A6]"></i>
                                             <span class="font-semibold">No enrolled subjects found for this term.</span>
@@ -547,7 +548,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                 $row_unlocked = $is_whole_term_unlocked || !empty($approved_subject_ids[(int)($row['subject_id'] ?? 0)]);
                             ?>
                                 <tr class="hover:bg-[#F8EEEE]/40 transition-colors">
-                                    <td class="px-6 py-4">
+                                    <td class="px-5 py-4">
                                         <div class="font-bold text-[#59443F]"><?php echo htmlspecialchars((string)$row['subject_code']); ?></div>
                                         <div class="text-xs text-[#8B7168] mt-0.5"><?php echo htmlspecialchars((string)$row['subject_name']); ?></div>
                                         <div class="text-[11px] text-[#8B7168] mt-1.5 flex items-center gap-1.5 font-medium">
@@ -555,12 +556,33 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                             <span>Teacher: <strong class="text-[#59443F] font-semibold"><?php echo htmlspecialchars((string)($row['instructor'] ?? 'TBA / Faculty')); ?></strong></span>
                                         </div>
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold bg-[#F8EEEE] text-[#59443F] border border-[#E8C7C5]/50">
+                                    <td class="px-4 py-4 text-center whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold bg-[#F8EEEE] text-[#59443F] border border-[#E8C7C5]/50 tabular-nums">
                                             <?php echo (float)$row['units'] == (int)$row['units'] ? (int)$row['units'] : number_format((float)$row['units'], 1); ?>
                                         </span>
                                     </td>
-                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                    <td class="px-4 py-4 text-center whitespace-nowrap tabular-nums">
+                                        <?php if ($row_unlocked): ?>
+                                            <?php echo $eval['prelim'] !== null ? '<span class="font-semibold">' . htmlspecialchars(number_format((float)$eval['prelim'], 2)) . '</span>' : '<span class="text-[#8B7168] font-bold">—</span>'; ?>
+                                        <?php else: ?>
+                                            <span class="text-xs text-[#8B7168] opacity-60"><i class="fa-solid fa-lock text-[10px] text-amber-500"></i></span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="px-4 py-4 text-center whitespace-nowrap tabular-nums">
+                                        <?php if ($row_unlocked): ?>
+                                            <?php echo $eval['midterm'] !== null ? '<span class="font-semibold">' . htmlspecialchars(number_format((float)$eval['midterm'], 2)) . '</span>' : '<span class="text-[#8B7168] font-bold">—</span>'; ?>
+                                        <?php else: ?>
+                                            <span class="text-xs text-[#8B7168] opacity-60"><i class="fa-solid fa-lock text-[10px] text-amber-500"></i></span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="px-4 py-4 text-center whitespace-nowrap tabular-nums">
+                                        <?php if ($row_unlocked): ?>
+                                            <?php echo $eval['final'] !== null ? '<span class="font-semibold">' . htmlspecialchars(number_format((float)$eval['final'], 2)) . '</span>' : '<span class="text-[#8B7168] font-bold">—</span>'; ?>
+                                        <?php else: ?>
+                                            <span class="text-xs text-[#8B7168] opacity-60"><i class="fa-solid fa-lock text-[10px] text-amber-500"></i></span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="px-4 py-4 text-center whitespace-nowrap">
                                         <?php if ($row_unlocked): ?>
                                             <?php if ($eval['grade'] !== null): ?>
                                                 <span class="font-extrabold text-[#59443F] tabular-nums">
@@ -576,7 +598,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                             </span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                                    <td class="px-5 py-4 text-right whitespace-nowrap">
                                         <?php if ($row_unlocked): ?>
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold <?php echo htmlspecialchars($eval['badge_class']); ?>">
                                                 <?php echo htmlspecialchars($eval['label']); ?>
@@ -594,10 +616,13 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         <?php if (count($grade_rows) > 0): ?>
                         <tfoot>
                             <tr class="bg-[#F8EEEE]/50 border-t border-[#E8C7C5]/40 text-sm font-bold text-[#59443F]">
-                                <td colspan="2" class="px-6 py-3.5 text-right text-xs uppercase tracking-wider text-[#8B7168]">
+                                <td colspan="2" class="px-5 py-3.5 text-right text-xs uppercase tracking-wider text-[#8B7168]">
                                     Term Final Average
                                 </td>
-                                <td class="px-6 py-3.5 text-center font-extrabold tabular-nums">
+                                <td colspan="3" class="px-4 py-3.5 text-center text-[11px] font-semibold text-[#8B7168]">
+                                    30% Prelim · 30% Midterm · 40% Final
+                                </td>
+                                <td class="px-4 py-3.5 text-center font-extrabold tabular-nums">
                                     <?php if ($is_whole_term_unlocked): ?>
                                         <?php echo $term_simple_average !== null ? htmlspecialchars(number_format((float)$term_simple_average, 2)) : '—'; ?>
                                     <?php else: ?>
@@ -606,7 +631,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         </span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="px-6 py-3.5 text-right">
+                                <td class="px-5 py-3.5 text-right">
                                     <?php if ($is_whole_term_unlocked && $term_simple_average !== null):
                                         $avg_eval = afms_evaluate_single_final_grade($term_simple_average, false);
                                     ?>

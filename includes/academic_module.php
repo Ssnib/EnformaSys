@@ -1,20 +1,47 @@
 <?php
-function afms_compute_final_percent($prelim, $midterm, $final) {
-    $terms = [];
-    if ($prelim !== null && $prelim !== '' && is_numeric($prelim) && (float)$prelim > 0) {
-        $terms[] = (float)$prelim;
+function afms_student_grades_columns(mysqli $conn): array {
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
     }
-    if ($midterm !== null && $midterm !== '' && is_numeric($midterm) && (float)$midterm > 0) {
-        $terms[] = (float)$midterm;
+    $cols = [];
+    $res = @$conn->query("SHOW COLUMNS FROM student_grades");
+    if ($res) {
+        while ($row = $res->fetch_assoc()) {
+            if (!empty($row['Field'])) {
+                $cols[(string)$row['Field']] = true;
+            }
+        }
     }
-    if ($final !== null && $final !== '' && is_numeric($final) && (float)$final > 0) {
-        $terms[] = (float)$final;
-    }
-    if (empty($terms)) {
+    $cache = [
+        'prelim' => isset($cols['prelim_grade']) ? 'prelim_grade' : (isset($cols['prelim']) ? 'prelim' : null),
+        'midterm' => isset($cols['midterm_grade']) ? 'midterm_grade' : (isset($cols['midterm']) ? 'midterm' : null),
+        'final' => isset($cols['final_grade']) ? 'final_grade' : (isset($cols['final']) ? 'final' : null),
+        'computed' => isset($cols['final_computed_grade']) ? 'final_computed_grade' : (isset($cols['average']) ? 'average' : null),
+        'all' => $cols,
+    ];
+    return $cache;
+}
+
+function afms_parse_term_grade_input($raw): ?float {
+    if ($raw === null) {
         return null;
     }
-    // Calculate percentage average of available terms, formatted to 2 decimal places (e.g., (Prelim + Midterm + Final) / 3)
-    return round(array_sum($terms) / count($terms), 2);
+    $str = trim((string)$raw);
+    if ($str === '' || !is_numeric($str)) {
+        return null;
+    }
+    return round((float)$str, 2, PHP_ROUND_HALF_UP);
+}
+
+function afms_compute_final_percent($prelim, $midterm, $final) {
+    $p = afms_parse_term_grade_input($prelim);
+    $m = afms_parse_term_grade_input($midterm);
+    $f = afms_parse_term_grade_input($final);
+    if ($p === null || $m === null || $f === null || $p < 0 || $m < 0 || $f < 0) {
+        return null;
+    }
+    return round(($p * 0.30) + ($m * 0.30) + ($f * 0.40), 2, PHP_ROUND_HALF_UP);
 }
 
 function afms_percent_to_gpa($percent) {
@@ -57,14 +84,13 @@ function afms_performance_category($gpa) {
 }
 
 function afms_compute_semester_gpa(mysqli $conn, int $student_id, string $academic_year, string $semester) {
-    $sql = "SELECT sg.final_computed_grade, s.units
+    $sql = "SELECT sg.prelim_grade, sg.midterm_grade, sg.final_grade, sg.final_computed_grade, sg.status, sg.remarks, s.units
         FROM student_grades sg
         JOIN subjects s ON s.subject_id = sg.subject_id
         WHERE sg.student_id = ?
           AND sg.academic_year = ?
           AND sg.semester = ?
-          AND sg.status = 'Completed'
-          AND sg.final_computed_grade IS NOT NULL";
+          AND sg.status <> 'Dropped'";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param('iss', $student_id, $academic_year, $semester);
     $stmt->execute();
@@ -73,7 +99,10 @@ function afms_compute_semester_gpa(mysqli $conn, int $student_id, string $academ
     $total_units = 0.0;
     $total_points = 0.0;
     while ($r = $res->fetch_assoc()) {
-        $gpa = (float)$r['final_computed_grade'];
+        $gpa = afms_resolve_row_single_final_grade($r);
+        if ($gpa === null) {
+            continue;
+        }
         $units = (float)($r['units'] ?? 0);
         if ($units <= 0) {
             continue;
@@ -84,16 +113,15 @@ function afms_compute_semester_gpa(mysqli $conn, int $student_id, string $academ
     if ($total_units <= 0) {
         return null;
     }
-    return $total_points / $total_units;
+    return round($total_points / $total_units, 2, PHP_ROUND_HALF_UP);
 }
 
 function afms_compute_cumulative_gpa(mysqli $conn, int $student_id) {
-    $sql = "SELECT sg.final_computed_grade, s.units
+    $sql = "SELECT sg.prelim_grade, sg.midterm_grade, sg.final_grade, sg.final_computed_grade, sg.status, sg.remarks, s.units
         FROM student_grades sg
         JOIN subjects s ON s.subject_id = sg.subject_id
         WHERE sg.student_id = ?
-          AND sg.status = 'Completed'
-          AND sg.final_computed_grade IS NOT NULL";
+          AND sg.status <> 'Dropped'";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param('i', $student_id);
     $stmt->execute();
@@ -102,7 +130,10 @@ function afms_compute_cumulative_gpa(mysqli $conn, int $student_id) {
     $total_units = 0.0;
     $total_points = 0.0;
     while ($r = $res->fetch_assoc()) {
-        $gpa = (float)$r['final_computed_grade'];
+        $gpa = afms_resolve_row_single_final_grade($r);
+        if ($gpa === null) {
+            continue;
+        }
         $units = (float)($r['units'] ?? 0);
         if ($units <= 0) {
             continue;
@@ -113,7 +144,7 @@ function afms_compute_cumulative_gpa(mysqli $conn, int $student_id) {
     if ($total_units <= 0) {
         return null;
     }
-    return $total_points / $total_units;
+    return round($total_points / $total_units, 2, PHP_ROUND_HALF_UP);
 }
 
 function afms_get_previous_term(mysqli $conn, int $student_id, string $academic_year, string $semester) {
@@ -161,7 +192,7 @@ function afms_collect_irregular_reasons(mysqli $conn, int $student_id, string $a
     $profile = $stmt_profile->get_result()->fetch_assoc();
     $year_level = (string)($profile['year_level'] ?? '');
 
-    $stmt = $conn->prepare("SELECT sg.status, sg.final_computed_grade, sg.final_grade FROM student_grades sg WHERE sg.student_id = ? AND sg.academic_year = ? AND sg.semester = ?");
+    $stmt = $conn->prepare("SELECT sg.status, sg.prelim_grade, sg.midterm_grade, sg.final_grade, sg.final_computed_grade, sg.remarks FROM student_grades sg WHERE sg.student_id = ? AND sg.academic_year = ? AND sg.semester = ?");
     $stmt->bind_param('iss', $student_id, $academic_year, $semester);
     $stmt->execute();
     $res = $stmt->get_result();
@@ -170,9 +201,7 @@ function afms_collect_irregular_reasons(mysqli $conn, int $student_id, string $a
     $has_failed = false;
     while ($r = $res->fetch_assoc()) {
         $st = (string)($r['status'] ?? '');
-        $grade_val = is_numeric($r['final_computed_grade'] ?? null)
-            ? (float)$r['final_computed_grade']
-            : (is_numeric($r['final_grade'] ?? null) ? (float)$r['final_grade'] : null);
+        $grade_val = afms_resolve_row_single_final_grade($r);
         if ($st === 'Incomplete') $has_incomplete = true;
         if ($st === 'Dropped') $has_dropped = true;
         if ($st !== 'Dropped' && $grade_val !== null) {
@@ -286,17 +315,18 @@ function afms_recompute_student(mysqli $conn, int $student_id, string $academic_
 }
 
 /**
- * Resolve a subject row's Final Grade using 'stored', 'weighted' (30-30-40), or 'simple' (mean).
+ * Resolve a subject row's Final Grade using 'weighted' (30-30-40), 'stored', or 'simple' (mean).
  */
-function afms_resolve_subject_final_grade(array $row, string $formula = 'stored'): ?float {
-    $status = strtolower(trim((string)($row['status'] ?? '')));
-    if ($status === 'dropped') {
+function afms_resolve_subject_final_grade(array $row, string $formula = 'weighted'): ?float {
+    $status = strtolower(trim((string)($row['status'] ?? $row['grade_status'] ?? '')));
+    $remarks = strtolower(trim((string)($row['remarks'] ?? '')));
+    if ($status === 'dropped' || $remarks === 'dropped') {
         return null;
     }
 
-    $has_p = isset($row['prelim_grade']) && $row['prelim_grade'] !== '' && is_numeric($row['prelim_grade']) && (float)$row['prelim_grade'] > 0;
-    $has_m = isset($row['midterm_grade']) && $row['midterm_grade'] !== '' && is_numeric($row['midterm_grade']) && (float)$row['midterm_grade'] > 0;
-    $has_f = isset($row['final_grade']) && $row['final_grade'] !== '' && is_numeric($row['final_grade']) && (float)$row['final_grade'] > 0;
+    $has_p = isset($row['prelim_grade']) && $row['prelim_grade'] !== '' && is_numeric($row['prelim_grade']) && (float)$row['prelim_grade'] >= 0;
+    $has_m = isset($row['midterm_grade']) && $row['midterm_grade'] !== '' && is_numeric($row['midterm_grade']) && (float)$row['midterm_grade'] >= 0;
+    $has_f = isset($row['final_grade']) && $row['final_grade'] !== '' && is_numeric($row['final_grade']) && (float)$row['final_grade'] >= 0;
     $has_stored = isset($row['final_computed_grade']) && $row['final_computed_grade'] !== '' && is_numeric($row['final_computed_grade']);
 
     if ($formula === 'weighted' && $has_p && $has_m && $has_f) {
@@ -306,8 +336,10 @@ function afms_resolve_subject_final_grade(array $row, string $formula = 'stored'
         return round(((float)$row['prelim_grade'] + (float)$row['midterm_grade'] + (float)$row['final_grade']) / 3.0, 2, PHP_ROUND_HALF_UP);
     }
 
-    if ($has_stored) {
-        return round((float)$row['final_computed_grade'], 2, PHP_ROUND_HALF_UP);
+    if ($formula === 'stored' && $has_stored) {
+        if ($status !== 'incomplete' || (!$has_p && !$has_m)) {
+            return round((float)$row['final_computed_grade'], 2, PHP_ROUND_HALF_UP);
+        }
     }
 
     if ($has_p && $has_m && $has_f) {
@@ -317,13 +349,11 @@ function afms_resolve_subject_final_grade(array $row, string $formula = 'stored'
         return round(((float)$row['prelim_grade'] * 0.30) + ((float)$row['midterm_grade'] * 0.30) + ((float)$row['final_grade'] * 0.40), 2, PHP_ROUND_HALF_UP);
     }
 
-    $avail = [];
-    if ($has_p) $avail[] = (float)$row['prelim_grade'];
-    if ($has_m) $avail[] = (float)$row['midterm_grade'];
-    if ($has_f) $avail[] = (float)$row['final_grade'];
-    if (!empty($avail)) {
-        return round(array_sum($avail) / count($avail), 2, PHP_ROUND_HALF_UP);
+    // Legacy single-grade fallback (when only stored final grade exists without prelim/midterm inputs)
+    if (!$has_p && !$has_m && $has_stored && $status !== 'incomplete') {
+        return round((float)$row['final_computed_grade'], 2, PHP_ROUND_HALF_UP);
     }
+
     return null;
 }
 
@@ -419,7 +449,74 @@ function afms_evaluate_single_final_grade(?float $final_grade, bool $is_dropped 
 }
 
 /**
- * Resolve a database grade row into its single Final Grade (0-100) or null if Dropped/ungraded.
+ * Evaluate 3-term grades (Prelim 30%, Midterm 30%, Final 40%) into computed Final Grade,
+ * remark badge, and DB status.
+ *
+ * @return array{prelim: ?float, midterm: ?float, final: ?float, grade: ?float, remark: string, label: string, badge_class: string, db_status: string, is_complete: bool, has_any: bool}
+ */
+function afms_evaluate_three_term_grades(?float $prelim, ?float $midterm, ?float $final, bool $is_dropped = false): array {
+    if ($is_dropped) {
+        return [
+            'prelim' => null,
+            'midterm' => null,
+            'final' => null,
+            'grade' => null,
+            'remark' => 'Dropped',
+            'label' => 'Dropped',
+            'badge_class' => 'bg-gray-100 text-gray-600',
+            'db_status' => 'Dropped',
+            'is_complete' => true,
+            'has_any' => true,
+        ];
+    }
+
+    $has_p = $prelim !== null;
+    $has_m = $midterm !== null;
+    $has_f = $final !== null;
+
+    if ($has_p && $has_m && $has_f) {
+        $computed = round(($prelim * 0.30) + ($midterm * 0.30) + ($final * 0.40), 2, PHP_ROUND_HALF_UP);
+        $single = afms_evaluate_single_final_grade($computed, false);
+        return array_merge($single, [
+            'prelim' => round($prelim, 2, PHP_ROUND_HALF_UP),
+            'midterm' => round($midterm, 2, PHP_ROUND_HALF_UP),
+            'final' => round($final, 2, PHP_ROUND_HALF_UP),
+            'is_complete' => true,
+            'has_any' => true,
+        ]);
+    }
+
+    if ($has_p || $has_m || $has_f) {
+        return [
+            'prelim' => $has_p ? round($prelim, 2, PHP_ROUND_HALF_UP) : null,
+            'midterm' => $has_m ? round($midterm, 2, PHP_ROUND_HALF_UP) : null,
+            'final' => $has_f ? round($final, 2, PHP_ROUND_HALF_UP) : null,
+            'grade' => null,
+            'remark' => 'Incomplete',
+            'label' => 'Incomplete',
+            'badge_class' => 'bg-amber-100 text-amber-700',
+            'db_status' => 'Incomplete',
+            'is_complete' => false,
+            'has_any' => true,
+        ];
+    }
+
+    return [
+        'prelim' => null,
+        'midterm' => null,
+        'final' => null,
+        'grade' => null,
+        'remark' => '',
+        'label' => 'Pending',
+        'badge_class' => 'bg-slate-100 text-slate-500',
+        'db_status' => 'Incomplete',
+        'is_complete' => false,
+        'has_any' => false,
+    ];
+}
+
+/**
+ * Resolve a database grade row into its single Final Grade (0-100) or null if Dropped/Incomplete/Pending.
  */
 function afms_resolve_row_single_final_grade(array $row): ?float {
     $status = strtolower(trim((string)($row['status'] ?? $row['grade_status'] ?? '')));
@@ -428,17 +525,57 @@ function afms_resolve_row_single_final_grade(array $row): ?float {
         return null;
     }
 
-    $fcg = $row['final_computed_grade'] ?? null;
-    if ($fcg !== null && $fcg !== '' && is_numeric($fcg)) {
-        return round((float)$fcg, 2, PHP_ROUND_HALF_UP);
+    $p = afms_parse_term_grade_input($row['prelim_grade'] ?? null);
+    $m = afms_parse_term_grade_input($row['midterm_grade'] ?? null);
+    $f = afms_parse_term_grade_input($row['final_grade'] ?? null);
+
+    if ($p !== null && $m !== null && $f !== null) {
+        return round(($p * 0.30) + ($m * 0.30) + ($f * 0.40), 2, PHP_ROUND_HALF_UP);
     }
 
-    $fg = $row['final_grade'] ?? null;
-    if ($fg !== null && $fg !== '' && is_numeric($fg)) {
-        return round((float)$fg, 2, PHP_ROUND_HALF_UP);
+    // Legacy single-grade record support (stored before 3-term restoration)
+    $fcg = afms_parse_term_grade_input($row['final_computed_grade'] ?? null);
+    if ($p === null && $m === null && $fcg !== null && $status !== 'incomplete') {
+        return $fcg;
     }
 
-    return afms_resolve_subject_final_grade($row, 'stored');
+    return null;
+}
+
+/**
+ * Resolve full 3-term display state for a student_grades row (handling 3-term, partial Incomplete, Dropped, Pending, and legacy single-grade rows).
+ */
+function afms_resolve_row_three_term_display(array $row): array {
+    $status = strtolower(trim((string)($row['status'] ?? $row['grade_status'] ?? '')));
+    $remarks = strtolower(trim((string)($row['remarks'] ?? '')));
+    $is_dropped = ($status === 'dropped' || $remarks === 'dropped');
+
+    if ($is_dropped) {
+        return afms_evaluate_three_term_grades(null, null, null, true);
+    }
+
+    $p = afms_parse_term_grade_input($row['prelim_grade'] ?? null);
+    $m = afms_parse_term_grade_input($row['midterm_grade'] ?? null);
+    $f = afms_parse_term_grade_input($row['final_grade'] ?? null);
+
+    if ($p !== null && $m !== null && $f !== null) {
+        return afms_evaluate_three_term_grades($p, $m, $f, false);
+    }
+
+    $fcg = afms_parse_term_grade_input($row['final_computed_grade'] ?? null);
+    if ($p === null && $m === null && $fcg !== null && $status !== 'incomplete') {
+        $eval = afms_evaluate_single_final_grade($fcg, false);
+        return array_merge($eval, [
+            'prelim' => null,
+            'midterm' => null,
+            'final' => $f,
+            'is_complete' => true,
+            'has_any' => true,
+            'is_legacy_single' => true,
+        ]);
+    }
+
+    return afms_evaluate_three_term_grades($p, $m, $f, false);
 }
 
 /**
