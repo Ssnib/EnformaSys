@@ -2744,9 +2744,9 @@ html[data-theme="dark"] .soa-document .soa-signatories {
    Tables, Frosted Toasts, Empty States & Modal Ergonomics (Light & Dark)
    ========================================================================== */
 :root {
-    --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.65);
     --ease-pro: cubic-bezier(0.22, 1, 0.36, 1);
-    --space-grid: 1.25rem;     /* 20px */
+    --space-grid: 1.5rem;      /* 24px desktop rhythm */
     --space-section: 1.5rem;   /* 24px */
 }
 
@@ -3884,6 +3884,185 @@ html[data-theme="dark"] #appShell main code {
     color: #f3c6ae !important;
     padding: 0.1rem 0.35rem;
     border-radius: 0.35rem;
+}
+
+/* 9. UI/UX Pro Max Elevation: Glassmorphism, Tabular Figures, Toast Progress & 44px Mobile Ergonomics */
+#sidebar,
+#appShell > header.topbar,
+body.student-portal-page header.sticky {
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+}
+
+#sidebar {
+    background: rgba(255, 255, 255, 0.90) !important;
+}
+
+html[data-theme="dark"] #sidebar {
+    background: rgba(27, 24, 23, 0.88) !important;
+}
+
+.global-modal-overlay,
+.modal-overlay,
+.enformasys-confirm-overlay,
+.modal {
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+}
+
+/* Editorial Heading & Numeric Precision */
+h1,
+.page-title,
+.kpi-value,
+.stat-value,
+.stat-box-left .stat-val,
+.eval-summary-value {
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-value,
+.stat-value,
+.stat-val,
+.eval-summary-value,
+.gpa-value,
+.grade-val,
+.score-val,
+.percent,
+.soa-amount,
+.calendar-day-number,
+[data-date],
+time {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Balanced Data Table Cell Padding (14px 16px) */
+.data-card thead th,
+.data-card tbody td,
+.bubble-table-container thead th,
+.bubble-table-container tbody td,
+#appShell main table:not(.soa-table) th,
+#appShell main table:not(.soa-table) td {
+    padding: 0.875rem 1rem;
+}
+
+/* Smooth Horizontal Filter Pill & Tab Strip Scroll */
+.pill-group,
+.profile-tabs-nav,
+.enroll-tabs-nav,
+#studentCalFilterRow,
+#fsFilterBadges,
+.overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+}
+
+/* Auto-Dismiss Progress Bar inside Frosted Toast Notifications */
+.toast-bubble {
+    position: relative;
+    overflow: hidden;
+}
+
+.toast-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    transform-origin: left center;
+    opacity: 0.88;
+    pointer-events: none;
+}
+
+.toast-bubble-success .toast-progress {
+    background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+.toast-bubble-error .toast-progress {
+    background: linear-gradient(90deg, #e11d48, #fb7185);
+}
+
+.toast-bubble-info .toast-progress {
+    background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent));
+}
+
+@keyframes toastProgressCountdown {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+
+.toast-progress.is-running {
+    animation-name: toastProgressCountdown;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+
+.toast-bubble:hover .toast-progress.is-running {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast-progress {
+        display: none !important;
+    }
+}
+
+/* Mobile-First Ergonomics (<= 767.98px): 16px Grid Rhythm, >= 44px Touch Targets & Sticky Modal Footers */
+@media (max-width: 767.98px) {
+    :root {
+        --space-grid: 1rem;
+        --space-section: 1.15rem;
+    }
+
+    #appShell button[type="submit"],
+    #appShell .action-btn-primary,
+    #appShell .action-btn-secondary:not([style*="0.3rem"]),
+    #appShell .btn-seminary-primary,
+    #appShell .btn-bubble-primary,
+    #appShell .btn-primary,
+    #appShell .btn-secondary,
+    #appShell select,
+    #appShell input[type="text"],
+    #appShell input[type="email"],
+    #appShell input[type="password"],
+    #appShell input[type="date"],
+    #appShell input[type="time"],
+    #appShell input[type="number"],
+    #appShell input[type="search"],
+    body.student-portal-page #sidebarDrawer nav a,
+    body.login-page button[type="submit"],
+    body.login-page input {
+        min-height: 44px;
+    }
+
+    .modal-panel,
+    .global-modal-panel,
+    [data-global-modal="1"] > div {
+        max-height: 90dvh !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+    }
+
+    .modal-panel .modal-header {
+        flex-shrink: 0;
+    }
+
+    .modal-panel .modal-body {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-panel .modal-actions {
+        position: sticky;
+        bottom: 0;
+        padding-top: 0.75rem;
+        background: var(--surface-card, #ffffff);
+        border-top: 1px solid var(--border-hairline);
+        flex-shrink: 0;
+        z-index: 3;
+    }
 }
 
 /* 8. Final Light-Paper Fortress for Official Statements of Account (SOA) */

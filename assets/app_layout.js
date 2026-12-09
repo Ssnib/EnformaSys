@@ -356,10 +356,21 @@ function showToast(message, type = 'success', duration = 3500) {
     toast.appendChild(msgEl);
     toast.appendChild(closeBtn);
 
+    // Auto-dismiss progress bar
+    let progressEl = null;
+    if (duration > 0) {
+      progressEl = document.createElement('div');
+      progressEl.className = 'toast-progress is-running';
+      progressEl.style.animationDuration = `${duration}ms`;
+      toast.appendChild(progressEl);
+    }
+
     container.appendChild(toast);
 
     let dismissTimeout = null;
     let isLeaving = false;
+    let remainingMs = duration;
+    let startedAt = Date.now();
 
     const dismiss = () => {
       if (isLeaving) return;
@@ -385,14 +396,22 @@ function showToast(message, type = 'success', duration = 3500) {
     const startTimer = (ms) => {
       clearTimeout(dismissTimeout);
       if (ms > 0) {
+        startedAt = Date.now();
         dismissTimeout = setTimeout(dismiss, ms);
       }
     };
 
     startTimer(duration);
 
-    toast.addEventListener('mouseenter', () => clearTimeout(dismissTimeout));
-    toast.addEventListener('mouseleave', () => startTimer(1500));
+    toast.addEventListener('mouseenter', () => {
+      clearTimeout(dismissTimeout);
+      remainingMs = Math.max(400, remainingMs - (Date.now() - startedAt));
+    });
+    toast.addEventListener('mouseleave', () => {
+      if (!isLeaving && remainingMs > 0) {
+        startTimer(remainingMs);
+      }
+    });
   };
 
   if (document.readyState === 'loading') {
@@ -836,6 +855,37 @@ window.showToast.info = (msg, duration) => showToast(msg, 'info', duration);
       variant: el.getAttribute('data-confirm-variant') || (fallbackOpts && fallbackOpts.variant) || undefined,
       loadingText: el.getAttribute('data-confirm-loading') || (fallbackOpts && fallbackOpts.loadingText) || 'Saving...'
     };
+  }
+
+  // Upgrade legacy inline onclick="return confirm('...')" / onsubmit="return confirm('...')" into Pro Max Confirm Dialogs
+  function upgradeLegacyConfirms() {
+    const confirmRegex = /^\s*(?:return\s+)?(?:window\.)?confirm\(\s*(['"])([\s\S]*?)\1\s*\)\s*;?\s*$/;
+    document.querySelectorAll('[onclick*="confirm("]').forEach((el) => {
+      if (el.hasAttribute('data-confirm')) return;
+      const raw = el.getAttribute('onclick') || '';
+      const m = raw.match(confirmRegex);
+      if (m) {
+        const msg = m[2].replace(/\\(['"\\])/g, '$1').replace(/\\n/g, '\n');
+        el.setAttribute('data-confirm', msg);
+        el.removeAttribute('onclick');
+      }
+    });
+    document.querySelectorAll('form[onsubmit*="confirm("]').forEach((form) => {
+      if (form.hasAttribute('data-confirm')) return;
+      const raw = form.getAttribute('onsubmit') || '';
+      const m = raw.match(confirmRegex);
+      if (m) {
+        const msg = m[2].replace(/\\(['"\\])/g, '$1').replace(/\\n/g, '\n');
+        form.setAttribute('data-confirm', msg);
+        form.removeAttribute('onsubmit');
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', upgradeLegacyConfirms);
+  } else {
+    upgradeLegacyConfirms();
   }
 
   // Capture-phase click interception for logout links, data-confirm links, and data-confirm submit buttons
