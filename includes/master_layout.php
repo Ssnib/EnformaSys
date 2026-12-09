@@ -71,7 +71,7 @@ if ($role === 'Student') {
     <link rel="stylesheet" href="<?= htmlspecialchars(capstone_url('css/style.css')) ?>?v=<?= (int)@filemtime(__DIR__ . '/../css/style.css') ?>">
     <link rel="stylesheet" href="<?= htmlspecialchars(capstone_url('css/motion.css')) ?>?v=<?= (int)@filemtime(__DIR__ . '/../css/motion.css') ?>">
     <link rel="stylesheet" href="<?= htmlspecialchars(capstone_url('css/floating_theme.css')) ?>?v=<?= (int)@filemtime(__DIR__ . '/../css/floating_theme.css') ?>">
-    <link id="enformasys-live-css-link" rel="stylesheet" href="<?= htmlspecialchars(capstone_url('css/custom_live.css')) ?>?v=<?= (int)@filemtime(__DIR__ . '/../css/custom_live.css') ?>">
+    <link id="enformasys-live-css-link" rel="stylesheet" href="<?= htmlspecialchars(capstone_url('css/live.css')) ?>?v=<?= (int)@filemtime(__DIR__ . '/../css/live.css') ?>">
     
     <!-- Icons & Utility Framework -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">

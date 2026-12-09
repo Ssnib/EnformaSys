@@ -229,7 +229,7 @@ if ($total_enrolled_units <= 0) {
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
     <link rel="stylesheet" href="../css/motion.css?v=<?php echo (int)@filemtime(__DIR__ . '/../css/motion.css'); ?>">
     <link rel="stylesheet" href="../css/floating_theme.css?v=<?php echo (int)@filemtime(__DIR__ . '/../css/floating_theme.css'); ?>">
-    <link id="enformasys-live-css-link" rel="stylesheet" href="../css/custom_live.css?v=<?php echo (int)@filemtime(__DIR__ . '/../css/custom_live.css'); ?>">
+    <link id="enformasys-live-css-link" rel="stylesheet" href="../css/live.css?v=<?php echo (int)@filemtime(__DIR__ . '/../css/live.css'); ?>">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>

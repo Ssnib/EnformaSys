@@ -34,44 +34,92 @@ try {
             ajax_error('CSRF token validation failed.', 403);
         }
 
-        $defaultCss = "/**\n * EnformaSys Live Custom CSS\n * Managed via the built-in Administrator Live CSS Editor & Theme Customizer.\n * Rules added here load after css/floating_theme.css across all portals.\n */\n";
-        $targetFile = __DIR__ . '/../css/custom_live.css';
+        $defaultThemeConfig = [
+            'preset'  => 'seminary-burgundy',
+            'primary' => '#5c3a31',
+            'accent'  => '#b8860b',
+            'radius'  => '16',
+            'density' => 'comfortable',
+            'scale'   => '100',
+        ];
+        $buildLiveHeader = static function (array $cfg): string {
+            $json = json_encode($cfg, JSON_UNESCAPED_SLASHES);
+            return "/**\n * @enformasys-theme: {$json}\n * EnformaSys Live Theme & Style Stylesheet\n * Managed via the built-in Administrator Live Theme & Style Controller.\n * Rules saved here load after css/floating_theme.css across all portals.\n */\n";
+        };
+        $targetFile = __DIR__ . '/../css/live.css';
 
         if ($action === 'reset_live_css') {
+            $defaultCss = $buildLiveHeader($defaultThemeConfig);
             $written = @file_put_contents($targetFile, $defaultCss, LOCK_EX);
             if ($written === false) {
-                ajax_error('Unable to write css/custom_live.css. Ensure the css directory is writable.', 500);
+                ajax_error('Unable to write css/live.css. Ensure the css directory is writable.', 500);
             }
             if (function_exists('log_activity')) {
-                @log_activity((int)($_SESSION['user'] ?? 0), 'Reset Live Custom CSS (css/custom_live.css)');
+                try {
+                    log_activity((int)($_SESSION['user'] ?? 0), 'Reset Live Theme & Style (css/live.css)');
+                } catch (Throwable $_) {
+                }
             }
             ajax_ok([
                 'reset' => true,
                 'css' => $defaultCss,
+                'theme_config' => $defaultThemeConfig,
                 'mtime' => (int)@filemtime($targetFile),
-                'message' => 'Live CSS reset to default.',
+                'message' => 'Live Theme reset to Pro Max defaults.',
             ]);
+        }
+
+        $themeConfig = $defaultThemeConfig;
+        $rawThemeJson = trim((string)($_POST['theme_config'] ?? ''));
+        if ($rawThemeJson !== '') {
+            $decodedCfg = json_decode($rawThemeJson, true);
+            if (is_array($decodedCfg)) {
+                if (!empty($decodedCfg['preset']) && preg_match('/^[a-z0-9\-]+$/', (string)$decodedCfg['preset'])) {
+                    $themeConfig['preset'] = (string)$decodedCfg['preset'];
+                }
+                if (!empty($decodedCfg['primary']) && preg_match('/^#[0-9a-fA-F]{6}$/', (string)$decodedCfg['primary'])) {
+                    $themeConfig['primary'] = strtolower((string)$decodedCfg['primary']);
+                }
+                if (!empty($decodedCfg['accent']) && preg_match('/^#[0-9a-fA-F]{6}$/', (string)$decodedCfg['accent'])) {
+                    $themeConfig['accent'] = strtolower((string)$decodedCfg['accent']);
+                }
+                if (isset($decodedCfg['radius']) && in_array((string)$decodedCfg['radius'], ['8', '16', '24'], true)) {
+                    $themeConfig['radius'] = (string)$decodedCfg['radius'];
+                }
+                if (!empty($decodedCfg['density']) && in_array((string)$decodedCfg['density'], ['compact', 'comfortable', 'spacious'], true)) {
+                    $themeConfig['density'] = (string)$decodedCfg['density'];
+                }
+                if (isset($decodedCfg['scale']) && in_array((string)$decodedCfg['scale'], ['95', '100', '105'], true)) {
+                    $themeConfig['scale'] = (string)$decodedCfg['scale'];
+                }
+            }
         }
 
         $rawCss = (string)($_POST['css'] ?? '');
         if (strlen($rawCss) > 131072) {
-            ajax_error('Custom CSS exceeds maximum size limit (128 KB).', 400);
+            ajax_error('Generated theme CSS exceeds maximum size limit (128 KB).', 400);
         }
         $cleanCss = str_replace(["\r\n", "\r"], "\n", $rawCss);
         $cleanCss = (string)preg_replace('/<\s*\/\s*style/i', '/* blocked */', $cleanCss);
+        $cleanCss = trim($cleanCss);
+        $finalContent = $buildLiveHeader($themeConfig) . ($cleanCss !== '' ? "\n" . $cleanCss . "\n" : '');
 
-        $written = @file_put_contents($targetFile, $cleanCss, LOCK_EX);
+        $written = @file_put_contents($targetFile, $finalContent, LOCK_EX);
         if ($written === false) {
-            ajax_error('Unable to write css/custom_live.css. Ensure the css directory is writable.', 500);
+            ajax_error('Unable to write css/live.css. Ensure the css directory is writable.', 500);
         }
         if (function_exists('log_activity')) {
-            @log_activity((int)($_SESSION['user'] ?? 0), 'Updated Live Custom CSS (' . strlen($cleanCss) . ' bytes)');
+            try {
+                log_activity((int)($_SESSION['user'] ?? 0), 'Updated Live Theme & Style (' . $themeConfig['preset'] . ', ' . strlen($finalContent) . ' bytes)');
+            } catch (Throwable $_) {
+            }
         }
         ajax_ok([
             'saved' => true,
-            'bytes' => strlen($cleanCss),
+            'bytes' => strlen($finalContent),
+            'theme_config' => $themeConfig,
             'mtime' => (int)@filemtime($targetFile),
-            'message' => 'Live CSS saved and applied globally.',
+            'message' => 'Live Theme & Style saved globally to css/live.css.',
         ]);
     }
 
