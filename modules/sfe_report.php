@@ -87,20 +87,19 @@ if ($rem) {
     }
 }
 
-$responses = [];
+$question_count = 0;
 $rating_counts = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
-$stmt_q = $conn->prepare("SELECT q.category, q.question_text, q.sort_order, r.rating
-    FROM spiritual_questions q
-    JOIN spiritual_responses r ON r.question_id = q.question_id
-    WHERE r.evaluation_id = ?
-    ORDER BY q.sort_order ASC, q.question_id ASC");
+$stmt_q = $conn->prepare("SELECT rating, COUNT(*) AS cnt FROM spiritual_responses WHERE evaluation_id = ? GROUP BY rating");
 $stmt_q->bind_param('i', $evaluation_id);
 $stmt_q->execute();
 $res_q = $stmt_q->get_result();
 while ($row = $res_q->fetch_assoc()) {
-    $responses[] = $row;
     $v = (int)($row['rating'] ?? 0);
-    if ($v >= 1 && $v <= 5) $rating_counts[$v] += 1;
+    $cnt = (int)($row['cnt'] ?? 0);
+    $question_count += $cnt;
+    if ($v >= 1 && $v <= 5) {
+        $rating_counts[$v] += $cnt;
+    }
 }
 
 $cat_labels = [
@@ -229,7 +228,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     'average_rating' => $eval['average_rating'] ?? null,
                     'total_score' => $eval['total_score'] ?? null,
                     'total_score_label' => 'Total Score',
-                    'question_count' => count($responses),
+                    'question_count' => $question_count,
                     'interpretation_label' => 'Interpretation',
                     'interpretation_value' => (string)($sfe_interp['label'] ?? ($eval['interpretation'] ?? '')),
                     'secondary_label' => 'Growth Status',
@@ -252,64 +251,34 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             ]);
             ?>
 
-            <?php if (($_SESSION['role'] ?? '') !== 'Student') { ?>
-            <div class="data-card print:bg-white print:shadow-none print:break-inside-avoid" style="margin-top: 1rem;">
-                <div class="data-card-header print:bg-white">
-                    <h3><i class="fas fa-list"></i> TBI Responses</h3>
-                </div>
-                <div style="overflow-x: auto;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th style="width: 260px;">Category</th>
-                                <th>Question</th>
-                                <th style="width: 120px;">Score</th>
-                                <th style="width: 180px;">Description</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($responses as $q) { ?>
-                                <tr class="print:break-inside-avoid">
-                                    <td style="font-weight: 900; color: #0f172a;"><?php echo htmlspecialchars((string)$q['category']); ?></td>
-                                    <td><?php echo htmlspecialchars((string)$q['question_text']); ?></td>
-                                    <td><span class="badge badge-primary"><?php echo (int)$q['rating']; ?></span></td>
-                                    <td style="color: #475569; font-weight: 800;"><?php echo htmlspecialchars(sfe_likert_label((int)$q['rating'])); ?></td>
-                                </tr>
-                            <?php } ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <?php } ?>
-
             <div class="data-card print:bg-white print:shadow-none print:break-inside-avoid" style="margin-top: 1rem;">
                 <div class="data-card-header print:bg-white">
                     <h3><i class="fas fa-message"></i> Spiritual Director Remarks</h3>
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                     <div class="card print:bg-white print:shadow-none print:break-inside-avoid" style="margin: 0;">
-                        <div style="color:#64748b; font-weight: 900;">Spiritual Strengths</div>
-                        <div style="white-space: pre-wrap; color: #334155; font-weight: 700; margin-top: 0.5rem;"><?php echo htmlspecialchars((string)$remarks['strengths']); ?></div>
+                        <div style="color: var(--text-secondary); font-weight: 900;">Spiritual Strengths</div>
+                        <div style="white-space: pre-wrap; color: var(--text-primary); font-weight: 700; margin-top: 0.5rem;"><?php echo htmlspecialchars((string)$remarks['strengths']); ?></div>
                     </div>
                     <div class="card print:bg-white print:shadow-none print:break-inside-avoid" style="margin: 0;">
-                        <div style="color:#64748b; font-weight: 900;">Areas for Growth</div>
-                        <div style="white-space: pre-wrap; color: #334155; font-weight: 700; margin-top: 0.5rem;"><?php echo htmlspecialchars((string)$remarks['areas_for_growth']); ?></div>
+                        <div style="color: var(--text-secondary); font-weight: 900;">Areas for Growth</div>
+                        <div style="white-space: pre-wrap; color: var(--text-primary); font-weight: 700; margin-top: 0.5rem;"><?php echo htmlspecialchars((string)$remarks['areas_for_growth']); ?></div>
                     </div>
                     <div class="card print:bg-white print:shadow-none print:break-inside-avoid" style="margin: 0;">
-                        <div style="color:#64748b; font-weight: 900;">Spiritual Challenges Observed</div>
-                        <div style="white-space: pre-wrap; color: #334155; font-weight: 700; margin-top: 0.5rem;"><?php echo htmlspecialchars((string)$remarks['challenges']); ?></div>
+                        <div style="color: var(--text-secondary); font-weight: 900;">Spiritual Challenges Observed</div>
+                        <div style="white-space: pre-wrap; color: var(--text-primary); font-weight: 700; margin-top: 0.5rem;"><?php echo htmlspecialchars((string)$remarks['challenges']); ?></div>
                     </div>
                     <div class="card print:bg-white print:shadow-none print:break-inside-avoid" style="margin: 0;">
-                        <div style="color:#64748b; font-weight: 900;">Recommendations</div>
-                        <div style="white-space: pre-wrap; color: #334155; font-weight: 700; margin-top: 0.5rem;"><?php echo htmlspecialchars((string)$remarks['recommendations']); ?></div>
+                        <div style="color: var(--text-secondary); font-weight: 900;">Recommendations</div>
+                        <div style="white-space: pre-wrap; color: var(--text-primary); font-weight: 700; margin-top: 0.5rem;"><?php echo htmlspecialchars((string)$remarks['recommendations']); ?></div>
                     </div>
                     <div class="card print:bg-white print:shadow-none print:break-inside-avoid" style="margin: 0;">
-                        <div style="color:#64748b; font-weight: 900;">Formation Plan</div>
-                        <div style="white-space: pre-wrap; color: #334155; font-weight: 700; margin-top: 0.5rem;"><?php echo htmlspecialchars((string)$remarks['formation_plan']); ?></div>
+                        <div style="color: var(--text-secondary); font-weight: 900;">Formation Plan</div>
+                        <div style="white-space: pre-wrap; color: var(--text-primary); font-weight: 700; margin-top: 0.5rem;"><?php echo htmlspecialchars((string)$remarks['formation_plan']); ?></div>
                     </div>
                     <div class="card print:bg-white print:shadow-none print:break-inside-avoid" style="margin: 0;">
-                        <div style="color:#64748b; font-weight: 900;">Follow-Up Schedule</div>
-                        <div style="white-space: pre-wrap; color: #334155; font-weight: 700; margin-top: 0.5rem;"><?php echo htmlspecialchars((string)$remarks['follow_up_schedule']); ?></div>
+                        <div style="color: var(--text-secondary); font-weight: 900;">Follow-Up Schedule</div>
+                        <div style="white-space: pre-wrap; color: var(--text-primary); font-weight: 700; margin-top: 0.5rem;"><?php echo htmlspecialchars((string)$remarks['follow_up_schedule']); ?></div>
                     </div>
                 </div>
             </div>

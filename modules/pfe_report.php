@@ -87,20 +87,19 @@ if ($rem) {
     }
 }
 
-$responses = [];
+$question_count = 0;
 $rating_counts = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
-$stmt_q = $conn->prepare("SELECT q.category, q.question_text, q.sort_order, r.rating
-    FROM pastoral_questions q
-    JOIN pastoral_responses r ON r.question_id = q.question_id
-    WHERE r.evaluation_id = ?
-    ORDER BY q.sort_order ASC, q.question_id ASC");
+$stmt_q = $conn->prepare("SELECT rating, COUNT(*) AS cnt FROM pastoral_responses WHERE evaluation_id = ? GROUP BY rating");
 $stmt_q->bind_param('i', $evaluation_id);
 $stmt_q->execute();
 $res_q = $stmt_q->get_result();
 while ($row = $res_q->fetch_assoc()) {
-    $responses[] = $row;
     $v = (int)($row['rating'] ?? 0);
-    if ($v >= 1 && $v <= 5) $rating_counts[$v] += 1;
+    $cnt = (int)($row['cnt'] ?? 0);
+    $question_count += $cnt;
+    if ($v >= 1 && $v <= 5) {
+        $rating_counts[$v] += $cnt;
+    }
 }
 
 $cat_labels = [
@@ -226,7 +225,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     'average_rating' => $eval['average_rating'] ?? null,
                     'total_score' => $eval['total_score'] ?? null,
                     'total_score_label' => 'Total Score',
-                    'question_count' => count($responses),
+                    'question_count' => $question_count,
                     'interpretation_label' => 'Interpretation',
                     'interpretation_value' => (string)($pfe_interp['label'] ?? ($eval['interpretation'] ?? '')),
                     'secondary_label' => 'Growth Status',
@@ -249,68 +248,34 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             ]);
             ?>
 
-            <?php if (($_SESSION['role'] ?? '') !== 'Student') { ?>
-            <div class="data-card print:bg-white print:shadow-none print:break-inside-avoid" style="margin-top: 1rem;">
-                <div class="data-card-header print:bg-white">
-                    <h3><i class="fas fa-list"></i> Questionnaire Responses</h3>
-                </div>
-                <div style="overflow-x: auto;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th style="width: 35%;">Category</th>
-                                <th>Question</th>
-                                <th style="width: 160px;">Rating</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (count($responses) === 0) { ?>
-                                <tr><td colspan="3" style="color: var(--text-secondary);">No responses found.</td></tr>
-                            <?php } ?>
-                            <?php foreach ($responses as $r) { ?>
-                                <tr class="print:break-inside-avoid">
-                                    <td style="color: var(--text-secondary); font-weight: 800;"><?php echo htmlspecialchars((string)$r['category']); ?></td>
-                                    <td><?php echo htmlspecialchars((string)$r['question_text']); ?></td>
-                                    <td>
-                                        <span class="badge badge-primary"><?php echo (int)$r['rating']; ?>/5</span>
-                                        <span style="margin-left: 0.35rem; color: #64748b; font-weight: 800;"><?php echo htmlspecialchars(pfe_likert_label((int)$r['rating'])); ?></span>
-                                    </td>
-                                </tr>
-                            <?php } ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <?php } ?>
-
             <div class="data-card print:bg-white print:shadow-none print:break-inside-avoid" style="margin-top: 1rem;">
                 <div class="data-card-header print:bg-white">
                     <h3><i class="fas fa-pen-to-square"></i> Formator Remarks</h3>
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1rem;">
                     <div class="card print:bg-white print:shadow-none print:break-inside-avoid" style="margin: 0;">
-                        <div style="font-weight: 900; color: #0f172a; margin-bottom: 0.5rem;">Strengths in Ministry</div>
-                        <div style="white-space: pre-wrap; color: #334155; font-weight: 700;"><?php echo htmlspecialchars($remarks['strengths'] !== '' ? $remarks['strengths'] : '-'); ?></div>
+                        <div style="font-weight: 900; color: var(--text-primary); margin-bottom: 0.5rem;">Strengths in Ministry</div>
+                        <div style="white-space: pre-wrap; color: var(--text-secondary); font-weight: 700;"><?php echo htmlspecialchars($remarks['strengths'] !== '' ? $remarks['strengths'] : '-'); ?></div>
                     </div>
                     <div class="card print:bg-white print:shadow-none print:break-inside-avoid" style="margin: 0;">
-                        <div style="font-weight: 900; color: #0f172a; margin-bottom: 0.5rem;">Areas for Improvement</div>
-                        <div style="white-space: pre-wrap; color: #334155; font-weight: 700;"><?php echo htmlspecialchars($remarks['areas_for_improvement'] !== '' ? $remarks['areas_for_improvement'] : '-'); ?></div>
+                        <div style="font-weight: 900; color: var(--text-primary); margin-bottom: 0.5rem;">Areas for Improvement</div>
+                        <div style="white-space: pre-wrap; color: var(--text-secondary); font-weight: 700;"><?php echo htmlspecialchars($remarks['areas_for_improvement'] !== '' ? $remarks['areas_for_improvement'] : '-'); ?></div>
                     </div>
                     <div class="card print:bg-white print:shadow-none print:break-inside-avoid" style="margin: 0;">
-                        <div style="font-weight: 900; color: #0f172a; margin-bottom: 0.5rem;">Pastoral Challenges Observed</div>
-                        <div style="white-space: pre-wrap; color: #334155; font-weight: 700;"><?php echo htmlspecialchars($remarks['challenges'] !== '' ? $remarks['challenges'] : '-'); ?></div>
+                        <div style="font-weight: 900; color: var(--text-primary); margin-bottom: 0.5rem;">Pastoral Challenges Observed</div>
+                        <div style="white-space: pre-wrap; color: var(--text-secondary); font-weight: 700;"><?php echo htmlspecialchars($remarks['challenges'] !== '' ? $remarks['challenges'] : '-'); ?></div>
                     </div>
                     <div class="card print:bg-white print:shadow-none print:break-inside-avoid" style="margin: 0;">
-                        <div style="font-weight: 900; color: #0f172a; margin-bottom: 0.5rem;">Recommendations</div>
-                        <div style="white-space: pre-wrap; color: #334155; font-weight: 700;"><?php echo htmlspecialchars($remarks['recommendations'] !== '' ? $remarks['recommendations'] : '-'); ?></div>
+                        <div style="font-weight: 900; color: var(--text-primary); margin-bottom: 0.5rem;">Recommendations</div>
+                        <div style="white-space: pre-wrap; color: var(--text-secondary); font-weight: 700;"><?php echo htmlspecialchars($remarks['recommendations'] !== '' ? $remarks['recommendations'] : '-'); ?></div>
                     </div>
                     <div class="card print:bg-white print:shadow-none print:break-inside-avoid" style="margin: 0;">
-                        <div style="font-weight: 900; color: #0f172a; margin-bottom: 0.5rem;">Ministry Development Plan</div>
-                        <div style="white-space: pre-wrap; color: #334155; font-weight: 700;"><?php echo htmlspecialchars($remarks['ministry_development_plan'] !== '' ? $remarks['ministry_development_plan'] : '-'); ?></div>
+                        <div style="font-weight: 900; color: var(--text-primary); margin-bottom: 0.5rem;">Ministry Development Plan</div>
+                        <div style="white-space: pre-wrap; color: var(--text-secondary); font-weight: 700;"><?php echo htmlspecialchars($remarks['ministry_development_plan'] !== '' ? $remarks['ministry_development_plan'] : '-'); ?></div>
                     </div>
                     <div class="card print:bg-white print:shadow-none print:break-inside-avoid" style="margin: 0;">
-                        <div style="font-weight: 900; color: #0f172a; margin-bottom: 0.5rem;">Follow-Up Actions</div>
-                        <div style="white-space: pre-wrap; color: #334155; font-weight: 700;"><?php echo htmlspecialchars($remarks['follow_up_actions'] !== '' ? $remarks['follow_up_actions'] : '-'); ?></div>
+                        <div style="font-weight: 900; color: var(--text-primary); margin-bottom: 0.5rem;">Follow-Up Actions</div>
+                        <div style="white-space: pre-wrap; color: var(--text-secondary); font-weight: 700;"><?php echo htmlspecialchars($remarks['follow_up_actions'] !== '' ? $remarks['follow_up_actions'] : '-'); ?></div>
                     </div>
                 </div>
             </div>

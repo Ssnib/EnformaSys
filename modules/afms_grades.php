@@ -698,9 +698,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 }
             ?>
             <div class="minimal-card student-grade-group" data-status="<?php echo ($group['has_failed'] || $group['has_incomplete']) ? 'deficiencies' : 'passed'; ?>" data-student="<?php echo htmlspecialchars(strtolower($group['student_name'] . ' ' . $group['student_no'] . ' ' . $group['student_id'])); ?>" style="margin-bottom: 1.5rem;">
-                <div class="minimal-toolbar" style="background: #f8fafc;">
+                <div class="minimal-toolbar" style="background: var(--surface-elevated);">
                     <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                        <div style="font-size: 1.05rem; font-weight: 800; color: #0f172a;" class="student-name">
+                        <div style="font-size: 1.05rem; font-weight: 800; color: var(--text-primary);" class="student-name">
                             <i class="fas fa-user-graduate" style="color: #0f766e; margin-right: 0.35rem;"></i>
                             <?php echo htmlspecialchars($group['student_name']); ?>
                         </div>
@@ -796,7 +796,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                             </a>
                                         <?php elseif ($row_is_locked): ?>
                                             <?php if ($has_edit_pending): ?>
-                                                <span class="badge" style="background:#fffbeb; color:#b45309; border:1px solid #fde68a; font-size:0.75rem; padding:0.35rem 0.65rem; border-radius:6px; display:inline-flex; align-items:center; gap:0.3rem;" title="Edit request is pending review with Registrar">
+                                                <span class="badge" style="background: var(--tint-human-bg); color: var(--tint-human-text); border:1px solid var(--tint-human-border); font-size:0.75rem; padding:0.35rem 0.65rem; border-radius:6px; display:inline-flex; align-items:center; gap:0.3rem;" title="Edit request is pending review with Registrar">
                                                     <i class="fas fa-clock-rotate-left"></i> Pending
                                                 </span>
                                             <?php else: ?>
@@ -832,10 +832,10 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <?php } } ?>
                         </tbody>
                         <tfoot>
-                            <tr style="background: #f8fafc; font-weight: 800; border-top: 2px solid #e2e8f0;">
-                                <td colspan="2" style="text-align: right; color: #475569;">Semester Total:</td>
+                            <tr style="background: var(--surface-elevated); font-weight: 800; border-top: 2px solid var(--border-subtle);">
+                                <td colspan="2" style="text-align: right; color: var(--text-secondary);">Semester Total:</td>
                                 <td style="text-align: center;"><span class="badge badge-primary"><?php echo (float)$group['total_units'] == (int)$group['total_units'] ? (int)$group['total_units'] : number_format((float)$group['total_units'], 1); ?> units</span></td>
-                                <td colspan="3" style="text-align: center; font-size: 0.72rem; color: #64748b; font-weight: 600;">30% Prelim · 30% Midterm · 40% Final</td>
+                                <td colspan="3" style="text-align: center; font-size: 0.72rem; color: var(--text-secondary); font-weight: 600;">30% Prelim · 30% Midterm · 40% Final</td>
                                 <td class="num-col" style="text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; color: <?php echo $avg_color; ?>;">
                                     <?php echo $avg !== null ? htmlspecialchars(afms_format_grade($avg)) : '—'; ?>
                                 </td>
@@ -866,7 +866,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         <?php if ($can_edit) { ?>
         <!-- Edit Grade Modal -->
         <div id="editGradeModal" data-global-modal="1" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 10000; align-items: center; justify-content: center; padding: 1rem;">
-            <div class="global-modal-panel" style="background: #fff; border-radius: 1rem; width: 100%; max-width: 520px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); overflow: hidden;">
+            <div class="global-modal-panel" style="background: var(--card-bg); color: var(--text-primary); border-radius: 1rem; width: 100%; max-width: 520px; border: 1px solid var(--border-subtle); box-shadow: var(--shadow-elevated); overflow: hidden;">
                 <div style="padding: 1.25rem 1.5rem; background: #0f172a; color: #fff; display: flex; justify-content: space-between; align-items: center;">
                     <div>
                         <h3 style="margin: 0; font-size: 1.1rem; color: #fff;"><i class="fas fa-edit"></i> Edit Subject Grade</h3>
@@ -903,16 +903,16 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     </div>
 
                     <!-- Auto-calculate preview in modal -->
-                    <div id="modalCalcPreview" style="margin-top: 1rem; padding: 0.75rem 1rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;">
-                        <div>Final Grade: <strong id="modal_preview_grade" style="font-size: 1.1rem; color: #0f172a;">—</strong></div>
+                    <div id="modalCalcPreview" style="margin-top: 1rem; padding: 0.75rem 1rem; background: var(--surface-elevated); border: 1px solid var(--border-subtle); border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;">
+                        <div>Final Grade: <strong id="modal_preview_grade" style="font-size: 1.1rem; color: var(--text-primary);">—</strong></div>
                         <div style="display: flex; align-items: center; gap: 0.4rem;">
-                            <span style="font-size: 0.8rem; color: #64748b;">Remark:</span>
+                            <span style="font-size: 0.8rem; color: var(--text-secondary);">Remark:</span>
                             <span id="modal_preview_status" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">Pending</span>
                         </div>
                     </div>
 
                     <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem;">
-                        <button type="button" id="cancelModalBtn" style="width: auto; padding: 0.55rem 1rem; background: #e2e8f0; color: #334155; border: none; border-radius: 6px; cursor: pointer; font-weight: 700;">Cancel</button>
+                        <button type="button" id="cancelModalBtn" class="action-btn-secondary" style="width: auto; padding: 0.55rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 700;">Cancel</button>
                         <button type="submit" name="edit_grade" style="width: auto; padding: 0.55rem 1.25rem;"><i class="fas fa-save"></i> Save Changes</button>
                     </div>
                 </form>
@@ -921,12 +921,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
         <!-- Global Request Grade Edit Modal -->
         <div id="requestEditModalGlobal" data-global-modal="1" style="display: none; position: fixed; inset: 0; background: rgba(89, 68, 63, 0.5); backdrop-filter: blur(4px); z-index: 10060; align-items: center; justify-content: center; padding: 1.25rem;">
-            <div class="global-modal-panel" style="background: #ffffff; border-radius: 1.5rem; width: 100%; max-width: 520px; box-shadow: 0 20px 45px -10px rgba(89, 68, 63, 0.25); overflow: hidden; border: 1px solid rgba(232, 199, 197, 0.7); font-family: 'Inter', sans-serif;">
-                <div class="enforma-modal-danger-header" style="padding: 1.25rem 1.75rem; background: #fef2f2; border-bottom: 1px solid #fecaca; display: flex; justify-content: space-between; align-items: center;">
-                    <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #991b1b; display: flex; align-items: center; gap: 0.5rem;">
+            <div class="global-modal-panel" style="background: var(--card-bg); color: var(--text-primary); border-radius: 1.5rem; width: 100%; max-width: 520px; box-shadow: var(--shadow-elevated); overflow: hidden; border: 1px solid var(--border-subtle); font-family: 'Inter', sans-serif;">
+                <div class="enforma-modal-danger-header" style="padding: 1.25rem 1.75rem; background: var(--tint-danger-bg); border-bottom: 1px solid var(--tint-danger-border); display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--tint-danger-text); display: flex; align-items: center; gap: 0.5rem;">
                         <i class="fas fa-lock-open" style="color: #ef4444;"></i> Request Grade Edit Permission
                     </h3>
-                    <button type="button" id="closeGlobalRequestEditBtn" style="background: none; border: none; color: #991b1b; font-size: 1.5rem; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
+                    <button type="button" id="closeGlobalRequestEditBtn" style="background: none; border: none; color: var(--tint-danger-text); font-size: 1.5rem; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
                 </div>
                 <form method="post" id="globalRequestEditForm" style="padding: 1.5rem; margin: 0; background: none; border: none; box-shadow: none;">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
@@ -936,7 +936,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     <input type="hidden" name="academic_year" id="edit_modal_academic_year">
                     <input type="hidden" name="semester" id="edit_modal_semester">
 
-                    <div class="enforma-modal-info-box" style="margin-bottom: 1rem; padding: 0.75rem 1rem; background: #F8EEEE; border-radius: 0.75rem; border: 1px solid #E8C7C5; font-size: 0.825rem; color: #59443F;">
+                    <div class="enforma-modal-info-box" style="margin-bottom: 1rem; padding: 0.75rem 1rem; background: var(--surface-elevated); border-radius: 0.75rem; border: 1px solid var(--border-subtle); font-size: 0.825rem; color: var(--text-primary);">
                         <div>Target Seminarian: <strong id="edit_modal_student_label" class="text-[#59443F]">—</strong></div>
                         <div style="margin-top: 2px;">Subject: <strong id="edit_modal_subject_label" class="text-[#59443F]">—</strong></div>
                         <div style="margin-top: 2px; font-size: 0.75rem; color: #8B7168;">Submitting request to the <strong>Office of the Registrar</strong>.</div>

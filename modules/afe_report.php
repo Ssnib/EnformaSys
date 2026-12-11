@@ -54,9 +54,10 @@ if (($_SESSION['role'] ?? '') === 'Student') {
 $display_name = trim((string)($eval['full_name'] ?? ''));
 if ($display_name === '') $display_name = (string)($eval['student_username'] ?? '');
 
-$questions = [];
+$question_count = 0;
+$cat_rows = [];
 $rating_counts = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
-$stmt_q = $conn->prepare("SELECT q.id, q.category, q.question_text, q.sort_order, r.rating
+$stmt_q = $conn->prepare("SELECT q.category, r.rating
     FROM academic_evaluation_questions q
     JOIN academic_evaluation_responses r ON r.question_id = q.id
     WHERE r.evaluation_id = ?
@@ -65,7 +66,8 @@ $stmt_q->bind_param('i', $evaluation_id);
 $stmt_q->execute();
 $res_q = $stmt_q->get_result();
 while ($row = $res_q->fetch_assoc()) {
-    $questions[] = $row;
+    $question_count++;
+    $cat_rows[] = $row;
     $v = (int)($row['rating'] ?? 0);
     if ($v >= 1 && $v <= 5) $rating_counts[$v] += 1;
 }
@@ -102,7 +104,7 @@ function afe_get_semester_order_val(string $semester): int {
     return 0;
 }
 
-$cat_data = afe_compute_category_avgs($questions);
+$cat_data = afe_compute_category_avgs($cat_rows);
 $cat_labels = $cat_data['labels'];
 $cat_values = $cat_data['values'];
 
@@ -127,16 +129,6 @@ if ($student_id > 0) {
         $trend_labels[] = $label;
         $trend_values[] = $hr['average_score'] !== null ? (float)$hr['average_score'] : null;
     }
-}
-
-function afe_likert_label($v) {
-    $n = (int)$v;
-    if ($n === 5) return 'Outstanding';
-    if ($n === 4) return 'Very Good';
-    if ($n === 3) return 'Satisfactory';
-    if ($n === 2) return 'Needs Improvement';
-    if ($n === 1) return 'Poor';
-    return '';
 }
 ?>
 <?php
@@ -227,7 +219,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     'average_rating' => $eval['average_score'] ?? null,
                     'total_score' => $eval['total_score'] ?? null,
                     'total_score_label' => 'Total Score',
-                    'question_count' => count($questions),
+                    'question_count' => $question_count,
                     'interpretation_label' => 'Interpretation',
                     'interpretation_value' => (string)($afe_interp['label'] ?? ($eval['rating_label'] ?? '')),
                     'secondary_label' => 'Recommendation',
@@ -249,46 +241,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             ]);
             ?>
 
-            <?php if (($_SESSION['role'] ?? '') !== 'Student') { ?>
-            <div class="data-card print:bg-white print:shadow-none print:break-inside-avoid" style="margin-top: 1rem;">
-                <div class="data-card-header print:bg-white">
-                    <h3><i class="fas fa-list"></i> Questionnaire Responses</h3>
-                </div>
-                <div style="overflow-x: auto;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th style="width: 35%;">Category</th>
-                                <th>Question</th>
-                                <th style="width: 160px;">Rating</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (count($questions) === 0) { ?>
-                                <tr><td colspan="3" style="color: var(--text-secondary);">No responses found.</td></tr>
-                            <?php } ?>
-                            <?php foreach ($questions as $q) { ?>
-                                <tr class="print:break-inside-avoid">
-                                    <td style="color: var(--text-secondary); font-weight: 800;"><?php echo htmlspecialchars((string)$q['category']); ?></td>
-                                    <td><?php echo htmlspecialchars((string)$q['question_text']); ?></td>
-                                    <td>
-                                        <span class="badge badge-primary"><?php echo (int)$q['rating']; ?>/5</span>
-                                        <span style="margin-left: 0.35rem; color: #64748b; font-weight: 800;"><?php echo htmlspecialchars(afe_likert_label((int)$q['rating'])); ?></span>
-                                    </td>
-                                </tr>
-                            <?php } ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <?php } ?>
-
             <div class="data-card print:bg-white print:shadow-none print:break-inside-avoid" style="margin-top: 1rem;">
                 <div class="data-card-header print:bg-white">
                     <h3><i class="fas fa-pen-to-square"></i> Assigned Evaluator Remarks</h3>
                 </div>
                 <div class="card print:bg-white print:shadow-none print:break-inside-avoid" style="margin: 0;">
-                    <div style="white-space: pre-wrap; color: #334155; font-weight: 700;"><?php echo htmlspecialchars(trim((string)($eval['remarks'] ?? '')) !== '' ? (string)$eval['remarks'] : '-'); ?></div>
+                    <div style="white-space: pre-wrap; color: var(--text-primary); font-weight: 700;"><?php echo htmlspecialchars(trim((string)($eval['remarks'] ?? '')) !== '' ? (string)$eval['remarks'] : '-'); ?></div>
                 </div>
             </div>
         </div>

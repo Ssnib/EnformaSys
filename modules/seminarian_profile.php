@@ -1351,11 +1351,11 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             .profile-tabs-nav {
                 display: inline-flex;
                 gap: 0.5rem;
-                background: #f1f5f9;
+                background: var(--surface-subtle);
                 padding: 0.35rem;
                 border-radius: 12px;
                 margin-bottom: 1.5rem;
-                border: 1px solid #e2e8f0;
+                border: 1px solid var(--border-subtle);
                 width: fit-content;
                 flex-wrap: wrap;
             }
@@ -1366,7 +1366,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 padding: 0.65rem 1.25rem;
                 font-size: 0.88rem;
                 font-weight: 700;
-                color: #64748b;
+                color: var(--text-secondary);
                 background: transparent;
                 border: none;
                 border-radius: 9px;
@@ -1375,12 +1375,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 text-decoration: none;
             }
             .profile-tab-btn:hover {
-                color: #0f172a;
-                background: rgba(255,255,255,0.7);
+                color: var(--text-primary);
+                background: var(--surface-elevated);
             }
             .profile-tab-btn.active {
-                color: #0f766e;
-                background: #ffffff;
+                color: var(--brand-primary);
+                background: var(--card-bg);
                 box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
             }
             .tab-badge {
@@ -1389,12 +1389,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 font-size: 0.72rem;
                 font-weight: 800;
                 border-radius: 9999px;
-                background: #e2e8f0;
-                color: #64748b;
+                background: var(--surface-subtle);
+                color: var(--text-secondary);
             }
             .tab-badge.badge-has-records {
-                background: #ccfbf1;
-                color: #0f766e;
+                background: var(--tint-pastoral-bg);
+                color: var(--tint-pastoral-text);
             }
             .acad-table {
                 width: 100%;
@@ -1402,31 +1402,31 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 font-size: 0.82rem;
             }
             .acad-table th {
-                background: #f8fafc;
-                color: #64748b;
+                background: var(--surface-elevated);
+                color: var(--text-secondary);
                 font-weight: 700;
                 font-size: 0.72rem;
                 text-transform: uppercase;
                 letter-spacing: 0.05em;
                 padding: 0.65rem 0.85rem;
-                border-bottom: 1px solid #e2e8f0;
+                border-bottom: 1px solid var(--border-subtle);
                 text-align: left;
             }
             .acad-table td {
                 padding: 0.65rem 0.85rem;
-                border-bottom: 1px solid #f1f5f9;
-                color: #334155;
+                border-bottom: 1px solid var(--border-subtle);
+                color: var(--text-primary);
                 vertical-align: middle;
             }
             .acad-table tbody tr:hover {
-                background: #f8fafc;
+                background: var(--surface-elevated);
             }
             .acad-table tfoot td {
                 padding: 0.65rem 0.85rem;
-                background: #f8fafc;
+                background: var(--surface-elevated);
                 font-weight: 700;
-                border-top: 1px solid #e2e8f0;
-                color: #0f172a;
+                border-top: 1px solid var(--border-subtle);
+                color: var(--text-primary);
             }
             .acad-badge {
                 display: inline-flex;
@@ -1439,34 +1439,34 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 white-space: nowrap;
             }
             .acad-badge-pass {
-                background: #ecfdf5;
-                color: #065f46;
-                border: 1px solid #a7f3d0;
+                background: var(--tint-pastoral-bg);
+                color: var(--tint-pastoral-text);
+                border: 1px solid var(--tint-pastoral-border);
             }
             .acad-badge-fail {
-                background: #fef2f2;
-                color: #991b1b;
-                border: 1px solid #fecaca;
+                background: var(--tint-danger-bg);
+                color: var(--tint-danger-text);
+                border: 1px solid var(--tint-danger-border);
             }
             .acad-badge-inc {
-                background: #fffbeb;
-                color: #92400e;
-                border: 1px solid #fde68a;
+                background: var(--tint-human-bg);
+                color: var(--tint-human-text);
+                border: 1px solid var(--tint-human-border);
             }
             .acad-badge-enrolled {
-                background: #f0fdfa;
-                color: #0f766e;
-                border: 1px solid #99f6e4;
+                background: var(--tint-pastoral-bg);
+                color: var(--tint-pastoral-text);
+                border: 1px solid var(--tint-pastoral-border);
             }
             .acad-badge-drop {
-                background: #f8fafc;
-                color: #64748b;
-                border: 1px solid #cbd5e1;
+                background: var(--surface-elevated);
+                color: var(--text-secondary);
+                border: 1px solid var(--border-subtle);
             }
             .acad-badge-zero {
-                background: #f1f5f9;
-                color: #475569;
-                border: 1px solid #e2e8f0;
+                background: var(--surface-subtle);
+                color: var(--text-secondary);
+                border: 1px solid var(--border-subtle);
             }
             @media (max-width: 900px) {
                 .semesters-grid {
@@ -2369,24 +2369,24 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                 <div style="display: flex; flex-direction: column; gap: 1.5rem;">
                                     <?php foreach ($stage['year_levels'] as $yl_key => $yl) { ?>
                                         <?php if ($yl['has_records']) { ?>
-                                            <div class="year-level-card" style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+                                            <div class="year-level-card" style="border: 1px solid var(--border-subtle); border-radius: 12px; overflow: hidden; background: var(--card-bg); box-shadow: var(--shadow-card);">
                                                 <!-- Year Level Header -->
-                                                <div style="padding: 0.9rem 1.25rem; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+                                                <div style="padding: 0.9rem 1.25rem; background: var(--surface-elevated); border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
                                                     <div style="display: flex; align-items: center; gap: 0.65rem;">
-                                                        <span style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; background: #e0f2fe; color: #0369a1; font-size: 0.85rem;">
+                                                        <span style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; background: var(--tint-academic-bg); color: var(--tint-academic-text); border: 1px solid var(--tint-academic-border); font-size: 0.85rem;">
                                                             <i class="fas fa-layer-group"></i>
                                                         </span>
                                                         <div>
-                                                            <span style="font-weight: 800; font-size: 0.98rem; color: #0f172a;"><?php echo htmlspecialchars($yl['title']); ?></span>
+                                                            <span style="font-weight: 800; font-size: 0.98rem; color: var(--text-primary);"><?php echo htmlspecialchars($yl['title']); ?></span>
                                                             <?php if (!empty($yl['academic_years'])) { ?>
-                                                            <span style="font-size: 0.78rem; font-weight: 700; color: #64748b; margin-left: 0.4rem;">
+                                                            <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); margin-left: 0.4rem;">
                                                                 (Academic Year: <?php echo htmlspecialchars(implode(', ', $yl['academic_years'])); ?>)
                                                             </span>
                                                             <?php } ?>
                                                         </div>
                                                     </div>
                                                     <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                                        <span class="badge" style="background: #ffffff; border: 1px solid #cbd5e1; color: #334155; font-weight: 700; font-size: 0.78rem;">
+                                                        <span class="badge" style="background: var(--card-bg); border: 1px solid var(--border-subtle); color: var(--text-primary); font-weight: 700; font-size: 0.78rem;">
                                                             <?php echo (int)$yl['total_subjects']; ?> Subjects • <?php echo htmlspecialchars(capstone_format_units($yl['total_units'] ?? 0)); ?> Units
                                                         </span>
                                                     </div>
@@ -2398,12 +2398,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                                         
                                                         <!-- 1st Semester Column Card -->
                                                         <?php $sem1 = $yl['semesters']['1st'] ?? ['subjects' => [], 'total_units' => 0]; ?>
-                                                        <div class="semester-col" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column;">
-                                                            <div style="padding: 0.75rem 1rem; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
-                                                                <div style="font-weight: 800; font-size: 0.9rem; color: #0f172a; display: flex; align-items: center; gap: 0.45rem;">
-                                                                    <i class="fas fa-calendar-day" style="color: #0f766e;"></i> 1st Semester
+                                                        <div class="semester-col" style="background: var(--card-bg); border: 1px solid var(--border-subtle); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column;">
+                                                            <div style="padding: 0.75rem 1rem; background: var(--surface-elevated); border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+                                                                <div style="font-weight: 800; font-size: 0.9rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.45rem;">
+                                                                    <i class="fas fa-calendar-day" style="color: var(--tint-pastoral-text);"></i> 1st Semester
                                                                 </div>
-                                                                <span class="badge" style="background: #ccfbf1; color: #0f766e; font-weight: 700; font-size: 0.75rem;">
+                                                                <span class="badge" style="background: var(--tint-pastoral-bg); color: var(--tint-pastoral-text); border: 1px solid var(--tint-pastoral-border); font-weight: 700; font-size: 0.75rem;">
                                                                     <?php echo count($sem1['subjects']); ?> Subjects • <?php echo htmlspecialchars(capstone_format_units($sem1['total_units'] ?? 0)); ?> Units
                                                                 </span>
                                                             </div>
@@ -2453,12 +2453,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
                                                         <!-- 2nd Semester Column Card -->
                                                         <?php $sem2 = $yl['semesters']['2nd'] ?? ['subjects' => [], 'total_units' => 0]; ?>
-                                                        <div class="semester-col" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column;">
-                                                            <div style="padding: 0.75rem 1rem; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
-                                                                <div style="font-weight: 800; font-size: 0.9rem; color: #0f172a; display: flex; align-items: center; gap: 0.45rem;">
-                                                                    <i class="fas fa-calendar-alt" style="color: #2563eb;"></i> 2nd Semester
+                                                        <div class="semester-col" style="background: var(--card-bg); border: 1px solid var(--border-subtle); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column;">
+                                                            <div style="padding: 0.75rem 1rem; background: var(--surface-elevated); border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+                                                                <div style="font-weight: 800; font-size: 0.9rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.45rem;">
+                                                                    <i class="fas fa-calendar-alt" style="color: var(--tint-academic-text);"></i> 2nd Semester
                                                                 </div>
-                                                                <span class="badge" style="background: #dbeafe; color: #1e40af; font-weight: 700; font-size: 0.75rem;">
+                                                                <span class="badge" style="background: var(--tint-academic-bg); color: var(--tint-academic-text); border: 1px solid var(--tint-academic-border); font-weight: 700; font-size: 0.75rem;">
                                                                     <?php echo count($sem2['subjects']); ?> Subjects • <?php echo htmlspecialchars(capstone_format_units($sem2['total_units'] ?? 0)); ?> Units
                                                                 </span>
                                                             </div>
@@ -2512,12 +2512,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                                     <?php if (isset($yl['semesters']['Summer']) && !empty($yl['semesters']['Summer']['subjects'])) { 
                                                         $sem_sum = $yl['semesters']['Summer'];
                                                     ?>
-                                                        <div class="semester-col" style="margin-top: 1.25rem; background: #ffffff; border: 1px solid #fde68a; border-radius: 10px; overflow: hidden;">
-                                                            <div style="padding: 0.75rem 1rem; background: #fffbeb; border-bottom: 1px solid #fde68a; display: flex; align-items: center; justify-content: space-between;">
-                                                                <div style="font-weight: 800; font-size: 0.9rem; color: #92400e; display: flex; align-items: center; gap: 0.4rem;">
-                                                                    <i class="fas fa-sun" style="color: #d97706;"></i> Summer Term
+                                                        <div class="semester-col" style="margin-top: 1.25rem; background: var(--card-bg); border: 1px solid var(--tint-human-border); border-radius: 10px; overflow: hidden;">
+                                                            <div style="padding: 0.75rem 1rem; background: var(--tint-human-bg); border-bottom: 1px solid var(--tint-human-border); display: flex; align-items: center; justify-content: space-between;">
+                                                                <div style="font-weight: 800; font-size: 0.9rem; color: var(--tint-human-text); display: flex; align-items: center; gap: 0.4rem;">
+                                                                    <i class="fas fa-sun" style="color: var(--tint-human-text);"></i> Summer Term
                                                                 </div>
-                                                                <span class="badge" style="background: #fef3c7; color: #92400e; font-weight: 700; font-size: 0.75rem;">
+                                                                <span class="badge" style="background: var(--tint-human-bg); color: var(--tint-human-text); border: 1px solid var(--tint-human-border); font-weight: 700; font-size: 0.75rem;">
                                                                     <?php echo count($sem_sum['subjects']); ?> Subjects • <?php echo htmlspecialchars(capstone_format_units($sem_sum['total_units'] ?? 0)); ?> Units
                                                                 </span>
                                                             </div>

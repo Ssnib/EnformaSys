@@ -1760,9 +1760,9 @@ function eval_render_smart_validation_assets(string $form_id): void
             margin: 0 0 1.25rem 0;
             padding: 1rem 1.25rem;
             border-radius: 1.25rem;
-            background: #FFF1F2;
-            border: 1.5px solid #FDA4AF;
-            color: #9F1239;
+            background: var(--tint-danger-bg);
+            border: 1.5px solid var(--tint-danger-border);
+            color: var(--tint-danger-text);
             box-shadow: 0 10px 25px -10px rgba(225, 29, 72, 0.25);
             align-items: center;
             justify-content: space-between;
@@ -1776,7 +1776,7 @@ function eval_render_smart_validation_assets(string $form_id): void
             transition: background-color 220ms ease, box-shadow 220ms ease;
         }
         tr.eval-question-row.eval-missed > td {
-            background-color: #FFF1F2 !important;
+            background-color: var(--tint-danger-bg) !important;
             border-top: 2px solid #E11D48 !important;
             border-bottom: 2px solid #E11D48 !important;
             box-shadow: inset 4px 0 0 #E11D48;
@@ -1795,16 +1795,17 @@ function eval_render_smart_validation_assets(string $form_id): void
         .eval-field-wrap.eval-missed input,
         .eval-field-wrap.eval-missed textarea {
             border-color: #E11D48 !important;
-            background-color: #FFF1F2 !important;
-            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12) !important;
+            background-color: var(--tint-danger-bg) !important;
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.16) !important;
         }
         .eval-q-error {
             display: none;
             margin-top: 0.55rem;
             padding: 0.38rem 0.75rem;
             border-radius: 0.75rem;
-            background: #FFE4E6;
-            color: #9F1239;
+            background: var(--tint-danger-bg);
+            border: 1px solid var(--tint-danger-border);
+            color: var(--tint-danger-text);
             font-size: 0.78rem;
             font-weight: 800;
             align-items: center;
@@ -1830,7 +1831,7 @@ function eval_render_smart_validation_assets(string $form_id): void
             banner.setAttribute('role', 'alert');
             banner.innerHTML =
                 '<div style="display:flex;align-items:center;gap:0.75rem;">' +
-                    '<div style="width:2.25rem;height:2.25rem;border-radius:0.85rem;background:#FFE4E6;color:#E11D48;display:flex;align-items:center;justify-content:center;flex-shrink:0;">' +
+                    '<div style="width:2.25rem;height:2.25rem;border-radius:0.85rem;background:var(--tint-danger-bg);border:1px solid var(--tint-danger-border);color:var(--tint-danger-text);display:flex;align-items:center;justify-content:center;flex-shrink:0;">' +
                         '<i class="fas fa-circle-exclamation"></i>' +
                     '</div>' +
                     '<div>' +
@@ -2168,12 +2169,12 @@ function eval_validate_active_term_submission(mysqli $conn, string $submitted_ay
 function eval_render_active_term_lock_badge(string $active_ay, string $active_sem, bool $rejected_attempt = false): void {
     ?>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;margin-top:0.75rem;">
-        <span style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.3rem 0.75rem;border-radius:9999px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.75rem;font-weight:800;">
+        <span style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.3rem 0.75rem;border-radius:9999px;background:var(--tint-pastoral-bg);border:1px solid var(--tint-pastoral-border);color:var(--tint-pastoral-text);font-size:0.75rem;font-weight:800;">
             <i class="fas fa-lock" aria-hidden="true"></i>
             Active Term Only (AY <?php echo htmlspecialchars($active_ay, ENT_QUOTES, 'UTF-8'); ?> &middot; <?php echo htmlspecialchars($active_sem, ENT_QUOTES, 'UTF-8'); ?> Sem) &mdash; Advance evaluation disabled
         </span>
         <?php if ($rejected_attempt) { ?>
-            <span style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.3rem 0.75rem;border-radius:9999px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:0.75rem;font-weight:700;">
+            <span style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.3rem 0.75rem;border-radius:9999px;background:var(--tint-human-bg);border:1px solid var(--tint-human-border);color:var(--tint-human-text);font-size:0.75rem;font-weight:700;">
                 <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
                 Requested future/inactive term was reset to active term.
             </span>
@@ -2198,14 +2199,14 @@ function eval_render_inactive_term_blocked_banner(
     $report_url = capstone_append_return_to($cfg['report_file'] . '?evaluation_id=' . $evaluation_id, $cfg['list_file']);
     $list_url = enformasys_back_url('modules/' . $cfg['list_file']);
     ?>
-    <div style="margin-top: 1.25rem; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 14px; padding: 1.5rem; color: #78350f;">
+    <div style="margin-top: 1.25rem; background: var(--tint-human-bg); border: 1.5px solid var(--tint-human-border); border-radius: 14px; padding: 1.5rem; color: var(--text-primary);">
         <div style="display:flex;align-items:flex-start;gap:0.9rem;flex-wrap:wrap;">
-            <div style="width:42px;height:42px;border-radius:12px;background:#fef3c7;color:#b45309;display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;">
+            <div style="width:42px;height:42px;border-radius:12px;background:var(--tint-human-bg);border:1px solid var(--tint-human-border);color:var(--tint-human-text);display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;">
                 <i class="fas fa-lock" aria-hidden="true"></i>
             </div>
             <div style="flex:1;min-width:220px;">
-                <div style="font-size:1rem;font-weight:800;margin-bottom:0.25rem;">Read-Only Historical Evaluation</div>
-                <p style="margin:0 0 0.85rem 0;font-size:0.88rem;line-height:1.5;color:#92400e;">
+                <div style="font-size:1rem;font-weight:800;margin-bottom:0.25rem;color:var(--tint-human-text);">Read-Only Historical Evaluation</div>
+                <p style="margin:0 0 0.85rem 0;font-size:0.88rem;line-height:1.5;color:var(--text-secondary);">
                     This <?php echo htmlspecialchars($cfg['title'], ENT_QUOTES, 'UTF-8'); ?> record for
                     <strong><?php echo htmlspecialchars($student_label !== '' ? $student_label : 'Seminarian', ENT_QUOTES, 'UTF-8'); ?></strong>
                     belongs to <strong><?php echo htmlspecialchars($record_ay . ' (' . $record_sem . ' Semester)', ENT_QUOTES, 'UTF-8'); ?></strong>.
@@ -2239,14 +2240,14 @@ function eval_render_not_enrolled_blocked_banner(
 ): void {
     $cfg = eval_module_config($module);
     ?>
-    <div style="margin-top: 1.25rem; background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 14px; padding: 1.5rem; color: #881337;">
+    <div style="margin-top: 1.25rem; background: var(--tint-danger-bg); border: 1.5px solid var(--tint-danger-border); border-radius: 14px; padding: 1.5rem; color: var(--text-primary);">
         <div style="display:flex;align-items:flex-start;gap:0.9rem;flex-wrap:wrap;">
-            <div style="width:42px;height:42px;border-radius:12px;background:#ffe4e6;color:#be123c;display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;">
+            <div style="width:42px;height:42px;border-radius:12px;background:var(--tint-danger-bg);border:1px solid var(--tint-danger-border);color:var(--tint-danger-text);display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;">
                 <i class="fas fa-user-slash" aria-hidden="true"></i>
             </div>
             <div style="flex:1;min-width:220px;">
-                <div style="font-size:1rem;font-weight:800;margin-bottom:0.25rem;">Seminarian Not Enrolled in Active Term</div>
-                <p style="margin:0 0 0.85rem 0;font-size:0.88rem;line-height:1.5;color:#9f1239;">
+                <div style="font-size:1rem;font-weight:800;margin-bottom:0.25rem;color:var(--tint-danger-text);">Seminarian Not Enrolled in Active Term</div>
+                <p style="margin:0 0 0.85rem 0;font-size:0.88rem;line-height:1.5;color:var(--text-secondary);">
                     <strong><?php echo htmlspecialchars($student_label !== '' ? $student_label : 'Selected seminarian', ENT_QUOTES, 'UTF-8'); ?></strong>
                     is not actively enrolled for
                     <strong>AY <?php echo htmlspecialchars($active_ay . ' · ' . $active_sem . ' Semester', ENT_QUOTES, 'UTF-8'); ?></strong>.
@@ -4161,7 +4162,7 @@ function eval_render_individual_analytics_section(string $formatorType, array $d
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
                     <div>
                         <h3 class="text-sm font-extrabold text-slate-900 m-0">Rating Distribution (This Evaluation)</h3>
-                        <p class="text-xs font-medium text-slate-500 mt-0.5 m-0">Breakdown of questionnaire responses across the 5-point Likert scale</p>
+                        <p class="text-xs font-medium text-slate-500 mt-0.5 m-0">Aggregate rating count across the 5-point Likert scale</p>
                     </div>
                     <div class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 bg-slate-50 border border-slate-200/70 px-3 py-1.5 rounded-lg self-start sm:self-center">
                         <span>Total Responses: <strong class="text-slate-900"><?php echo (int)$dist_total; ?></strong></span>

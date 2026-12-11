@@ -374,7 +374,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     </td>
                                 </tr>
                                 <!-- Inline Edit Drawer Row -->
-                                <tr id="editAy_<?php echo $id; ?>" class="hidden" style="background: #f8fafc;">
+                                <tr id="editAy_<?php echo $id; ?>" class="hidden" style="background: var(--surface-elevated);">
                                     <td colspan="5" style="padding: 1rem 1.25rem;">
                                         <form method="post" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) auto; gap: 0.75rem; align-items: flex-end; margin: 0;">
                                             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">

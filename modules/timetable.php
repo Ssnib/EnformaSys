@@ -342,7 +342,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
 			<?php if (!$show_archived) { ?>
 			<div class="minimal-card calendar" style="margin-bottom: 2rem;">
-                <div class="minimal-toolbar" style="background: #ffffff; padding: 0.85rem 1.25rem;">
+                <div class="minimal-toolbar" style="background: var(--card-bg); border-bottom: 1px solid var(--border-subtle); padding: 0.85rem 1.25rem;">
                     <div style="font-size: 1.15rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 0.5rem;">
                         <i class="fas fa-calendar-days" style="color: #0f766e;"></i>
                         <span><?php echo htmlspecialchars($title); ?></span>

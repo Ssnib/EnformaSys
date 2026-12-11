@@ -847,16 +847,16 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         elseif (stripos($yl, 'third') !== false || stripos($yl, '3rd') !== false) $yl_icon = 'fa-3';
                         elseif (stripos($yl, 'fourth') !== false || stripos($yl, '4th') !== false) $yl_icon = 'fa-4';
                     ?>
-                        <div class="minimal-card year-card" data-year="<?php echo htmlspecialchars($yl); ?>" id="year-card-<?php echo htmlspecialchars($yl_slug); ?>" style="margin-bottom: 1.5rem; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+                        <div class="minimal-card year-card" data-year="<?php echo htmlspecialchars($yl); ?>" id="year-card-<?php echo htmlspecialchars($yl_slug); ?>" style="margin-bottom: 1.5rem; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 12px; box-shadow: var(--shadow-card); background: var(--card-bg);">
                             <!-- Year Level Distinct Header Banner -->
-                            <div class="year-header" style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); padding: 0.85rem 1.25rem; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+                            <div class="year-header" style="background: var(--surface-elevated); padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
                                 <div style="display: flex; align-items: center; gap: 0.75rem;">
                                     <span style="width: 36px; height: 36px; border-radius: 8px; background: #0f766e; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 800; box-shadow: 0 2px 4px rgba(15, 118, 110, 0.25);">
                                         <i class="fas <?php echo $yl_icon; ?>"></i>
                                     </span>
                                     <div>
-                                        <h2 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #0f172a; line-height: 1.2;"><?php echo htmlspecialchars($ydata['year_level']); ?></h2>
-                                        <span style="font-size: 0.78rem; color: #64748b; font-weight: 600;">
+                                        <h2 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--text-primary); line-height: 1.2;"><?php echo htmlspecialchars($ydata['year_level']); ?></h2>
+                                        <span style="font-size: 0.78rem; color: var(--text-secondary); font-weight: 600;">
                                             <?php echo htmlspecialchars($program); ?> &middot; <?php echo htmlspecialchars($selected_version['version_name'] ?? ''); ?> &middot; AY <?php echo htmlspecialchars($selected_ay_label); ?>
                                         </span>
                                     </div>
@@ -886,14 +886,14 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                             continue;
                                         }
                                     ?>
-                                        <div class="semester-card" style="border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+                                        <div class="semester-card" style="border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--card-bg); overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
                                             <!-- Semester Sub-section Header -->
-                                            <div class="semester-header" style="background: #f1f5f9; padding: 0.7rem 1rem; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between;">
-                                                <div style="display: flex; align-items: center; gap: 0.45rem; font-weight: 700; color: #0f172a; font-size: 0.925rem;">
+                                            <div class="semester-header" style="background: var(--surface-elevated); padding: 0.7rem 1rem; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between;">
+                                                <div style="display: flex; align-items: center; gap: 0.45rem; font-weight: 700; color: var(--text-primary); font-size: 0.925rem;">
                                                     <i class="fas fa-calendar-check" style="color: #0f766e;"></i>
                                                     <span><?php echo htmlspecialchars($semData['semester_label']); ?></span>
                                                 </div>
-                                                <span style="font-size: 0.78rem; font-weight: 700; color: #475569; background: #ffffff; padding: 2px 8px; border-radius: 999px; border: 1px solid #cbd5e1;">
+                                                <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); background: var(--card-bg); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-subtle);">
                                                     <?php echo cm_format_units((float)$semData['total_units']); ?> Units &middot; <?php echo $semData['total_subjects']; ?> Subjects
                                                 </span>
                                             </div>

@@ -131,22 +131,22 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 ?>
         <style>
         .minimal-card {
-            background: #ffffff;
+            background: var(--card-bg);
             border-radius: 12px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
             overflow: hidden;
             margin-bottom: 2rem;
         }
         .minimal-toolbar {
             padding: 1rem 1.25rem;
-            border-bottom: 1px solid #f1f5f9;
+            border-bottom: 1px solid var(--border-subtle);
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 0.85rem;
-            background: #ffffff;
+            background: var(--card-bg);
         }
         .search-container {
             position: relative;
@@ -158,7 +158,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             left: 0.85rem;
             top: 50%;
             transform: translateY(-50%);
-            color: #94a3b8;
+            color: var(--text-secondary);
             font-size: 0.85rem;
             pointer-events: none;
         }
@@ -166,26 +166,26 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             width: 100%;
             box-sizing: border-box;
             padding: 0.5rem 2.2rem 0.5rem 2.25rem;
-            border: 1px solid #cbd5e1;
+            border: 1px solid var(--border-subtle);
             border-radius: 8px;
             font-size: 0.875rem;
-            background: #f8fafc;
-            color: #0f172a;
+            background: var(--surface-elevated);
+            color: var(--text-primary);
             transition: all 0.15s ease;
         }
         .search-container input:focus {
-            background: #ffffff;
-            border-color: #0f172a;
+            background: var(--card-bg);
+            border-color: var(--brand-primary);
             outline: none;
-            box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+            box-shadow: var(--focus-ring);
         }
         .search-kbd {
             position: absolute;
             right: 0.65rem;
             top: 50%;
             transform: translateY(-50%);
-            background: #e2e8f0;
-            color: #64748b;
+            background: var(--surface-subtle);
+            color: var(--text-secondary);
             font-size: 0.7rem;
             font-weight: 700;
             padding: 1px 6px;
@@ -194,7 +194,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         }
         .pill-group {
             display: inline-flex;
-            background: #f1f5f9;
+            background: var(--surface-subtle);
             padding: 3px;
             border-radius: 8px;
             gap: 2px;
@@ -206,34 +206,34 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             border-radius: 6px;
             font-size: 0.8rem;
             font-weight: 600;
-            color: #64748b;
+            color: var(--text-secondary);
             cursor: pointer;
             transition: all 0.15s ease;
         }
         .pill-btn:hover {
-            color: #0f172a;
+            color: var(--text-primary);
         }
         .pill-btn.active {
-            background: #ffffff;
-            color: #0f172a;
+            background: var(--card-bg);
+            color: var(--text-primary);
             font-weight: 700;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
         }
         .minimal-select {
             padding: 0.45rem 0.7rem;
-            border: 1px solid #cbd5e1;
+            border: 1px solid var(--border-subtle);
             border-radius: 8px;
             font-size: 0.825rem;
-            background: #ffffff;
-            color: #1e293b;
+            background: var(--card-bg);
+            color: var(--text-primary);
             font-weight: 600;
             cursor: pointer;
             transition: all 0.15s ease;
         }
         .minimal-select:focus {
-            border-color: #0f172a;
+            border-color: var(--brand-primary);
             outline: none;
-            box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+            box-shadow: var(--focus-ring);
         }
         .minimal-table {
             width: 100%;
@@ -241,22 +241,22 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         }
         .minimal-table th {
             padding: 0.75rem 1.25rem;
-            background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
+            background: var(--surface-elevated);
+            border-bottom: 1px solid var(--border-subtle);
             font-size: 0.75rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            color: #64748b;
+            color: var(--text-secondary);
         }
         .minimal-table td {
             padding: 0.85rem 1.25rem;
-            border-bottom: 1px solid #f1f5f9;
+            border-bottom: 1px solid var(--border-subtle);
             font-size: 0.875rem;
             vertical-align: middle;
         }
         .minimal-table tr:hover td {
-            background: #fbfcfd;
+            background: var(--surface-elevated);
         }
         .num-col {
             text-align: right;
@@ -272,19 +272,19 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             text-align: center;
         }
         .status-due {
-            background: #fffbeb;
-            color: #b45309;
-            border: 1px solid #fde68a;
+            background: var(--tint-human-bg);
+            color: var(--tint-human-text);
+            border: 1px solid var(--tint-human-border);
         }
         .status-partial {
-            background: #eff6ff;
-            color: #1d4ed8;
-            border: 1px solid #bfdbfe;
+            background: var(--tint-academic-bg);
+            color: var(--tint-academic-text);
+            border: 1px solid var(--tint-academic-border);
         }
         .status-cleared {
-            background: #ecfdf5;
-            color: #047857;
-            border: 1px solid #a7f3d0;
+            background: var(--tint-pastoral-bg);
+            color: var(--tint-pastoral-text);
+            border: 1px solid var(--tint-pastoral-border);
         }
         .action-btn-pay {
             display: inline-flex;
@@ -317,9 +317,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             align-items: center;
             gap: 0.25rem;
             padding: 0.38rem 0.75rem;
-            background: #ffffff;
-            color: #475569;
-            border: 1px solid #cbd5e1;
+            background: var(--card-bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
             border-radius: 8px;
             font-size: 0.8rem;
             font-weight: 600;
@@ -328,9 +328,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             transition: all 0.15s ease;
         }
         .action-btn-soa:hover {
-            background: #f1f5f9;
-            color: #0f172a;
-            border-color: #94a3b8;
+            background: var(--surface-elevated);
+            color: var(--text-primary);
+            border-color: var(--brand-primary);
         }
         /* Slide-over Drawer Transition */
         #quickPayDrawer.open {
@@ -361,18 +361,18 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
                 <!-- KPI Metric Pills (Instant high-level glance) -->
                 <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
-                    <div style="background: #ffffff; border: 1px solid #e2e8f0; padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.825rem; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
-                        <span style="color: #64748b; font-weight: 600;">Enrolled:</span>
-                        <strong style="color: #0f172a; margin-left: 0.25rem;" id="statTotalStudents"><?php echo $stat_total_students; ?></strong>
+                    <div style="background: var(--card-bg); border: 1px solid var(--border-subtle); padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.825rem; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+                        <span style="color: var(--text-secondary); font-weight: 600;">Enrolled:</span>
+                        <strong style="color: var(--text-primary); margin-left: 0.25rem;" id="statTotalStudents"><?php echo $stat_total_students; ?></strong>
                     </div>
-                    <div style="background: #ffffff; border: 1px solid #fed7aa; padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.825rem; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
-                        <span style="color: #9a3412; font-weight: 600;">With Balance:</span>
-                        <strong style="color: #c2410c; margin-left: 0.25rem;" id="statWithBalance"><?php echo $stat_count_due; ?></strong>
-                        <span style="color: #9a3412; opacity: 0.8; font-size: 0.75rem;">(₱<span id="statTotalDue"><?php echo number_format($stat_total_balance, 2); ?></span>)</span>
+                    <div style="background: var(--tint-human-bg); border: 1px solid var(--tint-human-border); padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.825rem; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+                        <span style="color: var(--tint-human-text); font-weight: 600;">With Balance:</span>
+                        <strong style="color: var(--tint-human-text); margin-left: 0.25rem;" id="statWithBalance"><?php echo $stat_count_due; ?></strong>
+                        <span style="color: var(--tint-human-text); opacity: 0.85; font-size: 0.75rem;">(₱<span id="statTotalDue"><?php echo number_format($stat_total_balance, 2); ?></span>)</span>
                     </div>
-                    <div style="background: #ffffff; border: 1px solid #bbf7d0; padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.825rem; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
-                        <span style="color: #166534; font-weight: 600;">Cleared:</span>
-                        <strong style="color: #15803d; margin-left: 0.25rem;" id="statCleared"><?php echo $stat_count_cleared; ?></strong>
+                    <div style="background: var(--tint-pastoral-bg); border: 1px solid var(--tint-pastoral-border); padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.825rem; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+                        <span style="color: var(--tint-pastoral-text); font-weight: 600;">Cleared:</span>
+                        <strong style="color: var(--tint-pastoral-text); margin-left: 0.25rem;" id="statCleared"><?php echo $stat_count_cleared; ?></strong>
                     </div>
                 </div>
             </div>
@@ -518,9 +518,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
         <!-- In-Context Quick Payment Slide-Over Drawer (0 Clicks away from checkout!) -->
         <div id="drawerBackdrop" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); backdrop-filter: blur(2px); z-index: 1100; transition: opacity 0.2s ease;"></div>
-        <div id="quickPayDrawer" style="position: fixed; top: 0; right: -460px; width: 440px; max-width: 95vw; height: 100vh; background: #ffffff; box-shadow: -8px 0 24px rgba(0,0,0,0.15); z-index: 1200; display: flex; flex-direction: column; transition: right 0.25s cubic-bezier(0.16, 1, 0.3, 1);">
+        <div id="quickPayDrawer" style="position: fixed; top: 0; right: -460px; width: 440px; max-width: 95vw; height: 100vh; background: var(--card-bg); color: var(--text-primary); box-shadow: -8px 0 24px rgba(0,0,0,0.22); border-left: 1px solid var(--border-subtle); z-index: 1200; display: flex; flex-direction: column; transition: right 0.25s cubic-bezier(0.16, 1, 0.3, 1);">
             <!-- Drawer Header -->
-            <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; background: #f8fafc;">
+            <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; background: var(--surface-elevated);">
                 <div>
                     <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 0.5rem;">
                         <i class="fas fa-bolt" style="color: #f59e0b;"></i> Quick Payment
@@ -542,27 +542,27 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     <div id="drawerMessage" style="margin-bottom: 0.75rem;"></div>
 
                     <!-- Balance Banner -->
-                    <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="background: var(--tint-pastoral-bg); border: 1px solid var(--tint-pastoral-border); padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
                         <div>
-                            <div style="font-size: 0.75rem; text-transform: uppercase; color: #166534; font-weight: 700;">Total Balance Due</div>
-                            <div id="drawerBalanceDue" style="font-size: 1.35rem; font-weight: 900; color: #15803d;">₱0.00</div>
+                            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--tint-pastoral-text); font-weight: 700;">Total Balance Due</div>
+                            <div id="drawerBalanceDue" style="font-size: 1.35rem; font-weight: 900; color: var(--tint-pastoral-text);">₱0.00</div>
                         </div>
                         <div style="text-align: right;">
-                            <div style="font-size: 0.75rem; text-transform: uppercase; color: #0369a1; font-weight: 700;">Remaining After Pay</div>
-                            <div id="drawerNewBalanceDisplay" style="font-size: 1.25rem; font-weight: 900; color: #0284c7;">₱0.00</div>
+                            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--tint-academic-text); font-weight: 700;">Remaining After Pay</div>
+                            <div id="drawerNewBalanceDisplay" style="font-size: 1.25rem; font-weight: 900; color: var(--tint-academic-text);">₱0.00</div>
                         </div>
-                        <span id="drawerTermBadge" style="font-size: 0.75rem; background: #dcfce7; color: #166534; font-weight: 700; padding: 3px 8px; border-radius: 4px;">1st Sem</span>
+                        <span id="drawerTermBadge" style="font-size: 0.75rem; background: var(--tint-pastoral-bg); color: var(--tint-pastoral-text); border: 1px solid var(--tint-pastoral-border); font-weight: 700; padding: 3px 8px; border-radius: 4px;">1st Sem</span>
                     </div>
 
                     <!-- Live Assessment Breakdown Grid (Current Term, Previous Balance, Total Paid, Remaining) -->
-                    <div id="drawerBreakdownBanner" style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.6rem 0.75rem; margin-bottom: 0.75rem; font-size: 0.75rem;">
+                    <div id="drawerBreakdownBanner" style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; background: var(--surface-elevated); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 0.6rem 0.75rem; margin-bottom: 0.75rem; font-size: 0.75rem;">
                         <div>
-                            <span style="color:#64748b; display:block; font-size:0.68rem; text-transform:uppercase; font-weight:700;">Current Fees</span>
-                            <strong id="drawerCurFeesDisplay" style="color:#0f172a; font-weight:800;">₱0.00</strong>
+                            <span style="color: var(--text-secondary); display:block; font-size:0.68rem; text-transform:uppercase; font-weight:700;">Current Fees</span>
+                            <strong id="drawerCurFeesDisplay" style="color: var(--text-primary); font-weight:800;">₱0.00</strong>
                         </div>
                         <div>
-                            <span style="color:#991b1b; display:block; font-size:0.68rem; text-transform:uppercase; font-weight:700;">Previous Balance</span>
-                            <strong id="drawerPrevBalDisplay" style="color:#b91c1c; font-weight:800;">₱0.00</strong>
+                            <span style="color: var(--tint-danger-text); display:block; font-size:0.68rem; text-transform:uppercase; font-weight:700;">Previous Balance</span>
+                            <strong id="drawerPrevBalDisplay" style="color: var(--tint-danger-text); font-weight:800;">₱0.00</strong>
                         </div>
                         <div>
                             <span style="color:#047857; display:block; font-size:0.68rem; text-transform:uppercase; font-weight:700;">Total Paid</span>

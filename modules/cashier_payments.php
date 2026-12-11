@@ -391,17 +391,17 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     }
                     ?>
                     <!-- Dynamic Assessment Details / Fee Breakdown Panel (Server-rendered on GET ?student_id= / Auto-updated on select) -->
-                    <div id="assessmentBreakdownCard" style="margin-top: 1rem; padding: 1rem 1.25rem; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem; padding-bottom:0.65rem; border-bottom:1px solid #e2e8f0;">
+                    <div id="assessmentBreakdownCard" style="margin-top: 1rem; padding: 1rem 1.25rem; background: var(--surface-elevated); border: 1.5px solid var(--border-subtle); border-radius: 12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem; padding-bottom:0.65rem; border-bottom:1px solid var(--border-subtle);">
                             <div>
-                                <div style="font-weight:900; font-size:0.98rem; color:#1e3a5f; display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
-                                    <i class="fas fa-file-invoice-dollar" style="color:#065f46;"></i>
+                                <div style="font-weight:900; font-size:0.98rem; color: var(--text-primary); display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                                    <i class="fas fa-file-invoice-dollar" style="color: var(--tint-pastoral-text);"></i>
                                     <span>Assessment Details &amp; Fee Breakdown</span>
-                                    <span id="bdStudentTermBadge" style="font-size:0.74rem; font-weight:800; background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; padding:2px 8px; border-radius:999px;">
+                                    <span id="bdStudentTermBadge" style="font-size:0.74rem; font-weight:800; background: var(--tint-academic-bg); color: var(--tint-academic-text); border:1px solid var(--tint-academic-border); padding:2px 8px; border-radius:999px;">
                                         <?php echo htmlspecialchars('AY ' . $current_ay . ' • ' . $current_sem . ' Sem'); ?>
                                     </span>
                                 </div>
-                                <div id="bdStudentSubtitle" style="font-size:0.8rem; color:#64748b; margin-top:0.15rem;"><?php echo htmlspecialchars($pre_meta_label); ?></div>
+                                <div id="bdStudentSubtitle" style="font-size:0.8rem; color: var(--text-secondary); margin-top:0.15rem;"><?php echo htmlspecialchars($pre_meta_label); ?></div>
                             </div>
                             <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
                                 <a id="printSoaBtn"
@@ -411,35 +411,35 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                    style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.45rem 0.9rem; font-size:0.8rem; font-weight:800; color:#ffffff; background:#1e3a5f; border-radius:8px; text-decoration:none; box-shadow:0 2px 6px rgba(30,58,95,0.2); <?php echo $has_pre_assess ? '' : 'opacity:0.45; pointer-events:none;'; ?>">
                                     <i class="fas fa-print"></i> <span>Print SOA / Receipt</span>
                                 </a>
-                                <button type="button" id="printBreakdownBtn" onclick="window.print()" style="width:auto; display:inline-flex; align-items:center; gap:0.4rem; padding:0.45rem 0.85rem; font-size:0.8rem; font-weight:700; color:#1e3a5f; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; cursor:pointer;">
+                                <button type="button" id="printBreakdownBtn" onclick="window.print()" style="width:auto; display:inline-flex; align-items:center; gap:0.4rem; padding:0.45rem 0.85rem; font-size:0.8rem; font-weight:700; color: var(--text-primary); background: var(--card-bg); border:1px solid var(--border-subtle); border-radius:8px; cursor:pointer;">
                                     <i class="fas fa-file-lines"></i> <span>Print Page</span>
                                 </button>
                             </div>
                         </div>
 
                         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:0.65rem; margin-bottom:0.85rem;">
-                            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem 0.8rem;">
-                                <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:#64748b; letter-spacing:0.04em;">Current Semester Fees</div>
-                                <div id="bdCurrentTermFees" style="font-size:1.05rem; font-weight:900; color:#0f172a; margin-top:2px;">₱<?php echo number_format($pre_cur_fees, 2); ?></div>
+                            <div style="background: var(--card-bg); border:1px solid var(--border-subtle); border-radius:8px; padding:0.65rem 0.8rem;">
+                                <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color: var(--text-secondary); letter-spacing:0.04em;">Current Semester Fees</div>
+                                <div id="bdCurrentTermFees" style="font-size:1.05rem; font-weight:900; color: var(--text-primary); margin-top:2px;">₱<?php echo number_format($pre_cur_fees, 2); ?></div>
                             </div>
-                            <div style="background:#ffffff; border:1px solid #fecaca; border-radius:8px; padding:0.65rem 0.8rem;">
-                                <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:#991b1b; letter-spacing:0.04em;">Previous Balance</div>
-                                <div id="bdPreviousBalance" style="font-size:1.05rem; font-weight:900; color:#b91c1c; margin-top:2px;">₱<?php echo number_format($pre_prev_bal, 2); ?></div>
+                            <div style="background: var(--tint-danger-bg); border:1px solid var(--tint-danger-border); border-radius:8px; padding:0.65rem 0.8rem;">
+                                <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color: var(--tint-danger-text); letter-spacing:0.04em;">Previous Balance</div>
+                                <div id="bdPreviousBalance" style="font-size:1.05rem; font-weight:900; color: var(--tint-danger-text); margin-top:2px;">₱<?php echo number_format($pre_prev_bal, 2); ?></div>
                             </div>
-                            <div style="background:#ffffff; border:1px solid #a7f3d0; border-radius:8px; padding:0.65rem 0.8rem;">
-                                <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:#047857; letter-spacing:0.04em;">Total Paid</div>
-                                <div id="bdTotalPaid" style="font-size:1.05rem; font-weight:900; color:#059669; margin-top:2px;">₱<?php echo number_format($pre_total_paid, 2); ?></div>
+                            <div style="background: var(--tint-pastoral-bg); border:1px solid var(--tint-pastoral-border); border-radius:8px; padding:0.65rem 0.8rem;">
+                                <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color: var(--tint-pastoral-text); letter-spacing:0.04em;">Total Paid</div>
+                                <div id="bdTotalPaid" style="font-size:1.05rem; font-weight:900; color: var(--tint-pastoral-text); margin-top:2px;">₱<?php echo number_format($pre_total_paid, 2); ?></div>
                             </div>
-                            <div style="background:#ffffff; border:1.5px solid #065f46; border-radius:8px; padding:0.65rem 0.8rem;">
-                                <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:#065f46; letter-spacing:0.04em;">Remaining Balance</div>
-                                <div id="bdRemainingBalance" style="font-size:1.05rem; font-weight:900; color:#065f46; margin-top:2px;">₱<?php echo number_format($pre_rem_bal, 2); ?></div>
+                            <div style="background: var(--card-bg); border:1.5px solid var(--tint-pastoral-border); border-radius:8px; padding:0.65rem 0.8rem;">
+                                <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color: var(--tint-pastoral-text); letter-spacing:0.04em;">Remaining Balance</div>
+                                <div id="bdRemainingBalance" style="font-size:1.05rem; font-weight:900; color: var(--tint-pastoral-text); margin-top:2px;">₱<?php echo number_format($pre_rem_bal, 2); ?></div>
                             </div>
                         </div>
 
-                        <div style="overflow-x:auto; background:#ffffff; border:1px solid #e2e8f0; border-radius:8px;">
+                        <div style="overflow-x:auto; background: var(--card-bg); border:1px solid var(--border-subtle); border-radius:8px;">
                             <table style="width:100%; margin:0; border:none; border-collapse:collapse; font-size:0.82rem;">
                                 <thead>
-                                    <tr style="background:#f1f5f9;">
+                                    <tr style="background: var(--surface-elevated);">
                                         <th style="padding:0.5rem 0.75rem; font-size:0.72rem; text-align:left;">Fee Particular</th>
                                         <th style="padding:0.5rem 0.75rem; font-size:0.72rem; text-align:right;">Assessed</th>
                                         <th style="padding:0.5rem 0.75rem; font-size:0.72rem; text-align:right;">Paid</th>
@@ -452,12 +452,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                             $p_rem = isset($pf['item_remaining_balance']) ? (float)$pf['item_remaining_balance'] : (float)($pf['amount'] ?? 0);
                                             $p_orig = isset($pf['original_amount']) ? (float)$pf['original_amount'] : $p_rem;
                                             $p_paid = max(0.0, $p_orig - $p_rem);
-                                            $p_bg = !empty($pf['is_previous_balance']) ? 'background:#fff1f2;' : '';
-                                            $p_color = $p_rem > 0.005 ? '#b45309' : '#059669';
+                                            $p_bg = !empty($pf['is_previous_balance']) ? 'background: var(--tint-danger-bg);' : '';
+                                            $p_color = $p_rem > 0.005 ? 'var(--tint-human-text)' : 'var(--tint-pastoral-text)';
                                     ?>
                                         <tr style="<?php echo $p_bg; ?>">
-                                            <td style="padding:0.45rem 0.75rem; font-weight:700; color:#0f172a;"><?php echo htmlspecialchars((string)($pf['particular'] ?? 'Fee Item')); ?></td>
-                                            <td style="padding:0.45rem 0.75rem; text-align:right; color:#475569;">₱<?php echo number_format($p_orig, 2); ?></td>
+                                            <td style="padding:0.45rem 0.75rem; font-weight:700; color: var(--text-primary);"><?php echo htmlspecialchars((string)($pf['particular'] ?? 'Fee Item')); ?></td>
+                                            <td style="padding:0.45rem 0.75rem; text-align:right; color: var(--text-secondary);">₱<?php echo number_format($p_orig, 2); ?></td>
                                             <td style="padding:0.45rem 0.75rem; text-align:right; color:#059669; font-weight:700;">₱<?php echo number_format($p_paid, 2); ?></td>
                                             <td style="padding:0.45rem 0.75rem; text-align:right; color:<?php echo $p_color; ?>; font-weight:800;">₱<?php echo number_format($p_rem, 2); ?></td>
                                         </tr>

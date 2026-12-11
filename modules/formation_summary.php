@@ -509,27 +509,27 @@ function render_formation_summary_analytics(array $analytics, string $filter_ay,
     ob_start();
     ?>
     <div class="fs-analytics-wrapper" style="margin-bottom: 1.5rem;">
-        <div style="background: #ffffff; border-radius: 1.25rem; border: 1px solid #E8C7C5; box-shadow: 0 4px 20px -2px rgba(89, 68, 63, 0.05), 0 2px 6px -1px rgba(89, 68, 63, 0.03); overflow: hidden;">
+        <div style="background: var(--card-bg); border-radius: 1.25rem; border: 1px solid var(--border-subtle); box-shadow: var(--shadow-card); overflow: hidden;">
             
             <!-- Analytics Header & Dimension Quick Filter Tabs -->
-            <div style="padding: 1.15rem 1.5rem; background: #FAF8F6; border-bottom: 1px solid #f1e5e4; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div style="padding: 1.15rem 1.5rem; background: var(--surface-elevated); border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                 <div style="display: flex; align-items: center; gap: 0.75rem;">
-                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; background: #F8EEEE; color: #59443F; border: 1px solid #E8C7C5; box-shadow: 0 1px 3px rgba(89,68,63,0.06);">
+                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; background: var(--surface-subtle); color: var(--text-primary); border: 1px solid var(--border-subtle); box-shadow: 0 1px 3px rgba(89,68,63,0.06);">
                         <i class="fa-solid fa-chart-line" style="font-size: 1.05rem;"></i>
                     </span>
                     <div>
-                        <h2 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #59443F; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; align-items: center; gap: 0.5rem;">
+                        <h2 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--text-primary); font-family: 'Plus Jakarta Sans', sans-serif; display: flex; align-items: center; gap: 0.5rem;">
                             Formation Analytics Dashboard
                         </h2>
-                        <div style="font-size: 0.78rem; color: #8B7168; font-weight: 600; margin-top: 2px;">
-                            Cohort formative evaluation across all four pillars &bull; <span style="color: #59443F; font-weight: 700;"><?php echo htmlspecialchars($term_label); ?></span>
+                        <div style="font-size: 0.78rem; color: var(--text-secondary); font-weight: 600; margin-top: 2px;">
+                            Cohort formative evaluation across all four pillars &bull; <span style="color: var(--text-primary); font-weight: 700;"><?php echo htmlspecialchars($term_label); ?></span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Dimension Filter Tabs (Header Controls) -->
                 <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                    <div class="fs-dim-tabs" style="display: inline-flex; align-items: center; background: #ffffff; border: 1px solid #E8C7C5; padding: 3px; border-radius: 12px; gap: 2px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.03); flex-wrap: wrap;">
+                    <div class="fs-dim-tabs" style="display: inline-flex; align-items: center; background: var(--card-bg); border: 1px solid var(--border-subtle); padding: 3px; border-radius: 12px; gap: 2px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.03); flex-wrap: wrap;">
                         <button type="button" class="fs-dim-tab <?php echo $selected_dimension === 'all' ? 'active' : ''; ?>" data-dimension="all" style="border: none; background: transparent; color: #59443F; padding: 0.35rem 0.75rem; border-radius: 9px; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease;" title="Show all dimensions">
                             All Pillars (<?php echo $total; ?>)
                         </button>
@@ -993,21 +993,21 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 box-shadow: 0 4px 14px rgba(89, 68, 63, 0.08);
             }
             .fs-status-card.is-active {
-                border-color: #59443F !important;
-                box-shadow: 0 0 0 2px #59443F, 0 6px 16px rgba(89, 68, 63, 0.12) !important;
-                background: #ffffff !important;
+                border-color: var(--brand-primary) !important;
+                box-shadow: 0 0 0 2px var(--brand-primary), 0 6px 16px rgba(89, 68, 63, 0.12) !important;
+                background: var(--card-bg) !important;
             }
             .fs-pillar-card.is-active {
-                border-color: #59443F !important;
-                box-shadow: 0 0 0 2px #59443F, 0 6px 16px rgba(89, 68, 63, 0.12) !important;
-                background: #ffffff !important;
+                border-color: var(--brand-primary) !important;
+                box-shadow: 0 0 0 2px var(--brand-primary), 0 6px 16px rgba(89, 68, 63, 0.12) !important;
+                background: var(--card-bg) !important;
             }
             .fs-dim-tab.active {
-                background: #59443F !important;
+                background: var(--brand-primary) !important;
                 color: #ffffff !important;
             }
             .fs-dim-tab:not(.active):hover {
-                background: #F8EEEE !important;
+                background: var(--surface-elevated) !important;
             }
             html[data-theme="dark"] .fs-status-card.is-active,
             html[data-theme="dark"] .fs-pillar-card.is-active {
@@ -1049,16 +1049,16 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             </div>
 
             <!-- Formation Evaluation Results Card with Integrated Header Toolbar -->
-            <div class="data-card" style="margin-top: 0.5rem; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.03); overflow: hidden;">
+            <div class="data-card" style="margin-top: 0.5rem; background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border-subtle); box-shadow: var(--shadow-card); overflow: hidden;">
                 
                 <!-- Table Header Row: Title, Active Filter Pills & Integrated Year Level Filter -->
-                <div class="data-card-header" style="padding: 1rem 1.25rem; border-bottom: 1px solid #f1f5f9; background: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem;">
+                <div class="data-card-header" style="padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-subtle); background: var(--card-bg); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem;">
                     <div>
-                        <h3 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 0.45rem;">
+                        <h3 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 0.45rem;">
                             <i class="fas fa-table" style="color: #0f766e;"></i> Formation Evaluation Results
                         </h3>
-                        <div style="font-size: 0.78rem; color: #64748b; font-weight: 600; margin-top: 2px;">
-                            Showing <span id="fsVisibleCount" style="font-weight: 800; color: #0f766e;"><?php echo count($rows); ?></span> records &bull; Click any seminarian to view full profile
+                        <div style="font-size: 0.78rem; color: var(--text-secondary); font-weight: 600; margin-top: 2px;">
+                            Showing <span id="fsVisibleCount" style="font-weight: 800; color: var(--brand-primary);"><?php echo count($rows); ?></span> records &bull; Click any seminarian to view full profile
                         </div>
                     </div>
 
@@ -1095,13 +1095,13 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 </div>
 
                 <!-- Active Card/Dimension Filter Banner -->
-                <div id="fsActiveFilterBanner" style="display: none; margin: 0.85rem 1.25rem 0 1.25rem; padding: 0.65rem 1rem; background: #FAF8F6; border: 1px solid #E8C7C5; border-radius: 10px; align-items: center; justify-content: space-between; font-size: 0.82rem;">
-                    <div style="display: flex; align-items: center; gap: 0.5rem; color: #59443F; font-weight: 700;">
-                        <i class="fa-solid fa-filter" style="color: #8B7168;"></i>
-                        <span>Active Filter: <strong id="fsActiveFilterLabel" style="color: #59443F;">Passed</strong></span>
-                        <span id="fsActiveFilterCountBadge" class="badge" style="background: #ffffff; color: #59443F; border: 1px solid #E8C7C5; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px;">0</span>
+                <div id="fsActiveFilterBanner" style="display: none; margin: 0.85rem 1.25rem 0 1.25rem; padding: 0.65rem 1rem; background: var(--surface-elevated); border: 1px solid var(--border-subtle); border-radius: 10px; align-items: center; justify-content: space-between; font-size: 0.82rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary); font-weight: 700;">
+                        <i class="fa-solid fa-filter" style="color: var(--text-secondary);"></i>
+                        <span>Active Filter: <strong id="fsActiveFilterLabel" style="color: var(--text-primary);">Passed</strong></span>
+                        <span id="fsActiveFilterCountBadge" class="badge" style="background: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border-subtle); font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px;">0</span>
                     </div>
-                    <button type="button" id="fsClearCardFilterBtn" style="background: #ffffff; color: #59443F; border: 1px solid #cbd5e1; padding: 0.25rem 0.7rem; border-radius: 6px; font-weight: 700; font-size: 0.75rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.15s ease;">
+                    <button type="button" id="fsClearCardFilterBtn" class="action-btn-secondary" style="padding: 0.25rem 0.7rem; border-radius: 6px; font-weight: 700; font-size: 0.75rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.15s ease;">
                         <i class="fa-solid fa-xmark"></i> Clear Card Filter
                     </button>
                 </div>

@@ -284,8 +284,8 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
             <!-- Collapsible Create Schedule Card -->
             <div id="createScheduleCard" class="minimal-card hidden" style="margin-bottom: 1.5rem; border-left: 4px solid #0f766e;">
-                <div class="minimal-toolbar" style="background: #f8fafc;">
-                    <strong style="color: #0f172a; font-size: 0.95rem;"><i class="fas fa-calendar-plus" style="color: #0f766e; margin-right: 0.35rem;"></i> Create New Fee Schedule Template</strong>
+                <div class="minimal-toolbar" style="background: var(--surface-elevated);">
+                    <strong style="color: var(--text-primary); font-size: 0.95rem;"><i class="fas fa-calendar-plus" style="color: #0f766e; margin-right: 0.35rem;"></i> Create New Fee Schedule Template</strong>
                     <button type="button" id="closeCreateSchedBtn" class="text-slate-400 hover:text-slate-600 text-xs font-bold uppercase">&times; Close</button>
                 </div>
                 <form method="post" style="padding: 1.25rem;">
@@ -405,11 +405,11 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                                     $it_desc = (string)($it['description'] ?? '');
                                                     $it_amt = (float)($it['amount'] ?? 0);
                                                 ?>
-                                                    <div style="background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 6px; padding: 0.35rem 0.65rem;">
+                                                    <div style="background: var(--surface-elevated); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 0.35rem 0.65rem;">
                                                         <div id="feeItemView_<?php echo $it_id; ?>" style="display: flex; justify-content: space-between; align-items: center;">
-                                                            <span style="font-size: 0.85rem; color: #334155; font-weight: 600;"><?php echo htmlspecialchars($it_desc); ?></span>
+                                                            <span style="font-size: 0.85rem; color: var(--text-primary); font-weight: 600;"><?php echo htmlspecialchars($it_desc); ?></span>
                                                             <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                                                <strong style="font-size: 0.875rem; font-variant-numeric: tabular-nums; color: #0f172a;">₱<?php echo htmlspecialchars(number_format($it_amt, 2)); ?></strong>
+                                                                <strong style="font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--text-primary);">₱<?php echo htmlspecialchars(number_format($it_amt, 2)); ?></strong>
                                                                 <button type="button" title="Edit item" class="text-slate-400 hover:text-teal-700 transition" onclick="toggleEditFeeItem(<?php echo $it_id; ?>, true)" style="background: none; border: none; cursor: pointer; padding: 0;">
                                                                     <i class="fas fa-pen text-xs"></i>
                                                                 </button>

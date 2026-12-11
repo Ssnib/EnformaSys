@@ -380,7 +380,7 @@ foreach ($questions as $q) {
                         <?php if ($is_group_mode) { ?>
                         <div class="eval-filter-field">
                             <label>Group Recipients</label>
-                            <div style="min-height: 42px; display: flex; align-items: center; padding: 0 14px; border-radius: 10px; background: #F8EEEE; border: 1px solid #E2C9C8; font-weight: 800; color: #59443F; font-size: 0.85rem;">
+                            <div style="min-height: 42px; display: flex; align-items: center; padding: 0 14px; border-radius: 10px; background: var(--surface-elevated); border: 1px solid var(--border-subtle); font-weight: 800; color: var(--text-primary); font-size: 0.85rem;">
                                 Applying to <?php echo count($group_ctx['pending_items']); ?> selected seminarians
                             </div>
                         </div>
@@ -406,12 +406,12 @@ foreach ($questions as $q) {
                         <div class="eval-filter-field">
                             <label for="pfeAcademicYearInput">Academic Year</label>
                             <input type="hidden" name="academic_year" value="<?php echo htmlspecialchars($active_term_ay); ?>">
-                            <input id="pfeAcademicYearInput" type="text" value="<?php echo htmlspecialchars($filter_academic_year); ?>" disabled style="background:#f8fafc;color:#334155;cursor:not-allowed;">
+                            <input id="pfeAcademicYearInput" type="text" value="<?php echo htmlspecialchars($filter_academic_year); ?>" disabled style="background:var(--surface-subtle);color:var(--text-primary);cursor:not-allowed;">
                         </div>
                         <div class="eval-filter-field">
                             <label for="pfeSemesterSelect">Semester</label>
                             <input type="hidden" name="semester" value="<?php echo htmlspecialchars($active_term_sem); ?>">
-                            <select id="pfeSemesterSelect" disabled style="background:#f8fafc;color:#334155;cursor:not-allowed;">
+                            <select id="pfeSemesterSelect" disabled style="background:var(--surface-subtle);color:var(--text-primary);cursor:not-allowed;">
                                 <?php foreach (['1st','2nd','Summer'] as $s) { ?>
                                     <option value="<?php echo $s; ?>" <?php echo $s === $filter_semester ? 'selected' : ''; ?>><?php echo $s; ?></option>
                                 <?php } ?>

@@ -552,11 +552,11 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    background: #f1f5f9;
+    background: var(--surface-subtle);
     padding: 0.35rem;
     border-radius: 12px;
     margin-bottom: 1.25rem;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-subtle);
     flex-wrap: wrap;
 }
 .enroll-tab-btn {
@@ -566,7 +566,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     padding: 0.65rem 1.15rem;
     font-size: 0.85rem;
     font-weight: 700;
-    color: #64748b;
+    color: var(--text-secondary);
     background: transparent;
     border: none;
     border-radius: 8px;
@@ -575,12 +575,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     text-decoration: none;
 }
 .enroll-tab-btn:hover {
-    color: #0f172a;
-    background: rgba(255, 255, 255, 0.6);
+    color: var(--text-primary);
+    background: var(--surface-elevated);
 }
 .enroll-tab-btn.active {
-    color: #0f766e;
-    background: #ffffff;
+    color: var(--brand-primary);
+    background: var(--card-bg);
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
 }
 .tab-counter-pill {
@@ -590,30 +590,30 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     font-weight: 800;
 }
 .tab-counter-active {
-    background: #ccfbf1;
-    color: #0f766e;
+    background: var(--tint-pastoral-bg);
+    color: var(--tint-pastoral-text);
 }
 .tab-counter-muted {
-    background: #e2e8f0;
-    color: #64748b;
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
 }
 
 /* Semester Grid Cards */
 .term-card {
-    background: #ffffff;
+    background: var(--card-bg);
     border-radius: 12px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-subtle);
     overflow: hidden;
     margin-bottom: 1.5rem;
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-card);
 }
 .term-card-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 1rem 1.25rem;
-    background: #f8fafc;
-    border-bottom: 1px solid #e2e8f0;
+    background: var(--surface-elevated);
+    border-bottom: 1px solid var(--border-subtle);
     flex-wrap: wrap;
     gap: 0.75rem;
 }
@@ -621,7 +621,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     margin: 0;
     font-size: 1rem;
     font-weight: 800;
-    color: #0f172a;
+    color: var(--text-primary);
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -635,9 +635,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     margin-bottom: 1.25rem;
 }
 .stat-box {
-    background: #ffffff;
+    background: var(--card-bg);
     border-radius: 10px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-subtle);
     padding: 1rem 1.25rem;
     display: flex;
     align-items: center;
@@ -648,13 +648,13 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     font-size: 0.75rem;
     text-transform: uppercase;
     font-weight: 800;
-    color: #64748b;
+    color: var(--text-secondary);
     letter-spacing: 0.04em;
 }
 .stat-box-left .stat-val {
     font-size: 1.35rem;
     font-weight: 900;
-    color: #0f172a;
+    color: var(--text-primary);
     margin-top: 0.25rem;
 }
 .stat-box-right {
@@ -667,31 +667,31 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     border-collapse: collapse;
 }
 .enrollment-table th {
-    background: #f8fafc;
+    background: var(--surface-elevated);
     padding: 0.75rem 1rem;
     text-align: left;
     font-size: 0.75rem;
     font-weight: 800;
-    color: #475569;
+    color: var(--text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--border-subtle);
 }
 .enrollment-table td {
     padding: 0.85rem 1rem;
     font-size: 0.875rem;
-    color: #1e293b;
-    border-bottom: 1px solid #f1f5f9;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-subtle);
     vertical-align: middle;
 }
 .enrollment-table tbody tr:hover {
-    background: #f8fafc;
+    background: var(--surface-elevated);
 }
 .enrollment-table tbody tr:last-child td {
     border-bottom: none;
 }
 .subject-row-added {
-    background: #eff6ff !important;
+    background: var(--tint-academic-bg) !important;
 }
 
 /* Modal Styling */
@@ -707,12 +707,14 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     padding: 1rem;
 }
 .modal-box {
-    background: #ffffff;
+    background: var(--card-bg);
+    color: var(--text-primary);
     width: 100%;
     max-width: 720px;
     max-height: 88vh;
     border-radius: 14px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-elevated);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -727,14 +729,14 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     align-items: center;
     justify-content: space-between;
     padding: 1.15rem 1.5rem;
-    background: #f8fafc;
-    border-bottom: 1px solid #e2e8f0;
+    background: var(--surface-elevated);
+    border-bottom: 1px solid var(--border-subtle);
 }
 .modal-header h3 {
     margin: 0;
     font-size: 1.1rem;
     font-weight: 800;
-    color: #0f172a;
+    color: var(--text-primary);
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -743,18 +745,18 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     background: none;
     border: none;
     font-size: 1.25rem;
-    color: #64748b;
+    color: var(--text-secondary);
     cursor: pointer;
     line-height: 1;
     padding: 0.25rem;
     border-radius: 6px;
 }
 .modal-close-btn:hover {
-    color: #0f172a;
-    background: #e2e8f0;
+    color: var(--text-primary);
+    background: var(--surface-subtle);
 }
 .catalog-item-row:hover {
-    background: #f0fdf4 !important;
+    background: var(--tint-pastoral-bg) !important;
 }
 
 /* Selection summary banner */
@@ -762,8 +764,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
+    background: var(--tint-pastoral-bg);
+    border: 1px solid var(--tint-pastoral-border);
+    color: var(--text-primary);
     padding: 0.6rem 1rem;
     border-radius: 8px;
     margin: 0.75rem 1.25rem;
@@ -1127,10 +1130,10 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         </div>
 
         <!-- Live Search Input -->
-        <div style="padding: 1rem 1.25rem 0.5rem 1.25rem; border-bottom: 1px solid #e2e8f0; background: #f8fafc;">
+        <div style="padding: 1rem 1.25rem 0.5rem 1.25rem; border-bottom: 1px solid var(--border-subtle); background: var(--surface-elevated);">
             <div style="position: relative;">
-                <i class="fas fa-magnifying-glass" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
-                <input type="text" id="subjectCatalogSearch" placeholder="Search by subject code or title (e.g., Philo 1, Theo, Logic)..." autocomplete="off" oninput="filterSubjectCatalog(this.value)" style="width: 100%; padding: 0.65rem 1rem 0.65rem 2.5rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; background: #fff;">
+                <i class="fas fa-magnifying-glass" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
+                <input type="text" id="subjectCatalogSearch" placeholder="Search by subject code or title (e.g., Philo 1, Theo, Logic)..." autocomplete="off" oninput="filterSubjectCatalog(this.value)" style="width: 100%; padding: 0.65rem 1rem 0.65rem 2.5rem; border-radius: 8px; border: 1px solid var(--border-subtle); font-size: 0.9rem; outline: none; background: var(--card-bg); color: var(--text-primary);">
             </div>
         </div>
 
@@ -1138,17 +1141,17 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         <div style="flex: 1; overflow-y: auto; padding: 1rem 1.25rem;">
             <!-- Recommended Retake Section (if student had previous failed/incomplete grades) -->
             <?php if (count($retake_candidates) > 0) { ?>
-                <div style="margin-bottom: 1.25rem; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 0.75rem 1rem;">
-                    <div style="font-weight: 800; font-size: 0.8rem; color: #991b1b; text-transform: uppercase; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
+                <div style="margin-bottom: 1.25rem; background: var(--tint-danger-bg); border: 1px solid var(--tint-danger-border); border-radius: 8px; padding: 0.75rem 1rem;">
+                    <div style="font-weight: 800; font-size: 0.8rem; color: var(--tint-danger-text); text-transform: uppercase; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
                         <i class="fas fa-triangle-exclamation"></i> Previous Incomplete / Backlog Subjects for this Seminarian:
                     </div>
                     <div style="display: flex; flex-direction: column; gap: 0.4rem;">
                         <?php foreach ($retake_candidates as $rc) { ?>
-                            <div style="display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 0.45rem 0.75rem; border-radius: 6px; border: 1px solid #fee2e2;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); padding: 0.45rem 0.75rem; border-radius: 6px; border: 1px solid var(--tint-danger-border);">
                                 <div>
-                                    <strong style="color: #991b1b; font-family: monospace;"><?php echo htmlspecialchars($rc['code']); ?></strong>
-                                    <span style="color: #334155; font-size: 0.85rem; margin-left: 0.35rem;"><?php echo htmlspecialchars($rc['name']); ?></span>
-                                    <small style="color: #dc2626; display: block; font-weight: 700; font-size: 0.72rem;"><?php echo htmlspecialchars($rc['note']); ?></small>
+                                    <strong style="color: var(--tint-danger-text); font-family: monospace;"><?php echo htmlspecialchars($rc['code']); ?></strong>
+                                    <span style="color: var(--text-primary); font-size: 0.85rem; margin-left: 0.35rem;"><?php echo htmlspecialchars($rc['name']); ?></span>
+                                    <small style="color: var(--tint-danger-text); display: block; font-weight: 700; font-size: 0.72rem;"><?php echo htmlspecialchars($rc['note']); ?></small>
                                 </div>
                                 <button type="button" onclick="appendSubjectFromCatalog(<?php echo (int)$rc['id']; ?>, '<?php echo htmlspecialchars(addslashes($rc['code'])); ?>', '<?php echo htmlspecialchars(addslashes($rc['name'])); ?>', <?php echo (int)$rc['units']; ?>)" class="action-btn-primary" style="padding: 0.3rem 0.65rem; font-size: 0.75rem; background: #dc2626; border: none; white-space: nowrap;">
                                     <i class="fas fa-plus"></i> Retake This
@@ -1227,7 +1230,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             </div>
         </div>
 
-        <div style="padding: 0.85rem 1.25rem; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end;">
+        <div style="padding: 0.85rem 1.25rem; background: var(--surface-elevated); border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end;">
             <button type="button" class="action-btn-secondary" onclick="closeAddSubjectModal()" style="padding: 0.45rem 1.15rem; font-size: 0.85rem;">
                 Done / Close
             </button>
@@ -1404,7 +1407,7 @@ function render_semester_enrollment_ui(
                 </table>
             </div>
 
-            <div style="padding: 1rem 1.25rem; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+            <div style="padding: 1rem 1.25rem; background: var(--surface-elevated); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
                 <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                     <button type="button" class="action-btn-secondary" onclick="openAddSubjectModal('<?php echo $sem_code; ?>', '<?php echo $suffix; ?>')" style="padding: 0.45rem 0.85rem; font-size: 0.8rem; font-weight: 700;">
                         <i class="fas fa-plus"></i> Add Extra / Failed Subject

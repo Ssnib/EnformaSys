@@ -136,14 +136,14 @@ soa_render_styles();
 
         <div class="content-body">
             <!-- Navigation & Fee Schedule Filter Toolbar -->
-            <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; background:#ffffff; padding:0.85rem 1.25rem; border:1px solid #e2e8f0; border-radius:10px;">
+            <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; background:var(--card-bg); padding:0.85rem 1.25rem; border:1px solid var(--border-subtle); border-radius:10px;">
                 <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
                     <?php enformasys_back_button('modules/cashier_accounts.php?academic_year=' . urlencode($academic_year === 'all' ? $current_ay : $academic_year) . '&semester=' . urlencode($semester === 'all' ? '1st' : $semester), 'Back'); ?>
                     <form method="get" action="cashier_soa.php" style="display:inline-flex; align-items:center; gap:0.5rem; margin:0; flex-wrap:wrap;">
                         <input type="hidden" name="student_id" value="<?php echo (int)$student_id; ?>">
                         
-                        <label style="font-size:0.8rem; font-weight:700; color:#475569;">Term:</label>
-                        <select name="academic_year" style="padding:0.35rem 0.65rem; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem; background:#f8fafc;" onchange="this.form.submit()">
+                        <label style="font-size:0.8rem; font-weight:700; color:var(--text-secondary);">Term:</label>
+                        <select name="academic_year" style="padding:0.35rem 0.65rem; border:1px solid var(--border-subtle); border-radius:6px; font-size:0.85rem; background:var(--surface-elevated); color:var(--text-primary);" onchange="this.form.submit()">
                             <option value="all" <?php echo $academic_year === 'all' ? 'selected' : ''; ?>>All Academic Years</option>
                             <?php foreach ($ay_options as $ay_opt) { ?>
                                 <option value="<?php echo htmlspecialchars($ay_opt); ?>" <?php echo $academic_year === $ay_opt ? 'selected' : ''; ?>>
@@ -152,17 +152,17 @@ soa_render_styles();
                             <?php } ?>
                         </select>
 
-                        <select name="semester" style="padding:0.35rem 0.65rem; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem; background:#f8fafc;" onchange="this.form.submit()">
+                        <select name="semester" style="padding:0.35rem 0.65rem; border:1px solid var(--border-subtle); border-radius:6px; font-size:0.85rem; background:var(--surface-elevated); color:var(--text-primary);" onchange="this.form.submit()">
                             <option value="all" <?php echo $semester === 'all' ? 'selected' : ''; ?>>All Semesters / Full Year</option>
                             <option value="1st" <?php echo $semester === '1st' ? 'selected' : ''; ?>>1st Semester</option>
                             <option value="2nd" <?php echo $semester === '2nd' ? 'selected' : ''; ?>>2nd Semester</option>
                         </select>
 
                         <!-- Dynamic Fee Schedule Selector -->
-                        <label style="font-size:0.8rem; font-weight:700; color:#0f766e; margin-left: 0.35rem;">
+                        <label style="font-size:0.8rem; font-weight:700; color:var(--tint-pastoral-text); margin-left: 0.35rem;">
                             <i class="fas fa-file-invoice-dollar"></i> Fee Schedule:
                         </label>
-                        <select name="schedule_id" style="padding:0.35rem 0.65rem; border:1.5px solid #0f766e; border-radius:6px; font-size:0.85rem; background:#f0fdfa; font-weight: 700; color: #115e59;" onchange="this.form.submit()">
+                        <select name="schedule_id" style="padding:0.35rem 0.65rem; border:1.5px solid var(--tint-pastoral-border); border-radius:6px; font-size:0.85rem; background:var(--tint-pastoral-bg); font-weight: 700; color: var(--tint-pastoral-text);" onchange="this.form.submit()">
                             <option value="0">-- Auto-Matched Active Schedule --</option>
                             <?php foreach ($all_schedules as $sched_item) { 
                                 $s_id = (int)$sched_item['id'];

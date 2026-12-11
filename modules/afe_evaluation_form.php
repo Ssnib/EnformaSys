@@ -298,12 +298,12 @@ foreach ($questions as $q) {
                     <div class="eval-filter-field">
                         <label for="afeAcademicYearInput">Academic Year</label>
                         <input type="hidden" name="academic_year" value="<?php echo htmlspecialchars($active_term_ay); ?>">
-                        <input id="afeAcademicYearInput" type="text" value="<?php echo htmlspecialchars($filter_academic_year); ?>" disabled style="background:#f8fafc;color:#334155;cursor:not-allowed;">
+                        <input id="afeAcademicYearInput" type="text" value="<?php echo htmlspecialchars($filter_academic_year); ?>" disabled style="background:var(--surface-subtle);color:var(--text-primary);cursor:not-allowed;">
                     </div>
                     <div class="eval-filter-field">
                         <label for="afeSemesterSelect">Semester</label>
                         <input type="hidden" name="semester" value="<?php echo htmlspecialchars($active_term_sem); ?>">
-                        <select id="afeSemesterSelect" disabled style="background:#f8fafc;color:#334155;cursor:not-allowed;">
+                        <select id="afeSemesterSelect" disabled style="background:var(--surface-subtle);color:var(--text-primary);cursor:not-allowed;">
                             <?php foreach (['1st','2nd','Summer'] as $s) { ?>
                                 <option value="<?php echo $s; ?>" <?php echo $s === $filter_semester ? 'selected' : ''; ?>><?php echo $s; ?></option>
                             <?php } ?>

@@ -501,14 +501,14 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             </div>
 
             <?php if ($success) { ?>
-                <div style="background: #ecfdf5; border-left: 5px solid #10b981; color: #065f46; padding: 0.9rem 1.25rem; border-radius: 8px; margin-bottom: 1.25rem; font-weight: 600; display: flex; align-items: center; gap: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                <div style="background: var(--tint-pastoral-bg); border: 1px solid var(--tint-pastoral-border); border-left: 5px solid #10b981; color: var(--tint-pastoral-text); padding: 0.9rem 1.25rem; border-radius: 8px; margin-bottom: 1.25rem; font-weight: 600; display: flex; align-items: center; gap: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
                     <i class="fas fa-circle-check" style="color: #10b981; font-size: 1.25rem;"></i>
                     <span><?php echo htmlspecialchars($success); ?></span>
                 </div>
             <?php } ?>
 
             <?php if ($error) { ?>
-                <div style="background: #fef2f2; border-left: 5px solid #ef4444; color: #991b1b; padding: 0.9rem 1.25rem; border-radius: 8px; margin-bottom: 1.25rem; font-weight: 600; display: flex; align-items: center; gap: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                <div style="background: var(--tint-danger-bg); border: 1px solid var(--tint-danger-border); border-left: 5px solid #ef4444; color: var(--tint-danger-text); padding: 0.9rem 1.25rem; border-radius: 8px; margin-bottom: 1.25rem; font-weight: 600; display: flex; align-items: center; gap: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
                     <i class="fas fa-triangle-exclamation" style="color: #ef4444; font-size: 1.25rem;"></i>
                     <span><?php echo htmlspecialchars($error); ?></span>
                 </div>
@@ -573,65 +573,65 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 }
             ?>
             <div class="stat-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4" style="margin-bottom: 1.5rem;">
-                <div class="stat-card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40 transition-all hover:shadow-xl hover:-translate-y-0.5" style="background: #ffffff; border-radius: 1.5rem; box-shadow: 0 10px 25px -5px rgba(89, 68, 63, 0.08), 0 8px 10px -6px rgba(89, 68, 63, 0.04); border: 1px solid rgba(232, 199, 197, 0.45); padding: 1.5rem 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-                    <div class="stat-icon text-[#59443F]" style="color: #59443F; font-size: 2rem; margin-bottom: 0.75rem;"><i class="fas fa-id-badge"></i></div>
-                    <div class="stat-value text-[#59443F]" style="color: #59443F; font-weight: 800; font-size: 1.65rem; line-height: 1.2; margin-bottom: 0.35rem;">#<?php echo (int)$student_id; ?></div>
-                    <div class="stat-label text-[#8B7168]" style="color: #8B7168; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Student ID</div>
+                <div class="stat-card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40 transition-all hover:shadow-xl hover:-translate-y-0.5" style="background: var(--card-bg); border-radius: 1.5rem; box-shadow: var(--shadow-card); border: 1px solid var(--border-subtle); padding: 1.5rem 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div class="stat-icon text-[#59443F]" style="color: var(--brand-primary); font-size: 2rem; margin-bottom: 0.75rem;"><i class="fas fa-id-badge"></i></div>
+                    <div class="stat-value text-[#59443F]" style="color: var(--text-primary); font-weight: 800; font-size: 1.65rem; line-height: 1.2; margin-bottom: 0.35rem;">#<?php echo (int)$student_id; ?></div>
+                    <div class="stat-label text-[#8B7168]" style="color: var(--text-secondary); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Student ID</div>
                 </div>
-                <div class="stat-card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40 transition-all hover:shadow-xl hover:-translate-y-0.5" style="background: #ffffff; border-radius: 1.5rem; box-shadow: 0 10px 25px -5px rgba(89, 68, 63, 0.08), 0 8px 10px -6px rgba(89, 68, 63, 0.04); border: 1px solid rgba(232, 199, 197, 0.45); padding: 1.5rem 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-                    <div class="stat-icon text-[#59443F]" style="color: #59443F; font-size: 2rem; margin-bottom: 0.75rem;"><i class="fas fa-circle-check"></i></div>
-                    <div class="stat-value text-[#59443F]" style="color: #59443F; font-weight: 800; font-size: 1.65rem; line-height: 1.2; margin-bottom: 0.35rem;"><?php echo htmlspecialchars((string)($profile['academic_status'] ?? 'Regular')); ?></div>
-                    <div class="stat-label text-[#8B7168]" style="color: #8B7168; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Academic Status</div>
+                <div class="stat-card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40 transition-all hover:shadow-xl hover:-translate-y-0.5" style="background: var(--card-bg); border-radius: 1.5rem; box-shadow: var(--shadow-card); border: 1px solid var(--border-subtle); padding: 1.5rem 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div class="stat-icon text-[#59443F]" style="color: var(--brand-primary); font-size: 2rem; margin-bottom: 0.75rem;"><i class="fas fa-circle-check"></i></div>
+                    <div class="stat-value text-[#59443F]" style="color: var(--text-primary); font-weight: 800; font-size: 1.65rem; line-height: 1.2; margin-bottom: 0.35rem;"><?php echo htmlspecialchars((string)($profile['academic_status'] ?? 'Regular')); ?></div>
+                    <div class="stat-label text-[#8B7168]" style="color: var(--text-secondary); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Academic Status</div>
                 </div>
-                <div class="stat-card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40 transition-all hover:shadow-xl hover:-translate-y-0.5" style="background: #ffffff; border-radius: 1.5rem; box-shadow: 0 10px 25px -5px rgba(89, 68, 63, 0.08), 0 8px 10px -6px rgba(89, 68, 63, 0.04); border: 1px solid rgba(232, 199, 197, 0.45); padding: 1.5rem 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-                    <div class="stat-icon text-[#59443F]" style="color: #59443F; font-size: 2rem; margin-bottom: 0.75rem;"><i class="fas fa-book-open"></i></div>
-                    <div class="stat-value text-[#59443F]" style="color: #59443F; font-weight: 800; font-size: 1.65rem; line-height: 1.2; margin-bottom: 0.35rem;"><?php echo count($display_rows); ?></div>
-                    <div class="stat-label text-[#8B7168]" style="color: #8B7168; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Enrolled Subjects</div>
+                <div class="stat-card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40 transition-all hover:shadow-xl hover:-translate-y-0.5" style="background: var(--card-bg); border-radius: 1.5rem; box-shadow: var(--shadow-card); border: 1px solid var(--border-subtle); padding: 1.5rem 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div class="stat-icon text-[#59443F]" style="color: var(--brand-primary); font-size: 2rem; margin-bottom: 0.75rem;"><i class="fas fa-book-open"></i></div>
+                    <div class="stat-value text-[#59443F]" style="color: var(--text-primary); font-weight: 800; font-size: 1.65rem; line-height: 1.2; margin-bottom: 0.35rem;"><?php echo count($display_rows); ?></div>
+                    <div class="stat-label text-[#8B7168]" style="color: var(--text-secondary); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Enrolled Subjects</div>
                 </div>
-                <div class="stat-card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40 transition-all hover:shadow-xl hover:-translate-y-0.5" style="background: #ffffff; border-radius: 1.5rem; box-shadow: 0 10px 25px -5px rgba(89, 68, 63, 0.08), 0 8px 10px -6px rgba(89, 68, 63, 0.04); border: 1px solid rgba(232, 199, 197, 0.45); padding: 1.5rem 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <div class="stat-card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40 transition-all hover:shadow-xl hover:-translate-y-0.5" style="background: var(--card-bg); border-radius: 1.5rem; box-shadow: var(--shadow-card); border: 1px solid var(--border-subtle); padding: 1.5rem 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
                     <div class="stat-icon text-[#59443F]" style="color: #10b981; font-size: 2rem; margin-bottom: 0.75rem;"><i class="fas fa-check-double"></i></div>
-                    <div class="stat-value text-[#59443F]" style="color: #59443F; font-weight: 800; font-size: 1.65rem; line-height: 1.2; margin-bottom: 0.35rem;"><?php echo $stat_complete; ?></div>
-                    <div class="stat-label text-[#8B7168]" style="color: #8B7168; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Complete</div>
+                    <div class="stat-value text-[#59443F]" style="color: var(--text-primary); font-weight: 800; font-size: 1.65rem; line-height: 1.2; margin-bottom: 0.35rem;"><?php echo $stat_complete; ?></div>
+                    <div class="stat-label text-[#8B7168]" style="color: var(--text-secondary); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Complete</div>
                 </div>
-                <div class="stat-card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40 transition-all hover:shadow-xl hover:-translate-y-0.5" style="background: #ffffff; border-radius: 1.5rem; box-shadow: 0 10px 25px -5px rgba(89, 68, 63, 0.08), 0 8px 10px -6px rgba(89, 68, 63, 0.04); border: 1px solid rgba(232, 199, 197, 0.45); padding: 1.5rem 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <div class="stat-card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40 transition-all hover:shadow-xl hover:-translate-y-0.5" style="background: var(--card-bg); border-radius: 1.5rem; box-shadow: var(--shadow-card); border: 1px solid var(--border-subtle); padding: 1.5rem 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
                     <div class="stat-icon text-[#59443F]" style="color: #f59e0b; font-size: 2rem; margin-bottom: 0.75rem;"><i class="fas fa-hourglass-half"></i></div>
-                    <div class="stat-value text-[#59443F]" style="color: #59443F; font-weight: 800; font-size: 1.65rem; line-height: 1.2; margin-bottom: 0.35rem;"><?php echo $stat_incomplete; ?></div>
-                    <div class="stat-label text-[#8B7168]" style="color: #8B7168; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Incomplete</div>
+                    <div class="stat-value text-[#59443F]" style="color: var(--text-primary); font-weight: 800; font-size: 1.65rem; line-height: 1.2; margin-bottom: 0.35rem;"><?php echo $stat_incomplete; ?></div>
+                    <div class="stat-label text-[#8B7168]" style="color: var(--text-secondary); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Incomplete</div>
                 </div>
-                <div class="stat-card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40 transition-all hover:shadow-xl hover:-translate-y-0.5" style="background: #ffffff; border-radius: 1.5rem; box-shadow: 0 10px 25px -5px rgba(89, 68, 63, 0.08), 0 8px 10px -6px rgba(89, 68, 63, 0.04); border: 1px solid rgba(232, 199, 197, 0.45); padding: 1.5rem 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <div class="stat-card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40 transition-all hover:shadow-xl hover:-translate-y-0.5" style="background: var(--card-bg); border-radius: 1.5rem; box-shadow: var(--shadow-card); border: 1px solid var(--border-subtle); padding: 1.5rem 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
                     <div class="stat-icon text-[#59443F]" style="color: #ef4444; font-size: 2rem; margin-bottom: 0.75rem;"><i class="fas fa-ban"></i></div>
-                    <div class="stat-value text-[#59443F]" style="color: #59443F; font-weight: 800; font-size: 1.65rem; line-height: 1.2; margin-bottom: 0.35rem;"><?php echo $stat_dropped; ?></div>
-                    <div class="stat-label text-[#8B7168]" style="color: #8B7168; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Dropped</div>
+                    <div class="stat-value text-[#59443F]" style="color: var(--text-primary); font-weight: 800; font-size: 1.65rem; line-height: 1.2; margin-bottom: 0.35rem;"><?php echo $stat_dropped; ?></div>
+                    <div class="stat-label text-[#8B7168]" style="color: var(--text-secondary); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Dropped</div>
                 </div>
             </div>
 
             <?php if ($irregular) { ?>
-                <div class="card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40" style="background: #ffffff; border-radius: 1.5rem; box-shadow: 0 10px 25px -5px rgba(89, 68, 63, 0.08), 0 8px 10px -6px rgba(89, 68, 63, 0.04); border: 1px solid rgba(232, 199, 197, 0.45); border-left: 6px solid #ef4444; margin-bottom: 1.5rem; padding: 1.25rem 1.5rem;">
-                    <h3 style="margin-bottom: 0.5rem; color: #59443F; font-weight: 800;"><i class="fas fa-triangle-exclamation text-rose-600"></i> Irregularity Reason</h3>
-                    <div style="color: #59443F; font-weight: 700;"><?php echo htmlspecialchars((string)$irregular['reason']); ?></div>
-                    <div style="margin-top: 0.35rem; color: #8B7168; font-weight: 600; font-size: 0.85rem;"><?php echo htmlspecialchars(date('M d, Y', strtotime((string)$irregular['date_flagged']))); ?></div>
+                <div class="card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40" style="background: var(--card-bg); border-radius: 1.5rem; box-shadow: var(--shadow-card); border: 1px solid var(--border-subtle); border-left: 6px solid #ef4444; margin-bottom: 1.5rem; padding: 1.25rem 1.5rem;">
+                    <h3 style="margin-bottom: 0.5rem; color: var(--text-primary); font-weight: 800;"><i class="fas fa-triangle-exclamation text-rose-600"></i> Irregularity Reason</h3>
+                    <div style="color: var(--text-primary); font-weight: 700;"><?php echo htmlspecialchars((string)$irregular['reason']); ?></div>
+                    <div style="margin-top: 0.35rem; color: var(--text-secondary); font-weight: 600; font-size: 0.85rem;"><?php echo htmlspecialchars(date('M d, Y', strtotime((string)$irregular['date_flagged']))); ?></div>
                 </div>
             <?php } ?>
 
-            <div class="data-card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40 overflow-hidden" style="background: #ffffff; border-radius: 1.5rem; box-shadow: 0 10px 25px -5px rgba(89, 68, 63, 0.08), 0 8px 10px -6px rgba(89, 68, 63, 0.04); border: 1px solid rgba(232, 199, 197, 0.45); margin-top: 1.5rem; overflow: hidden;">
-                <div class="data-card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(232, 199, 197, 0.35); background: linear-gradient(to right, #ffffff, rgba(248, 238, 238, 0.5));">
-                    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #59443F; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+            <div class="data-card bg-white rounded-3xl shadow-lg border border-[#E8C7C5]/40 overflow-hidden" style="background: var(--card-bg); border-radius: 1.5rem; box-shadow: var(--shadow-card); border: 1px solid var(--border-subtle); margin-top: 1.5rem; overflow: hidden;">
+                <div class="data-card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-subtle); background: var(--surface-elevated);">
+                    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
                         <i class="fas fa-book text-[#8B7168]"></i> Grades (<?php echo htmlspecialchars($filter_academic_year); ?> · <?php echo htmlspecialchars($filter_semester); ?>)
                         <?php if ($all_locked): ?>
-                            <span class="badge" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; font-size:0.75rem; padding:0.25rem 0.65rem; border-radius:9999px; display:inline-flex; align-items:center; gap:0.3rem;"><i class="fas fa-lock"></i> All Locked</span>
+                            <span class="badge" style="background: var(--tint-danger-bg); color: var(--tint-danger-text); border: 1px solid var(--tint-danger-border); font-size:0.75rem; padding:0.25rem 0.65rem; border-radius:9999px; display:inline-flex; align-items:center; gap:0.3rem;"><i class="fas fa-lock"></i> All Locked</span>
                         <?php elseif ($any_locked): ?>
-                            <span class="badge" style="background:#fffbeb; color:#92400e; border:1px solid #fde68a; font-size:0.75rem; padding:0.25rem 0.65rem; border-radius:9999px; display:inline-flex; align-items:center; gap:0.3rem;"><i class="fas fa-lock"></i> Partially Locked</span>
+                            <span class="badge" style="background: var(--tint-human-bg); color: var(--tint-human-text); border: 1px solid var(--tint-human-border); font-size:0.75rem; padding:0.25rem 0.65rem; border-radius:9999px; display:inline-flex; align-items:center; gap:0.3rem;"><i class="fas fa-lock"></i> Partially Locked</span>
                         <?php endif; ?>
                     </h3>
                     <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
                         <?php if ($can_edit) { ?>
                             <?php if ($any_locked): ?>
                                 <?php if ($has_term_edit_pending || !empty($pending_edit_requests)): ?>
-                                    <span class="badge" style="background:#fffbeb; color:#b45309; border:1px solid #fde68a; padding:0.55rem 1rem; border-radius:0.875rem; font-weight:700; display:inline-flex; align-items:center; gap:0.4rem; font-size:0.85rem;">
+                                    <span class="badge" style="background: var(--tint-human-bg); color: var(--tint-human-text); border: 1px solid var(--tint-human-border); padding:0.55rem 1rem; border-radius:0.875rem; font-weight:700; display:inline-flex; align-items:center; gap:0.4rem; font-size:0.85rem;">
                                         <i class="fas fa-clock-rotate-left"></i> Edit Request Pending (Registrar)
                                     </span>
                                 <?php else: ?>
-                                    <button type="button" id="openRequestEditBtn" class="action-btn-secondary" style="margin: 0; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1.15rem; border-radius: 0.875rem; font-weight: 700; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; box-shadow: 0 2px 6px -1px rgba(239, 68, 68, 0.12); transition: all 0.15s ease;">
+                                    <button type="button" id="openRequestEditBtn" class="action-btn-secondary" style="margin: 0; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1.15rem; border-radius: 0.875rem; font-weight: 700; background: var(--tint-danger-bg); color: var(--tint-danger-text); border: 1px solid var(--tint-danger-border); transition: all 0.15s ease;">
                                         <i class="fas fa-lock-open"></i> Request to Edit
                                     </button>
                                 <?php endif; ?>
@@ -927,13 +927,13 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
         <!-- Modal: Assign / Edit Subject Teacher -->
         <div id="assignTeacherModal" data-global-modal="1" style="display: none; position: fixed; inset: 0; background: rgba(89, 68, 63, 0.5); backdrop-filter: blur(4px); z-index: 10050; align-items: center; justify-content: center; padding: 1.25rem;">
-            <div class="global-modal-panel" style="background: #ffffff; border-radius: 1.5rem; width: 100%; max-width: 520px; box-shadow: 0 20px 45px -10px rgba(89, 68, 63, 0.25); overflow: hidden; border: 1px solid rgba(232, 199, 197, 0.7);">
+            <div class="global-modal-panel" style="background: var(--card-bg); color: var(--text-primary); border-radius: 1.5rem; width: 100%; max-width: 520px; box-shadow: var(--shadow-elevated); overflow: hidden; border: 1px solid var(--border-subtle);">
                 <!-- Modal Header -->
-                <div style="padding: 1.25rem 1.75rem; background: #F8EEEE; border-bottom: 1px solid rgba(232, 199, 197, 0.6); display: flex; justify-content: space-between; align-items: center;">
-                    <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #59443F; display: flex; align-items: center; gap: 0.5rem;">
-                        <i class="fas fa-chalkboard-user" style="color: #8B7168;"></i> Assign / Edit Subject Teacher
+                <div style="padding: 1.25rem 1.75rem; background: var(--surface-elevated); border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-chalkboard-user" style="color: var(--text-secondary);"></i> Assign / Edit Subject Teacher
                     </h3>
-                    <button type="button" id="closeAssignTeacherBtn" style="background: none; border: none; color: #8B7168; font-size: 1.5rem; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
+                    <button type="button" id="closeAssignTeacherBtn" style="background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
                 </div>
                 <!-- Modal Body -->
                 <form method="post" id="assignTeacherForm" style="padding: 1.5rem; margin: 0; background: none; border: none; box-shadow: none;">
@@ -943,8 +943,8 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     <input type="hidden" name="semester" value="<?php echo htmlspecialchars($filter_semester); ?>">
 
                     <div style="margin-bottom: 1.15rem;">
-                        <label style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #8B7168; margin-bottom: 0.4rem;">Subject</label>
-                        <select name="subject_id" id="assign_subject_id" required style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 0.75rem; border: 1px solid #E8C7C5; font-weight: 700; color: #59443F; background: #fff;">
+                        <label style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 0.4rem;">Subject</label>
+                        <select name="subject_id" id="assign_subject_id" required style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-primary); background: var(--surface-subtle);">
                             <option value="">— Select Enrolled Subject —</option>
                             <?php foreach ($enrolled_list as $el_item): ?>
                                 <option value="<?php echo (int)$el_item['subject_id']; ?>" 
@@ -957,8 +957,8 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     </div>
 
                     <div style="margin-bottom: 1.15rem;">
-                        <label style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #8B7168; margin-bottom: 0.4rem;">Select from Faculty / Formators</label>
-                        <select name="teacher_user_id" id="assign_teacher_user_id" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 0.75rem; border: 1px solid #E8C7C5; font-weight: 600; color: #59443F; background: #fff;">
+                        <label style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 0.4rem;">Select from Faculty / Formators</label>
+                        <select name="teacher_user_id" id="assign_teacher_user_id" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); font-weight: 600; color: var(--text-primary); background: var(--surface-subtle);">
                             <option value="0">— External or Visiting Instructor (Custom Input Below) —</option>
                             <?php foreach ($available_teachers as $tch): ?>
                                 <option value="<?php echo (int)$tch['id']; ?>" data-name="<?php echo htmlspecialchars($tch['display_name']); ?>">
@@ -969,12 +969,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     </div>
 
                     <div style="margin-bottom: 1.25rem;">
-                        <label style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #8B7168; margin-bottom: 0.4rem;">Teacher / Instructor Name Override</label>
-                        <input type="text" name="teacher_name_override" id="assign_teacher_name_override" placeholder="e.g. Rev. Fr. Emmanuel Santos, S.T.D." style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 0.75rem; border: 1px solid #E8C7C5; font-weight: 600; color: #59443F; background: #fff;">
-                        <span style="display: block; font-size: 0.75rem; color: #8B7168; margin-top: 0.35rem;">Auto-fills from selected faculty or customize with official academic titles/honorifics.</span>
+                        <label style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 0.4rem;">Teacher / Instructor Name Override</label>
+                        <input type="text" name="teacher_name_override" id="assign_teacher_name_override" placeholder="e.g. Rev. Fr. Emmanuel Santos, S.T.D." style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); font-weight: 600; color: var(--text-primary); background: var(--surface-subtle);">
+                        <span style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.35rem;">Auto-fills from selected faculty or customize with official academic titles/honorifics.</span>
                     </div>
 
-                    <div style="display: flex; justify-content: flex-end; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid rgba(232, 199, 197, 0.4);">
+                    <div style="display: flex; justify-content: flex-end; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle);">
                         <button type="button" id="cancelAssignTeacherBtn" class="action-btn-secondary" style="padding: 0.6rem 1.25rem; border-radius: 0.75rem; font-weight: 700; cursor: pointer;">
                             Cancel
                         </button>
@@ -988,13 +988,13 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
         <!-- Modal: Request to Edit Grades (Directed to Registrar) -->
         <div id="requestEditModal" data-global-modal="1" style="display: none; position: fixed; inset: 0; background: rgba(89, 68, 63, 0.5); backdrop-filter: blur(4px); z-index: 10060; align-items: center; justify-content: center; padding: 1.25rem;">
-            <div class="global-modal-panel" style="background: #ffffff; border-radius: 1.5rem; width: 100%; max-width: 540px; box-shadow: 0 20px 45px -10px rgba(89, 68, 63, 0.25); overflow: hidden; border: 1px solid rgba(232, 199, 197, 0.7);">
+            <div class="global-modal-panel" style="background: var(--card-bg); color: var(--text-primary); border-radius: 1.5rem; width: 100%; max-width: 540px; box-shadow: var(--shadow-elevated); overflow: hidden; border: 1px solid var(--border-subtle);">
                 <!-- Modal Header -->
-                <div class="enforma-modal-danger-header" style="padding: 1.25rem 1.75rem; background: #fef2f2; border-bottom: 1px solid #fecaca; display: flex; justify-content: space-between; align-items: center;">
-                    <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #991b1b; display: flex; align-items: center; gap: 0.5rem;">
+                <div class="enforma-modal-danger-header" style="padding: 1.25rem 1.75rem; background: var(--tint-danger-bg); border-bottom: 1px solid var(--tint-danger-border); display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--tint-danger-text); display: flex; align-items: center; gap: 0.5rem;">
                         <i class="fas fa-lock-open" style="color: #ef4444;"></i> Request Grade Edit Permission
                     </h3>
-                    <button type="button" id="closeRequestEditBtn" style="background: none; border: none; color: #991b1b; font-size: 1.5rem; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
+                    <button type="button" id="closeRequestEditBtn" style="background: none; border: none; color: var(--tint-danger-text); font-size: 1.5rem; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
                 </div>
                 <!-- Modal Body -->
                 <form method="post" id="requestEditForm" style="padding: 1.5rem; margin: 0; background: none; border: none; box-shadow: none;">
@@ -1004,7 +1004,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     <input type="hidden" name="academic_year" value="<?php echo htmlspecialchars($filter_academic_year); ?>">
                     <input type="hidden" name="semester" value="<?php echo htmlspecialchars($filter_semester); ?>">
 
-                    <div class="enforma-modal-info-box" style="margin-bottom: 1rem; padding: 0.75rem 1rem; background: #F8EEEE; border-radius: 0.75rem; border: 1px solid #E8C7C5; font-size: 0.825rem; color: #59443F; display: flex; align-items: center; gap: 0.65rem;">
+                    <div class="enforma-modal-info-box" style="margin-bottom: 1rem; padding: 0.75rem 1rem; background: var(--surface-elevated); border-radius: 0.75rem; border: 1px solid var(--border-subtle); font-size: 0.825rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.65rem;">
                         <i class="fas fa-shield-alt text-[#8B7168]" style="font-size: 1.25rem;"></i>
                         <div>
                             Submitting to the <strong>Office of the Registrar</strong> for <strong><?php echo htmlspecialchars($display_name); ?></strong> (<?php echo htmlspecialchars($filter_academic_year . ' · ' . $filter_semester); ?>).
@@ -1012,8 +1012,8 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     </div>
 
                     <div style="margin-bottom: 1.15rem;">
-                        <label style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #8B7168; margin-bottom: 0.4rem;">Select Subject Scope</label>
-                        <select name="subject_id" id="edit_req_subject_id" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 0.75rem; border: 1px solid #E8C7C5; font-weight: 700; color: #59443F; background: #fff;">
+                        <label style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 0.4rem;">Select Subject Scope</label>
+                        <select name="subject_id" id="edit_req_subject_id" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-primary); background: var(--surface-subtle);">
                             <option value="0">All Locked Subjects for this Term (Whole Semester)</option>
                             <?php foreach ($enrolled_list as $e_sub): ?>
                                 <option value="<?php echo (int)$e_sub['subject_id']; ?>">
