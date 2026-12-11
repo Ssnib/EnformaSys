@@ -4179,6 +4179,100 @@ time {
     }
 }
 
+/* 7b. Seminarian Portal Ledger Banners & Approved SOA History Cards in Dark Mode */
+html[data-theme="dark"] #appShell main .enforma-pending-soa-banner,
+html[data-theme="dark"] #pendingSoaStatusIndicator {
+    background: linear-gradient(0deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.12)), #1e1a17 !important;
+    background-color: #1e1a17 !important;
+    border: 1px solid rgba(245, 158, 11, 0.30) !important;
+    color: #f5f0ec !important;
+}
+
+html[data-theme="dark"] #appShell main .enforma-pending-soa-banner .enforma-pending-soa-icon,
+html[data-theme="dark"] #pendingSoaStatusIndicator .enforma-pending-soa-icon {
+    background-color: rgba(245, 158, 11, 0.18) !important;
+    border-color: rgba(245, 158, 11, 0.32) !important;
+    color: #fbbf24 !important;
+}
+
+html[data-theme="dark"] #appShell main .enforma-pending-soa-banner .enforma-pending-soa-title,
+html[data-theme="dark"] #pendingSoaStatusIndicator .enforma-pending-soa-title {
+    color: #fbbf24 !important;
+}
+
+html[data-theme="dark"] #appShell main .enforma-pending-soa-banner .enforma-pending-soa-desc,
+html[data-theme="dark"] #pendingSoaStatusIndicator .enforma-pending-soa-desc {
+    color: #f5f0ec !important;
+}
+
+html[data-theme="dark"] #appShell main .enforma-pending-soa-banner .enforma-pending-soa-badge,
+html[data-theme="dark"] #pendingSoaStatusIndicator .enforma-pending-soa-badge {
+    background-color: rgba(245, 158, 11, 0.18) !important;
+    border-color: rgba(245, 158, 11, 0.32) !important;
+    color: #fcd34d !important;
+}
+
+html[data-theme="dark"] #soaSentNotificationBanner {
+    background: linear-gradient(0deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.12)), #1a1f1c !important;
+    border-color: rgba(16, 185, 129, 0.30) !important;
+    color: #f5f0ec !important;
+}
+
+html[data-theme="dark"] #approvedSoaPersistentCard {
+    background-color: var(--surface-card, #1b1817) !important;
+    border-color: rgba(245, 240, 236, 0.10) !important;
+}
+
+html[data-theme="dark"] #approvedSoaPersistentCard > div:first-child {
+    border-bottom-color: rgba(245, 240, 236, 0.09) !important;
+}
+
+html[data-theme="dark"] #approvedSoaPersistentCard .approved-soa-item {
+    background-color: #221e1c !important;
+    background-image: none !important;
+    border: 1px solid rgba(245, 240, 236, 0.10) !important;
+    color: #f5f0ec !important;
+}
+
+html[data-theme="dark"] #approvedSoaPersistentCard .approved-soa-item .approved-soa-icon {
+    background-color: #1b1817 !important;
+    border-color: rgba(16, 185, 129, 0.30) !important;
+    color: #34d399 !important;
+}
+
+html[data-theme="dark"] #approvedSoaPersistentCard .approved-soa-item .approved-soa-title {
+    color: #f5f0ec !important;
+}
+
+html[data-theme="dark"] #approvedSoaPersistentCard .approved-soa-item .approved-soa-subtitle {
+    color: #b8aea7 !important;
+}
+
+html[data-theme="dark"] #appShell main [class*="bg-amber-50/"]:not(.soa-document):not(.soa-document-sheet) {
+    background-color: rgba(245, 158, 11, 0.12) !important;
+    border-color: rgba(245, 158, 11, 0.30) !important;
+}
+
+html[data-theme="dark"] #appShell main [class*="bg-emerald-50/"]:not(.soa-document):not(.soa-document-sheet) {
+    background-color: #221e1c !important;
+    border-color: rgba(245, 240, 236, 0.10) !important;
+}
+
+html[data-theme="dark"] #appShell main [class*="bg-[#F8EEEE]/"]:not(.soa-document):not(.soa-document-sheet) {
+    background-color: #221e1c !important;
+    border-color: rgba(245, 240, 236, 0.10) !important;
+}
+
+html[data-theme="dark"] #appShell main .text-amber-900,
+html[data-theme="dark"] #appShell main .text-amber-950 {
+    color: #fde68a !important;
+}
+
+html[data-theme="dark"] #appShell main .text-emerald-900,
+html[data-theme="dark"] #appShell main .text-emerald-950 {
+    color: #a7f3d0 !important;
+}
+
 /* 8. Final Light-Paper Fortress for Official Statements of Account (SOA) */
 html[data-theme="dark"] .soa-document,
 html[data-theme="dark"] .soa-document-sheet {

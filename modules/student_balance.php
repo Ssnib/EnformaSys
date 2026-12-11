@@ -240,13 +240,13 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
             <!-- Unapproved / Unavailable SOA Notice (if redirected cleanly) -->
             <?php if (isset($_GET['soa_unavailable'])) { ?>
-                <div class="mb-6 p-4 sm:p-5 rounded-3xl bg-amber-50/90 border border-amber-200 shadow-soft flex items-center gap-3.5">
-                    <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 text-base shadow-xs">
+                <div class="enforma-pending-soa-banner mb-6 p-4 sm:p-5 rounded-3xl bg-amber-50/90 border border-amber-200 shadow-soft flex items-center gap-3.5">
+                    <div class="enforma-pending-soa-icon w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 text-base shadow-xs">
                         <i class="fa-solid fa-clock"></i>
                     </div>
                     <div>
-                        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Statement of Account Not Yet Available</div>
-                        <div class="text-sm font-medium text-amber-900 mt-0.5">
+                        <div class="enforma-pending-soa-title text-xs font-extrabold uppercase tracking-wider text-amber-900">Statement of Account Not Yet Available</div>
+                        <div class="enforma-pending-soa-desc text-sm font-medium text-amber-900 mt-0.5">
                             Your requested Statement of Account is either still pending Cashier approval or does not exist for that term.
                         </div>
                     </div>
@@ -278,19 +278,19 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
             <!-- Compact Pending Status Indicator (Shown instead of Request Card when active term is Pending) -->
             <?php if ($has_active_term_request && $is_active_term_pending) { ?>
-                <div id="pendingSoaStatusIndicator" class="mb-6 p-4 sm:p-5 rounded-3xl bg-amber-50/90 border border-amber-200 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div id="pendingSoaStatusIndicator" class="enforma-pending-soa-banner mb-6 p-4 sm:p-5 rounded-3xl bg-amber-50/90 border border-amber-200 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex items-center gap-3.5">
-                        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0 text-base">
+                        <div class="enforma-pending-soa-icon w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0 text-base">
                             <i class="fa-solid fa-hourglass-half"></i>
                         </div>
                         <div>
-                            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Pending Cashier Approval</div>
-                            <p class="text-sm font-semibold text-amber-950 mt-0.5">
+                            <div class="enforma-pending-soa-title text-xs font-extrabold uppercase tracking-wider text-amber-900">Pending Cashier Approval</div>
+                            <p class="enforma-pending-soa-desc text-sm font-semibold text-amber-950 mt-0.5">
                                 Your SOA request for AY <?php echo htmlspecialchars($active_ay); ?> (<?php echo htmlspecialchars($active_sem_label); ?>) is pending Cashier approval.
                             </p>
                         </div>
                     </div>
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300 self-start sm:self-auto shrink-0">
+                    <span class="enforma-pending-soa-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300 self-start sm:self-auto shrink-0">
                         <i class="fa-solid fa-clock text-[10px]"></i>
                         <span>Pending</span>
                     </span>
@@ -400,12 +400,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         ?>
                             <div class="approved-soa-item p-4 sm:p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-ay="<?php echo htmlspecialchars($a_ay); ?>" data-sem="<?php echo htmlspecialchars($a_sem); ?>">
                                 <div class="flex items-start sm:items-center gap-3.5">
-                                    <div class="w-10 h-10 rounded-xl bg-white text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+                                    <div class="approved-soa-icon w-10 h-10 rounded-xl bg-white text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
                                         <i class="fa-solid fa-file-lines"></i>
                                     </div>
                                     <div>
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <span class="font-heading font-extrabold text-sm sm:text-base text-[#59443F]">
+                                            <span class="approved-soa-title font-heading font-extrabold text-sm sm:text-base text-[#59443F]">
                                                 AY <?php echo htmlspecialchars($a_ay); ?> • <?php echo htmlspecialchars($a_sem_label); ?>
                                             </span>
                                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">
@@ -413,7 +413,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                                 <span><?php echo htmlspecialchars($asoa['status']); ?></span>
                                             </span>
                                         </div>
-                                        <p class="text-xs font-medium text-[#8B7168] mt-1">
+                                        <p class="approved-soa-subtitle text-xs font-medium text-[#8B7168] mt-1">
                                             Approved &amp; released on <?php echo htmlspecialchars($a_date_fmt); ?> — live-updated throughout the term.
                                         </p>
                                     </div>
