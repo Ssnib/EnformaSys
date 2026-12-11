@@ -481,6 +481,8 @@ if (!function_exists('registrar_sync_and_migrate')) {
                 . "  email = COALESCE(NULLIF(VALUES(email), ''), email),\n"
                 . "  contact_number = COALESCE(NULLIF(VALUES(contact_number), ''), contact_number),\n"
                 . "  home_address = COALESCE(NULLIF(VALUES(home_address), ''), home_address),\n"
+                . "  permanent_address = COALESCE(NULLIF(VALUES(permanent_address), ''), permanent_address),\n"
+                . "  present_address = COALESCE(NULLIF(VALUES(present_address), ''), present_address),\n"
                 . "  parish_priest = COALESCE(NULLIF(VALUES(parish_priest), ''), parish_priest),\n"
                 . "  parish_chaplaincy = COALESCE(NULLIF(VALUES(parish_chaplaincy), ''), parish_chaplaincy),\n"
                 . "  default_program = COALESCE(NULLIF(VALUES(default_program), ''), default_program),\n"
@@ -563,7 +565,7 @@ if (!function_exists('registrar_sync_and_migrate')) {
                 $gender = trim((string)($st['up_gender'] ?: ($st['app_gender'] ?: 'Male')));
                 $email = trim((string)($st['up_email'] ?? ''));
                 $contact = trim((string)($st['up_contact'] ?: ($st['app_contact'] ?? '')));
-                $home_addr = trim((string)($st['up_address'] ?: ($st['present_address'] ?: ($st['permanent_address'] ?: ($st['app_address'] ?? '')))));
+                $home_addr = trim((string)($st['permanent_address'] ?: ($st['up_address'] ?: ($st['app_address'] ?? ''))));
 
                 $adm_ay = trim((string)($st['app_academic_year'] ?: ($st['current_academic_year'] ?: $current_ay)));
                 $adm_date = !empty($st['admission_date']) ? $st['admission_date'] : null;
@@ -1130,7 +1132,23 @@ if (!function_exists('registrar_update_static_student_profile')) {
         $parish_chaplaincy = isset($data['parish_chaplaincy']) ? trim((string)$data['parish_chaplaincy']) : $cur['parish_chaplaincy'];
         $email = isset($data['email']) ? trim((string)$data['email']) : $cur['email'];
         $contact = isset($data['contact_number']) ? trim((string)$data['contact_number']) : $cur['contact_number'];
-        $home_address = isset($data['home_address']) ? trim((string)$data['home_address']) : $cur['home_address'];
+        if (array_key_exists('home_address', $data)) {
+            $home_address = trim((string)$data['home_address']);
+        } elseif (array_key_exists('permanent_address', $data)) {
+            $home_address = trim((string)$data['permanent_address']);
+        } else {
+            $home_address = trim((string)($cur['home_address'] ?? ''));
+        }
+        $permanent_address = array_key_exists('permanent_address', $data)
+            ? trim((string)$data['permanent_address'])
+            : $home_address;
+        if ($home_address === '' && $permanent_address !== '') {
+            $home_address = $permanent_address;
+        }
+        $has_present_address_input = array_key_exists('present_address', $data);
+        $present_address = $has_present_address_input
+            ? trim((string)$data['present_address'])
+            : (string)($cur['present_address'] ?? '');
         $guardian_name = isset($data['guardian_name']) ? trim((string)$data['guardian_name']) : $cur['guardian_name'];
         $guardian_contact = isset($data['guardian_contact']) ? trim((string)$data['guardian_contact']) : $cur['guardian_contact'];
         $father_name = isset($data['father_name']) ? trim((string)$data['father_name']) : $cur['father_name'];
@@ -1164,6 +1182,8 @@ if (!function_exists('registrar_update_static_student_profile')) {
                 . "  email = ?,\n"
                 . "  contact_number = ?,\n"
                 . "  home_address = ?,\n"
+                . "  permanent_address = ?,\n"
+                . "  present_address = ?,\n"
                 . "  father_name = ?,\n"
                 . "  mother_name = ?,\n"
                 . "  guardian_name = ?,\n"
@@ -1174,7 +1194,7 @@ if (!function_exists('registrar_update_static_student_profile')) {
                 . "WHERE id = ?"
             );
             $stmt_upd->bind_param(
-                str_repeat('s', 24) . 'i',
+                str_repeat('s', 26) . 'i',
                 $student_no,
                 $first_name,
                 $middle_name,
@@ -1192,6 +1212,8 @@ if (!function_exists('registrar_update_static_student_profile')) {
                 $email,
                 $contact,
                 $home_address,
+                $permanent_address,
+                $present_address,
                 $father_name,
                 $mother_name,
                 $guardian_name,
@@ -1203,69 +1225,136 @@ if (!function_exists('registrar_update_static_student_profile')) {
             );
             $stmt_upd->execute();
 
+            // Keep students.email_address synchronized when present
+            $chk_stu_ea = @$conn->query("SHOW COLUMNS FROM students LIKE 'email_address'");
+            if ($chk_stu_ea && $chk_stu_ea->num_rows > 0) {
+                $stmt_ea = $conn->prepare("UPDATE students SET email_address = ? WHERE id = ?");
+                if ($stmt_ea) {
+                    $stmt_ea->bind_param('si', $email, $student_id);
+                    $stmt_ea->execute();
+                }
+            }
+
             // Sync static fields to `user_profiles` and `applicants` for system-wide consistency
             $user_id = (int)($cur['user_id'] ?? 0);
             if ($user_id > 0) {
-                $stmt_up = $conn->prepare(
-                    "UPDATE user_profiles SET\n"
-                    . "  student_id = ?,\n"
-                    . "  first_name = ?,\n"
-                    . "  middle_name = ?,\n"
-                    . "  last_name = ?,\n"
-                    . "  suffix = ?,\n"
-                    . "  full_name = ?,\n"
-                    . "  date_of_birth = ?,\n"
-                    . "  place_of_birth = ?,\n"
-                    . "  gender = ?,\n"
-                    . "  civil_status = ?,\n"
-                    . "  nationality = ?,\n"
-                    . "  religion = ?,\n"
-                    . "  parish_priest = ?,\n"
-                    . "  parish_chaplaincy = ?,\n"
-                    . "  email = ?,\n"
-                    . "  email_address = ?,\n"
-                    . "  contact = ?,\n"
-                    . "  contact_number = ?,\n"
-                    . "  address = ?,\n"
-                    . "  present_address = ?,\n"
-                    . "  father_name = ?,\n"
-                    . "  mother_name = ?,\n"
-                    . "  guardian_name = ?,\n"
-                    . "  guardian_contact_number = ?,\n"
-                    . "  previous_school = ?,\n"
-                    . "  updated_at = NOW()\n"
-                    . "WHERE user_id = ?"
-                );
-                $stmt_up->bind_param(
-                    str_repeat('s', 25) . 'i',
-                    $student_no,
-                    $first_name,
-                    $middle_name,
-                    $last_name,
-                    $suffix,
-                    $full_name,
-                    $dob,
-                    $place_of_birth,
-                    $gender,
-                    $civil_status,
-                    $nationality,
-                    $religion,
-                    $parish_priest,
-                    $parish_chaplaincy,
-                    $email,
-                    $email,
-                    $contact,
-                    $contact,
-                    $home_address,
-                    $home_address,
-                    $father_name,
-                    $mother_name,
-                    $guardian_name,
-                    $guardian_contact,
-                    $previous_school,
-                    $user_id
-                );
-                $stmt_up->execute();
+                $stmt_chk_up = $conn->prepare("SELECT id, present_address FROM user_profiles WHERE user_id = ? LIMIT 1");
+                $up_existing = null;
+                if ($stmt_chk_up) {
+                    $stmt_chk_up->bind_param('i', $user_id);
+                    $stmt_chk_up->execute();
+                    $up_existing = $stmt_chk_up->get_result()->fetch_assoc();
+                }
+                $up_present_to_save = $has_present_address_input
+                    ? $present_address
+                    : (string)($up_existing['present_address'] ?? $present_address);
+
+                if ($up_existing) {
+                    $stmt_up = $conn->prepare(
+                        "UPDATE user_profiles SET\n"
+                        . "  student_id = ?,\n"
+                        . "  first_name = ?,\n"
+                        . "  middle_name = ?,\n"
+                        . "  last_name = ?,\n"
+                        . "  suffix = ?,\n"
+                        . "  full_name = ?,\n"
+                        . "  date_of_birth = ?,\n"
+                        . "  place_of_birth = ?,\n"
+                        . "  gender = ?,\n"
+                        . "  civil_status = ?,\n"
+                        . "  nationality = ?,\n"
+                        . "  religion = ?,\n"
+                        . "  parish_priest = ?,\n"
+                        . "  parish_chaplaincy = ?,\n"
+                        . "  email = ?,\n"
+                        . "  email_address = ?,\n"
+                        . "  contact = ?,\n"
+                        . "  contact_number = ?,\n"
+                        . "  address = ?,\n"
+                        . "  permanent_address = ?,\n"
+                        . "  present_address = ?,\n"
+                        . "  father_name = ?,\n"
+                        . "  mother_name = ?,\n"
+                        . "  guardian_name = ?,\n"
+                        . "  guardian_contact_number = ?,\n"
+                        . "  previous_school = ?,\n"
+                        . "  updated_at = NOW()\n"
+                        . "WHERE user_id = ?"
+                    );
+                    $stmt_up->bind_param(
+                        str_repeat('s', 26) . 'i',
+                        $student_no,
+                        $first_name,
+                        $middle_name,
+                        $last_name,
+                        $suffix,
+                        $full_name,
+                        $dob,
+                        $place_of_birth,
+                        $gender,
+                        $civil_status,
+                        $nationality,
+                        $religion,
+                        $parish_priest,
+                        $parish_chaplaincy,
+                        $email,
+                        $email,
+                        $contact,
+                        $contact,
+                        $home_address,
+                        $permanent_address,
+                        $up_present_to_save,
+                        $father_name,
+                        $mother_name,
+                        $guardian_name,
+                        $guardian_contact,
+                        $previous_school,
+                        $user_id
+                    );
+                    $stmt_up->execute();
+                } else {
+                    $stmt_up_ins = $conn->prepare(
+                        "INSERT INTO user_profiles\n"
+                        . "  (user_id, student_id, first_name, middle_name, last_name, suffix, full_name, date_of_birth, place_of_birth,\n"
+                        . "   gender, civil_status, nationality, religion, parish_priest, parish_chaplaincy, email, email_address,\n"
+                        . "   contact, contact_number, address, permanent_address, present_address, father_name, mother_name,\n"
+                        . "   guardian_name, guardian_contact_number, previous_school, created_at, updated_at)\n"
+                        . "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())"
+                    );
+                    if ($stmt_up_ins) {
+                        $stmt_up_ins->bind_param(
+                            'i' . str_repeat('s', 26),
+                            $user_id,
+                            $student_no,
+                            $first_name,
+                            $middle_name,
+                            $last_name,
+                            $suffix,
+                            $full_name,
+                            $dob,
+                            $place_of_birth,
+                            $gender,
+                            $civil_status,
+                            $nationality,
+                            $religion,
+                            $parish_priest,
+                            $parish_chaplaincy,
+                            $email,
+                            $email,
+                            $contact,
+                            $contact,
+                            $home_address,
+                            $permanent_address,
+                            $up_present_to_save,
+                            $father_name,
+                            $mother_name,
+                            $guardian_name,
+                            $guardian_contact,
+                            $previous_school
+                        );
+                        $stmt_up_ins->execute();
+                    }
+                }
 
                 $stmt_app = $conn->prepare(
                     "UPDATE applicants SET full_name = ?, dob = ?, gender = ?, contact = ?, address = ? WHERE user_id = ? AND archived_at IS NULL"

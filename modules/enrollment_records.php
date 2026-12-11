@@ -249,7 +249,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['add_applicant
                 );
                 $email_value = $email_address !== '' ? $email_address : '';
                 $contact_value = $contact_number !== '' ? $contact_number : '';
-                $address_value = $present_address !== '' ? $present_address : ($permanent_address !== '' ? $permanent_address : '');
+                $address_value = $permanent_address;
                 $stmt_prof->bind_param(
                     "i" . str_repeat("s", 7) . "i" . str_repeat("s", 28),
                     $user_id,
@@ -483,7 +483,12 @@ if ($student_id > 0) {
             COALESCE(s.email, up.email_address, up.email) AS email_address,
             COALESCE(s.parish_priest, up.parish_priest) AS parish_priest,
             COALESCE(s.parish_chaplaincy, up.parish_chaplaincy) AS parish_chaplaincy,
-            COALESCE(s.home_address, s.permanent_address, up.permanent_address, up.present_address, up.address) AS home_address,
+            COALESCE(
+                NULLIF(TRIM(s.permanent_address), ''),
+                NULLIF(TRIM(up.permanent_address), ''),
+                NULLIF(TRIM(s.home_address), ''),
+                NULLIF(TRIM(up.address), '')
+            ) AS home_address,
             COALESCE(NULLIF(TRIM(s.admission_academic_year), ''), sem.current_academic_year) AS admission_academic_year,
             COALESCE(s.default_program, sem.program, 'Bachelor of Arts in Philosophy') AS default_program,
             COALESCE(s.is_graduate, sem.is_graduate, 0) AS is_graduate
@@ -950,7 +955,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         </div>
                         <div class="pt-1">
                             <dt class="text-slate-500 font-medium">Permanent Address</dt>
-                            <dd class="font-semibold text-slate-800 mt-0.5"><?php echo htmlspecialchars((string)($student_profile['home_address'] ?: '—')); ?></dd>
+                            <dd class="font-semibold text-slate-800 mt-0.5"><?php echo htmlspecialchars((string)($student_profile['home_address'] ?: 'Not specified')); ?></dd>
                         </div>
                     </dl>
                 </div>

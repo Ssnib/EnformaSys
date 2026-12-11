@@ -438,7 +438,7 @@ if ($show_archived || ($filter !== '' && $filter !== 'enrolled')) {
     }
 }
 
-$query = "SELECT a.*, u.username AS current_username, p.full_name AS profile_full_name, p.contact AS profile_contact, p.address AS profile_address,
+$query = "SELECT a.*, u.username AS current_username, p.full_name AS profile_full_name, COALESCE(NULLIF(TRIM(p.contact_number), ''), NULLIF(TRIM(p.contact), '')) AS profile_contact, COALESCE(NULLIF(TRIM(p.permanent_address), ''), NULLIF(TRIM(p.address), '')) AS profile_address,
                  p.parish_priest, p.parish_chaplaincy,
                  sem.id AS seminarian_id, sem.year_level AS sem_year_level, sem.is_graduate AS sem_is_graduate
           FROM applicants a

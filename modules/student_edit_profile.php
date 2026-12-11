@@ -38,6 +38,29 @@ $stmt_app->execute();
 $applicant = $stmt_app->get_result()->fetch_assoc() ?: [];
 $stmt_app->close();
 
+$student_static = [];
+$chk_stu_tbl = @$conn->query("SHOW TABLES LIKE 'students'");
+$has_students_table = ($chk_stu_tbl && $chk_stu_tbl->num_rows > 0);
+if ($has_students_table) {
+    $stmt_stu_static = $conn->prepare("SELECT * FROM students WHERE id = ? OR user_id = ? ORDER BY (id = ?) DESC LIMIT 1");
+    if ($stmt_stu_static) {
+        $stmt_stu_static->bind_param("iii", $seminarian_id, $user_id, $seminarian_id);
+        $stmt_stu_static->execute();
+        $student_static = $stmt_stu_static->get_result()->fetch_assoc() ?: [];
+        $stmt_stu_static->close();
+    }
+}
+
+$sep_first_non_empty = static function (array $vals): string {
+    foreach ($vals as $v) {
+        $s = trim((string)$v);
+        if ($s !== '' && $s !== '—') {
+            return $s;
+        }
+    }
+    return '';
+};
+
 // Fetch authoritative username for Account & Security tab
 $stmt_acc_user = $conn->prepare("SELECT username FROM users WHERE id = ? LIMIT 1");
 $stmt_acc_user->bind_param("i", $user_id);
@@ -82,6 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $email_address = trim((string)($_POST['email_address'] ?? ''));
         $present_address = trim((string)($_POST['present_address'] ?? ''));
         $permanent_address = trim((string)($_POST['permanent_address'] ?? ''));
+        $canonical_home_address = $permanent_address;
         $guardian_name = trim((string)($_POST['guardian_name'] ?? ''));
         $guardian_contact_number = trim((string)($_POST['guardian_contact_number'] ?? ''));
         $religion = trim((string)($_POST['religion'] ?? ''));
@@ -152,7 +176,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $stmt_prof_upd->bind_param(
                             "ssssssssssssi",
                             $contact_number, $contact_number, $email_address, $email_address,
-                            $present_address, $present_address, $permanent_address,
+                            $present_address, $canonical_home_address, $permanent_address,
                             $guardian_name, $guardian_contact_number,
                             $religion, $parish_priest, $parish_chaplaincy,
                             $user_id
@@ -160,23 +184,76 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $stmt_prof_upd->execute();
                         $stmt_prof_upd->close();
                     } else {
-                        $stmt_prof_ins = $conn->prepare(
-                            "INSERT INTO user_profiles 
-                             (user_id, full_name, first_name, last_name, contact_number, contact, email_address, email, 
-                              present_address, address, permanent_address, guardian_name, guardian_contact_number, 
-                              religion, parish_priest, parish_chaplaincy, created_at, updated_at)
-                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())"
-                        );
-                        $stmt_prof_ins->bind_param(
-                            "isssssssssssssss",
-                            $user_id, $display_name, $first_name, $last_name,
-                            $contact_number, $contact_number, $email_address, $email_address,
-                            $present_address, $present_address, $permanent_address,
-                            $guardian_name, $guardian_contact_number,
-                            $religion, $parish_priest, $parish_chaplaincy
-                        );
+                        $student_no_ins = trim((string)($student_static['student_no'] ?? ''));
+                        if ($student_no_ins !== '') {
+                            $stmt_prof_ins = $conn->prepare(
+                                "INSERT INTO user_profiles 
+                                 (user_id, student_id, full_name, first_name, last_name, contact_number, contact, email_address, email, 
+                                  present_address, address, permanent_address, guardian_name, guardian_contact_number, 
+                                  religion, parish_priest, parish_chaplaincy, created_at, updated_at)
+                                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())"
+                            );
+                            $stmt_prof_ins->bind_param(
+                                "issssssssssssssss",
+                                $user_id, $student_no_ins, $display_name, $first_name, $last_name,
+                                $contact_number, $contact_number, $email_address, $email_address,
+                                $present_address, $canonical_home_address, $permanent_address,
+                                $guardian_name, $guardian_contact_number,
+                                $religion, $parish_priest, $parish_chaplaincy
+                            );
+                        } else {
+                            $stmt_prof_ins = $conn->prepare(
+                                "INSERT INTO user_profiles 
+                                 (user_id, full_name, first_name, last_name, contact_number, contact, email_address, email, 
+                                  present_address, address, permanent_address, guardian_name, guardian_contact_number, 
+                                  religion, parish_priest, parish_chaplaincy, created_at, updated_at)
+                                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())"
+                            );
+                            $stmt_prof_ins->bind_param(
+                                "isssssssssssssss",
+                                $user_id, $display_name, $first_name, $last_name,
+                                $contact_number, $contact_number, $email_address, $email_address,
+                                $present_address, $canonical_home_address, $permanent_address,
+                                $guardian_name, $guardian_contact_number,
+                                $religion, $parish_priest, $parish_chaplaincy
+                            );
+                        }
                         $stmt_prof_ins->execute();
                         $stmt_prof_ins->close();
+                    }
+
+                    // Keep decoupled `students` table in sync so Registrar/Admin views always reflect student updates
+                    if ($has_students_table && ($seminarian_id > 0 || $user_id > 0)) {
+                        $stmt_stu_upd = $conn->prepare(
+                            "UPDATE students 
+                             SET contact_number = ?, email = ?, 
+                                 home_address = ?, permanent_address = ?, present_address = ?, 
+                                 guardian_name = ?, guardian_contact = ?, 
+                                 religion = ?, parish_priest = ?, parish_chaplaincy = ?, 
+                                 updated_at = NOW()
+                             WHERE id = ? OR user_id = ?"
+                        );
+                        if ($stmt_stu_upd) {
+                            $stmt_stu_upd->bind_param(
+                                "ssssssssssii",
+                                $contact_number, $email_address,
+                                $canonical_home_address, $permanent_address, $present_address,
+                                $guardian_name, $guardian_contact_number,
+                                $religion, $parish_priest, $parish_chaplaincy,
+                                $seminarian_id, $user_id
+                            );
+                            $stmt_stu_upd->execute();
+                            $stmt_stu_upd->close();
+                        }
+                        $chk_stu_ea = @$conn->query("SHOW COLUMNS FROM students LIKE 'email_address'");
+                        if ($chk_stu_ea && $chk_stu_ea->num_rows > 0) {
+                            $stmt_stu_ea = $conn->prepare("UPDATE students SET email_address = ? WHERE id = ? OR user_id = ?");
+                            if ($stmt_stu_ea) {
+                                $stmt_stu_ea->bind_param("sii", $email_address, $seminarian_id, $user_id);
+                                $stmt_stu_ea->execute();
+                                $stmt_stu_ea->close();
+                            }
+                        }
                     }
 
                     // Keep applicants table in sync if matching user exists
@@ -185,7 +262,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                          SET contact = ?, address = ? 
                          WHERE user_id = ? AND archived_at IS NULL"
                     );
-                    $stmt_app_upd->bind_param("ssi", $contact_number, $present_address, $user_id);
+                    $stmt_app_upd->bind_param("ssi", $contact_number, $canonical_home_address, $user_id);
                     $stmt_app_upd->execute();
                     $stmt_app_upd->close();
 
@@ -213,6 +290,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt_p_ref->execute();
                     $profile = $stmt_p_ref->get_result()->fetch_assoc() ?: $profile;
                     $stmt_p_ref->close();
+
+                    if ($has_students_table) {
+                        $stmt_st_ref = $conn->prepare("SELECT * FROM students WHERE id = ? OR user_id = ? ORDER BY (id = ?) DESC LIMIT 1");
+                        if ($stmt_st_ref) {
+                            $stmt_st_ref->bind_param("iii", $seminarian_id, $user_id, $seminarian_id);
+                            $stmt_st_ref->execute();
+                            $student_static = $stmt_st_ref->get_result()->fetch_assoc() ?: $student_static;
+                            $stmt_st_ref->close();
+                        }
+                    }
 
                     // Re-calculate cooldown with newly saved timestamp
                     $cooldown = get_seminarian_cooldown_status($seminarian['last_profile_update'] ?? null);
@@ -461,7 +548,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <input type="text" 
                                    id="contact_number" 
                                    name="contact_number" 
-                                   value="<?php echo htmlspecialchars((string)($profile['contact_number'] ?? $profile['contact'] ?? $applicant['contact'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                   value="<?php echo htmlspecialchars($sep_first_non_empty([$profile['contact_number'] ?? '', $profile['contact'] ?? '', $student_static['contact_number'] ?? '', $applicant['contact'] ?? '']), ENT_QUOTES, 'UTF-8'); ?>"
                                    placeholder="e.g. 0917-123-4567"
                                    class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                    <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>>
@@ -475,7 +562,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <input type="email" 
                                    id="email_address" 
                                    name="email_address" 
-                                   value="<?php echo htmlspecialchars((string)($profile['email_address'] ?? $profile['email'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                   value="<?php echo htmlspecialchars($sep_first_non_empty([$profile['email_address'] ?? '', $profile['email'] ?? '', $student_static['email_address'] ?? '', $student_static['email'] ?? '']), ENT_QUOTES, 'UTF-8'); ?>"
                                    placeholder="seminarian@example.com"
                                    class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                    <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>>
@@ -489,7 +576,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <input type="text" 
                                    id="guardian_name" 
                                    name="guardian_name" 
-                                   value="<?php echo htmlspecialchars((string)($profile['guardian_name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                   value="<?php echo htmlspecialchars($sep_first_non_empty([$profile['guardian_name'] ?? '', $student_static['guardian_name'] ?? '']), ENT_QUOTES, 'UTF-8'); ?>"
                                    placeholder="Full name of parent or guardian"
                                    class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                    <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>>
@@ -503,7 +590,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <input type="text" 
                                    id="guardian_contact_number" 
                                    name="guardian_contact_number" 
-                                   value="<?php echo htmlspecialchars((string)($profile['guardian_contact_number'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                   value="<?php echo htmlspecialchars($sep_first_non_empty([$profile['guardian_contact_number'] ?? '', $student_static['guardian_contact'] ?? '']), ENT_QUOTES, 'UTF-8'); ?>"
                                    placeholder="Guardian phone number"
                                    class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                    <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>>
@@ -523,31 +610,58 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         </div>
                     </div>
 
+                    <?php
+                        $val_present_addr = $sep_first_non_empty([
+                            $profile['present_address'] ?? '',
+                            $student_static['present_address'] ?? '',
+                        ]);
+                        $val_perm_addr = $sep_first_non_empty([
+                            $profile['permanent_address'] ?? '',
+                            $student_static['permanent_address'] ?? '',
+                        ]);
+                        if ($val_perm_addr === '') {
+                            foreach ([$student_static['home_address'] ?? '', $profile['address'] ?? '', $applicant['address'] ?? ''] as $addr_cand) {
+                                $trimmed_cand = trim((string)$addr_cand);
+                                if ($trimmed_cand !== '' && $trimmed_cand !== '—' && $trimmed_cand !== $val_present_addr) {
+                                    $val_perm_addr = $trimmed_cand;
+                                    break;
+                                }
+                            }
+                        }
+                        if ($val_perm_addr === '' && $val_present_addr === '') {
+                            $val_perm_addr = $sep_first_non_empty([
+                                $student_static['home_address'] ?? '',
+                                $profile['address'] ?? '',
+                                $applicant['address'] ?? '',
+                            ]);
+                        }
+                    ?>
                     <div class="space-y-4">
-                        <!-- Present Address -->
-                        <div>
-                            <label for="present_address" class="block text-xs font-bold text-[#59443F] uppercase tracking-wider mb-2">
-                                Present / Seminary Address
-                            </label>
-                            <textarea id="present_address" 
-                                      name="present_address" 
-                                      rows="2"
-                                      placeholder="Current boarding or residence address"
-                                      class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
-                                      <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>><?php echo htmlspecialchars((string)($profile['present_address'] ?? $profile['address'] ?? $applicant['address'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></textarea>
-                        </div>
-
-                        <!-- Permanent Address -->
+                        <!-- Permanent / Home Address -->
                         <div>
                             <label for="permanent_address" class="block text-xs font-bold text-[#59443F] uppercase tracking-wider mb-2">
-                                Permanent Home Address
+                                Permanent / Home Address
+                                <span class="ml-1.5 text-[10px] font-semibold normal-case tracking-normal text-[#8B7168]">(Shown under Seminarian Information &rarr; Address)</span>
                             </label>
                             <textarea id="permanent_address" 
                                       name="permanent_address" 
                                       rows="2"
-                                      placeholder="Permanent provincial/home address"
+                                      placeholder="House/Street, Barangay, City/Municipality, Province"
                                       class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
-                                      <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>><?php echo htmlspecialchars((string)($profile['permanent_address'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></textarea>
+                                      <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>><?php echo htmlspecialchars($val_perm_addr, ENT_QUOTES, 'UTF-8'); ?></textarea>
+                        </div>
+
+                        <!-- Present / Boarding Address -->
+                        <div>
+                            <label for="present_address" class="block text-xs font-bold text-[#59443F] uppercase tracking-wider mb-2">
+                                Present / Boarding Address <span class="text-[10px] font-semibold normal-case tracking-normal text-[#8B7168]">(Optional)</span>
+                            </label>
+                            <textarea id="present_address" 
+                                      name="present_address" 
+                                      rows="2"
+                                      placeholder="Current boarding, parish, or local residence address (optional)"
+                                      class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
+                                      <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>><?php echo htmlspecialchars($val_present_addr, ENT_QUOTES, 'UTF-8'); ?></textarea>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
@@ -559,7 +673,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                 <input type="text" 
                                        id="religion" 
                                        name="religion" 
-                                       value="<?php echo htmlspecialchars((string)($profile['religion'] ?? 'Roman Catholic'), ENT_QUOTES, 'UTF-8'); ?>"
+                                       value="<?php echo htmlspecialchars($sep_first_non_empty([$profile['religion'] ?? '', $student_static['religion'] ?? '', 'Roman Catholic']), ENT_QUOTES, 'UTF-8'); ?>"
                                        class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                        <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>>
                             </div>
@@ -572,7 +686,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                 <input type="text" 
                                        id="parish_priest" 
                                        name="parish_priest" 
-                                       value="<?php echo htmlspecialchars((string)($profile['parish_priest'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                       value="<?php echo htmlspecialchars($sep_first_non_empty([$profile['parish_priest'] ?? '', $student_static['parish_priest'] ?? '']), ENT_QUOTES, 'UTF-8'); ?>"
                                        placeholder="Rev. Fr. Name"
                                        class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                        <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>>
@@ -586,7 +700,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                 <input type="text" 
                                        id="parish_chaplaincy" 
                                        name="parish_chaplaincy" 
-                                       value="<?php echo htmlspecialchars((string)($profile['parish_chaplaincy'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                       value="<?php echo htmlspecialchars($sep_first_non_empty([$profile['parish_chaplaincy'] ?? '', $student_static['parish_chaplaincy'] ?? '']), ENT_QUOTES, 'UTF-8'); ?>"
                                        placeholder="Parish name"
                                        class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                        <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>>

@@ -854,7 +854,7 @@ try {
         $offset = ($page - 1) * $per_page;
 
         $sql = "SELECT a.id, a.full_name, a.gender, a.age, a.contact, a.address, a.academic_history, a.parent_info, a.status,\n"
-            . "  u.username AS current_username, p.full_name AS profile_full_name, p.contact AS profile_contact, p.address AS profile_address,\n"
+            . "  u.username AS current_username, p.full_name AS profile_full_name, COALESCE(NULLIF(TRIM(p.contact_number), ''), NULLIF(TRIM(p.contact), '')) AS profile_contact, COALESCE(NULLIF(TRIM(p.permanent_address), ''), NULLIF(TRIM(p.address), '')) AS profile_address,\n"
             . "  sem.id AS seminarian_id, sem.year_level AS sem_year_level, sem.is_graduate AS sem_is_graduate\n"
             . "FROM applicants a" . $joins . $base_where . " ORDER BY a.id DESC LIMIT ? OFFSET ?";
         $types_q = $types . 'ii';

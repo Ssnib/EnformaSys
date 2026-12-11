@@ -270,16 +270,63 @@ if (isset($_POST['update_seminary_info'])) {
     }
 }
 
+// Handle Updating Contact & Address Details from Seminarian Information card
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_contact_address'])) {
+    if (!$is_registrar && $role !== 'Dean') {
+        $error = "Only the Registrar or Dean can update seminarian contact and address details.";
+    } elseif (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+        die("CSRF token validation failed.");
+    } else {
+        $edit_email = trim((string)($_POST['email'] ?? ''));
+        if ($edit_email !== '' && !filter_var($edit_email, FILTER_VALIDATE_EMAIL)) {
+            $error = "Please enter a valid email address.";
+        } else {
+            // Ensure `students` record exists for this seminarian_id before updating
+            $stmt_chk_stu = $conn->prepare("SELECT id FROM students WHERE id = ? LIMIT 1");
+            $has_stu_row = false;
+            if ($stmt_chk_stu) {
+                $stmt_chk_stu->bind_param('i', $seminarian_id);
+                $stmt_chk_stu->execute();
+                $has_stu_row = (bool)$stmt_chk_stu->get_result()->fetch_assoc();
+            }
+            if (!$has_stu_row && function_exists('registrar_sync_and_migrate')) {
+                registrar_sync_and_migrate($conn, true);
+            }
+
+            $contact_payload = [
+                'contact_number' => trim((string)($_POST['contact_number'] ?? '')),
+                'email' => $edit_email,
+                'parish_priest' => trim((string)($_POST['parish_priest'] ?? '')),
+                'parish_chaplaincy' => trim((string)($_POST['parish_chaplaincy'] ?? '')),
+                'home_address' => trim((string)($_POST['home_address'] ?? '')),
+                'permanent_address' => trim((string)($_POST['home_address'] ?? '')),
+                'present_address' => trim((string)($_POST['present_address'] ?? '')),
+            ];
+            $actor = (int)($_SESSION['user'] ?? 0);
+            if (registrar_update_static_student_profile($conn, $seminarian_id, $contact_payload, $actor)) {
+                $success = "Contact & Address details updated successfully.";
+            } else {
+                $error = "Failed to update seminarian contact & address details.";
+            }
+        }
+    }
+}
+
 $stmt = $conn->prepare("SELECT s.id as seminarian_id, s.current_academic_year, s.year_level, s.program, s.formation_status, s.is_graduate, s.completed_at, s.academic_year_completed, s.program_completed, s.profile_picture, s.last_profile_update,
         u.id as user_id, u.username, 
-        up.full_name, up.first_name, up.middle_name, up.last_name, up.suffix, up.email, up.email_address, up.contact, up.contact_number, up.address, up.present_address, up.permanent_address,
+        up.student_id AS up_student_no, up.full_name, up.first_name, up.middle_name, up.last_name, up.suffix, up.email, up.email_address, up.contact, up.contact_number, up.address, up.present_address, up.permanent_address,
         up.parish_priest, up.parish_chaplaincy, up.religion,
         up.father_name, up.father_occupation, up.mother_name, up.mother_occupation, up.guardian_name, up.guardian_contact_number,
         up.previous_school, up.educational_attainment, up.year_graduated,
-        a.id as applicant_id, a.status as applicant_status, a.academic_year as applicant_academic_year, a.dob, a.age, a.gender, a.academic_history, a.parent_info
+        st.student_no AS st_student_no, st.full_name AS st_full_name, st.email AS st_email, st.contact_number AS st_contact_number,
+        st.home_address AS st_home_address, st.permanent_address AS st_permanent_address, st.present_address AS st_present_address,
+        st.parish_priest AS st_parish_priest, st.parish_chaplaincy AS st_parish_chaplaincy,
+        st.father_name AS st_father_name, st.mother_name AS st_mother_name, st.guardian_name AS st_guardian_name, st.guardian_contact AS st_guardian_contact, st.previous_school AS st_previous_school,
+        a.id as applicant_id, a.status as applicant_status, a.academic_year as applicant_academic_year, a.dob, a.age, a.gender, a.contact as applicant_contact, a.address as applicant_address, a.academic_history, a.parent_info
     FROM seminarians s
     JOIN users u ON s.user_id = u.id
     LEFT JOIN user_profiles up ON up.user_id = u.id
+    LEFT JOIN students st ON st.id = s.id
     LEFT JOIN applicants a ON a.user_id = u.id AND a.archived_at IS NULL
     WHERE s.id = ?
     ORDER BY a.id DESC
@@ -293,7 +340,17 @@ if (!$profile) {
     exit;
 }
 
-$display_name = trim((string)($profile['full_name'] ?? ''));
+$sp_first_non_empty = static function (array $candidates): string {
+    foreach ($candidates as $val) {
+        $s = trim((string)$val);
+        if ($s !== '' && $s !== '—') {
+            return $s;
+        }
+    }
+    return '';
+};
+
+$display_name = $sp_first_non_empty([$profile['st_full_name'] ?? '', $profile['full_name'] ?? '']);
 if ($display_name === '') {
     $display_name = (string)($profile['username'] ?? '');
 }
@@ -308,11 +365,33 @@ if (mb_strlen($seminarian_initials) < 2) {
     $seminarian_initials = 'SM';
 }
 
-// Resolved Contact & Parish Affiliation
-$contact_display = trim((string)($profile['contact_number'] ?: ($profile['contact'] ?: '')));
-$parish_chaplaincy_display = trim((string)($profile['parish_chaplaincy'] ?? ''));
-$parish_priest_display = trim((string)($profile['parish_priest'] ?? ''));
-$address_display = trim((string)($profile['present_address'] ?: ($profile['address'] ?: ($profile['permanent_address'] ?: ''))));
+// Resolved Contact & Parish Affiliation (strictly prefers Permanent / Home Address, zero hardcoded 'Seminary' fallback)
+$email_display = $sp_first_non_empty([$profile['email_address'] ?? '', $profile['email'] ?? '', $profile['st_email'] ?? '']);
+$contact_display = $sp_first_non_empty([$profile['contact_number'] ?? '', $profile['contact'] ?? '', $profile['st_contact_number'] ?? '', $profile['applicant_contact'] ?? '']);
+$parish_chaplaincy_display = $sp_first_non_empty([$profile['parish_chaplaincy'] ?? '', $profile['st_parish_chaplaincy'] ?? '']);
+$parish_priest_display = $sp_first_non_empty([$profile['parish_priest'] ?? '', $profile['st_parish_priest'] ?? '']);
+$present_address_display = $sp_first_non_empty([$profile['present_address'] ?? '', $profile['st_present_address'] ?? '']);
+
+$address_display = $sp_first_non_empty([
+    $profile['st_permanent_address'] ?? '',
+    $profile['permanent_address'] ?? '',
+]);
+if ($address_display === '') {
+    foreach ([$profile['st_home_address'] ?? '', $profile['address'] ?? '', $profile['applicant_address'] ?? ''] as $addr_cand) {
+        $c = trim((string)$addr_cand);
+        if ($c !== '' && $c !== '—' && $c !== $present_address_display) {
+            $address_display = $c;
+            break;
+        }
+    }
+}
+if ($address_display === '') {
+    $address_display = $sp_first_non_empty([
+        $profile['st_home_address'] ?? '',
+        $profile['address'] ?? '',
+        $profile['applicant_address'] ?? '',
+    ]);
+}
 
 // Helper for parsing Parent / Guardian Info (structured from user_profiles or parsed from applicants.parent_info)
 if (!function_exists('seminarian_parse_parent_role')) {
@@ -1529,16 +1608,24 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <!-- Information Card (7 Columns) -->
                 <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
-                    <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+                    <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100 gap-3 flex-wrap">
                         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2.5 m-0">
                             <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center text-sm shadow-sm border border-teal-100/80">
                                 <i class="fas fa-address-card"></i>
                             </span>
                             Seminarian Information
                         </h3>
-                        <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
-                            Profile Details
-                        </span>
+                        <div class="flex items-center gap-2">
+                            <?php if ($is_registrar || $role === 'Dean') { ?>
+                            <button type="button" onclick="openSeminarianContactModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#F8EEEE] hover:bg-[#E8C7C5]/70 text-[#59443F] border border-[#E8C7C5] transition cursor-pointer">
+                                <i class="fa-solid fa-pen-to-square text-[11px]"></i>
+                                <span>Edit Details</span>
+                            </button>
+                            <?php } ?>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
+                                Profile Details
+                            </span>
+                        </div>
                     </div>
 
                     <!-- Seminarian Photo & Last Profile Update Status -->
@@ -1605,7 +1692,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         <!-- Email -->
                         <div class="space-y-1">
                             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Email</div>
-                            <div class="text-sm font-semibold text-slate-900 truncate"><?php echo htmlspecialchars((string)($profile['email'] ?? '—') ?: '—'); ?></div>
+                            <div class="text-sm font-semibold text-slate-900 truncate"><?php echo htmlspecialchars($email_display !== '' ? $email_display : '—'); ?></div>
                         </div>
 
                         <?php if ((int)($profile['is_graduate'] ?? 0) === 1) { ?>
@@ -1689,7 +1776,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         Address
                                     </div>
                                     <?php if ($address_display !== '' && $address_display !== '—'): ?>
-                                        <div class="text-sm font-semibold text-[#59443F] mt-1 truncate" title="<?php echo htmlspecialchars($address_display); ?>">
+                                        <div class="text-sm font-semibold text-[#59443F] mt-1 break-words leading-snug" title="<?php echo htmlspecialchars($address_display); ?>">
                                             <?php echo htmlspecialchars($address_display); ?>
                                         </div>
                                     <?php else: ?>
@@ -2757,6 +2844,98 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             </div><!-- /#pane-documents -->
 
         </div>
+
+    <?php if ($is_registrar || $role === 'Dean'): ?>
+    <!-- MODAL: Edit Seminarian Contact & Address Details -->
+    <div id="editSeminarianContactModal" data-global-modal="1" class="<?php echo htmlspecialchars(global_modal_overlay_classes('hidden'), ENT_QUOTES, 'UTF-8'); ?>" role="dialog" aria-modal="true" aria-labelledby="editSemContactTitle">
+        <div class="max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-2xl w-full max-w-xl border border-[#E8C7C5]/70" style="background: var(--card-bg); border: 1px solid var(--border-subtle);">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100" style="border-bottom: 1px solid var(--border-subtle);">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-[#F8EEEE] text-[#59443F] border border-[#E8C7C5]/60 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-address-book text-sm"></i>
+                    </span>
+                    <div>
+                        <h3 id="editSemContactTitle" class="text-base font-extrabold text-[#59443F] m-0" style="color: var(--text-primary);">Edit Contact &amp; Address Details</h3>
+                        <p class="text-[11px] font-medium text-[#8B7168] m-0" style="color: var(--text-secondary);">Updates synchronized across Seminarian Profile, Masterfile &amp; Student Portal</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSeminarianContactModal()" aria-label="Close modal" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 border-0 bg-transparent cursor-pointer text-lg flex items-center justify-center">&times;</button>
+            </div>
+
+            <form method="post" class="p-6 space-y-4 m-0 bg-transparent border-0 shadow-none" data-confirm="Save updated contact and address details for this seminarian?" data-confirm-title="Save Seminarian Details" data-confirm-text="Save Changes" data-confirm-variant="primary" data-confirm-loading="Saving...">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars((string)($_SESSION['csrf_token'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" name="update_contact_address" value="1">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="sc_contact_number" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Contact Number</label>
+                        <input type="text" id="sc_contact_number" name="contact_number" value="<?php echo htmlspecialchars($contact_display, ENT_QUOTES, 'UTF-8'); ?>" placeholder="e.g. 0917-123-4567" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label for="sc_email" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Email Address</label>
+                        <input type="email" id="sc_email" name="email" value="<?php echo htmlspecialchars($email_display, ENT_QUOTES, 'UTF-8'); ?>" placeholder="seminarian@example.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label for="sc_parish_chaplaincy" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Parish / Chaplaincy</label>
+                        <input type="text" id="sc_parish_chaplaincy" name="parish_chaplaincy" value="<?php echo htmlspecialchars($parish_chaplaincy_display, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Parish name" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label for="sc_parish_priest" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Parish Priest</label>
+                        <input type="text" id="sc_parish_priest" name="parish_priest" value="<?php echo htmlspecialchars($parish_priest_display, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Rev. Fr. Name" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="sc_home_address" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">
+                        Permanent / Home Address <span class="font-normal normal-case opacity-80">(Displayed as Address)</span>
+                    </label>
+                    <textarea id="sc_home_address" name="home_address" rows="2" placeholder="House/Street, Barangay, City/Municipality, Province" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300"><?php echo htmlspecialchars($address_display, ENT_QUOTES, 'UTF-8'); ?></textarea>
+                </div>
+
+                <div>
+                    <label for="sc_present_address" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">
+                        Present / Boarding Address <span class="font-normal normal-case opacity-80">(Optional)</span>
+                    </label>
+                    <textarea id="sc_present_address" name="present_address" rows="2" placeholder="Current boarding, parish, or seminary residence (optional)" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300"><?php echo htmlspecialchars($present_address_display, ENT_QUOTES, 'UTF-8'); ?></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100" style="border-top: 1px solid var(--border-subtle);">
+                    <button type="button" onclick="closeSeminarianContactModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border-0 cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-seminary-primary px-5 py-2 rounded-xl text-xs font-bold border-0 cursor-pointer shadow-sm">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+    function openSeminarianContactModal() {
+        const m = document.getElementById('editSeminarianContactModal');
+        if (!m) return;
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    }
+    function closeSeminarianContactModal() {
+        const m = document.getElementById('editSeminarianContactModal');
+        if (!m) return;
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        const m = document.getElementById('editSeminarianContactModal');
+        if (m) {
+            m.addEventListener('click', function (e) {
+                if (e.target === m) closeSeminarianContactModal();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !m.classList.contains('hidden')) closeSeminarianContactModal();
+            });
+        }
+    });
+    </script>
+    <?php endif; ?>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script>
     let formationChartInstance = null;

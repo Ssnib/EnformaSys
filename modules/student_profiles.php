@@ -57,7 +57,7 @@ if ($is_generate_account_ajax || ($_SERVER['REQUEST_METHOD'] === 'POST' && isset
             }
             $error = 'Invalid student record selected.';
         } else {
-            $stmt_stu = $conn->prepare("SELECT id, user_id, student_no, full_name, first_name, last_name, contact_number, home_address, email FROM students WHERE id = ? LIMIT 1");
+            $stmt_stu = $conn->prepare("SELECT id, user_id, student_no, full_name, first_name, last_name, contact_number, home_address, permanent_address, present_address, parish_priest, parish_chaplaincy, email FROM students WHERE id = ? LIMIT 1");
             $stmt_stu->bind_param('i', $target_student_id);
             $stmt_stu->execute();
             $student_row = $stmt_stu->get_result()->fetch_assoc();
@@ -177,15 +177,20 @@ if ($is_generate_account_ajax || ($_SERVER['REQUEST_METHOD'] === 'POST' && isset
                             $stmt_up_chk->close();
 
                             if (!$up_exists) {
-                                $stmt_up_ins = $conn->prepare("INSERT INTO user_profiles (user_id, student_id, full_name, first_name, last_name, contact, address, email) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+                                $stmt_up_ins = $conn->prepare("INSERT INTO user_profiles (user_id, student_id, full_name, first_name, last_name, contact, contact_number, address, permanent_address, present_address, email, email_address, parish_priest, parish_chaplaincy) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
                                 if ($stmt_up_ins) {
                                     $up_full = (string)($student_row['full_name'] ?? '');
                                     $up_first = (string)($student_row['first_name'] ?? '');
                                     $up_last = (string)($student_row['last_name'] ?? '');
                                     $up_contact = (string)($student_row['contact_number'] ?? '');
-                                    $up_addr = (string)($student_row['home_address'] ?? '');
+                                    $up_perm_addr = trim((string)($student_row['permanent_address'] ?? ''));
+                                    $up_home_addr = trim((string)($student_row['home_address'] ?? ''));
+                                    $up_addr = $up_perm_addr !== '' ? $up_perm_addr : $up_home_addr;
+                                    $up_pres_addr = (string)($student_row['present_address'] ?? '');
                                     $up_email = (string)($student_row['email'] ?? '');
-                                    $stmt_up_ins->bind_param('isssssss', $final_user_id, $target_username, $up_full, $up_first, $up_last, $up_contact, $up_addr, $up_email);
+                                    $up_priest = (string)($student_row['parish_priest'] ?? '');
+                                    $up_parish = (string)($student_row['parish_chaplaincy'] ?? '');
+                                    $stmt_up_ins->bind_param('isssssssssssss', $final_user_id, $target_username, $up_full, $up_first, $up_last, $up_contact, $up_contact, $up_addr, $up_addr, $up_pres_addr, $up_email, $up_email, $up_priest, $up_parish);
                                     $stmt_up_ins->execute();
                                     $stmt_up_ins->close();
                                 }
@@ -286,6 +291,7 @@ $offset = ($page - 1) * $per_page;
 $joinSql = "
         FROM students s
         LEFT JOIN users u ON u.id = s.user_id
+        LEFT JOIN user_profiles up ON up.user_id = s.user_id
         LEFT JOIN seminarians sem ON sem.id = s.id
         LEFT JOIN enrollments le ON le.id = (
             SELECT e2.id FROM enrollments e2
@@ -369,6 +375,14 @@ if ($page > $total_pages) {
 // Single JOIN query (avoids correlated subquery & view re-scan) with LIMIT/OFFSET pagination
 $sql = "SELECT
             s.*,
+            COALESCE(NULLIF(TRIM(s.permanent_address), ''), NULLIF(TRIM(up.permanent_address), ''), NULLIF(TRIM(s.home_address), ''), NULLIF(TRIM(up.address), '')) AS resolved_home_address,
+            COALESCE(NULLIF(TRIM(s.present_address), ''), NULLIF(TRIM(up.present_address), '')) AS resolved_present_address,
+            COALESCE(NULLIF(TRIM(s.contact_number), ''), NULLIF(TRIM(up.contact_number), ''), NULLIF(TRIM(up.contact), '')) AS resolved_contact_number,
+            COALESCE(NULLIF(TRIM(s.email), ''), NULLIF(TRIM(up.email_address), ''), NULLIF(TRIM(up.email), '')) AS resolved_email,
+            COALESCE(NULLIF(TRIM(s.parish_priest), ''), NULLIF(TRIM(up.parish_priest), '')) AS resolved_parish_priest,
+            COALESCE(NULLIF(TRIM(s.parish_chaplaincy), ''), NULLIF(TRIM(up.parish_chaplaincy), '')) AS resolved_parish_chaplaincy,
+            COALESCE(NULLIF(TRIM(s.guardian_name), ''), NULLIF(TRIM(up.guardian_name), '')) AS resolved_guardian_name,
+            COALESCE(NULLIF(TRIM(s.guardian_contact), ''), NULLIF(TRIM(up.guardian_contact_number), '')) AS resolved_guardian_contact,
             u.username AS linked_username,
             le.academic_year AS current_academic_year,
             le.semester AS current_semester,
@@ -634,9 +648,15 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         • DOB: <?php echo htmlspecialchars((string)$st['date_of_birth']); ?>
                                     <?php } ?>
                                 </div>
-                                <?php if (!empty($st['parish_chaplaincy'])) { ?>
+                                <?php
+                                    $disp_parish = trim((string)($st['resolved_parish_chaplaincy'] ?? $st['parish_chaplaincy'] ?? ''));
+                                    $disp_contact = trim((string)($st['resolved_contact_number'] ?? $st['contact_number'] ?? ''));
+                                    $disp_email = trim((string)($st['resolved_email'] ?? $st['email'] ?? ''));
+                                    $disp_addr = trim((string)($st['resolved_home_address'] ?? $st['home_address'] ?? ''));
+                                    if ($disp_parish !== '') {
+                                ?>
                                     <div class="text-[11px] text-teal-700 font-medium mt-1">
-                                        <i class="fa-solid fa-church mr-1"></i><?php echo htmlspecialchars((string)$st['parish_chaplaincy']); ?>
+                                        <i class="fa-solid fa-church mr-1"></i><?php echo htmlspecialchars($disp_parish); ?>
                                     </div>
                                 <?php } ?>
                             </td>
@@ -644,16 +664,16 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <td class="px-5 py-4 align-top max-w-xs">
                                 <div class="text-xs font-semibold text-slate-800">
                                     <i class="fa-solid fa-phone text-slate-400 mr-1"></i>
-                                    <?php echo htmlspecialchars((string)($st['contact_number'] ?: '—')); ?>
+                                    <?php echo htmlspecialchars($disp_contact !== '' ? $disp_contact : '—'); ?>
                                 </div>
-                                <?php if (!empty($st['email'])) { ?>
+                                <?php if ($disp_email !== '') { ?>
                                     <div class="text-xs text-slate-500 truncate mt-0.5">
                                         <i class="fa-solid fa-envelope text-slate-400 mr-1"></i>
-                                        <?php echo htmlspecialchars((string)$st['email']); ?>
+                                        <?php echo htmlspecialchars($disp_email); ?>
                                     </div>
                                 <?php } ?>
-                                <div class="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                                    <?php echo htmlspecialchars((string)($st['home_address'] ?: 'No address recorded')); ?>
+                                <div class="text-[11px] <?php echo $disp_addr !== '' ? 'text-slate-500' : 'text-slate-400 italic'; ?> mt-1 line-clamp-2" title="<?php echo htmlspecialchars($disp_addr); ?>">
+                                    <?php echo htmlspecialchars($disp_addr !== '' ? $disp_addr : 'Not specified'); ?>
                                 </div>
                             </td>
 
@@ -837,9 +857,15 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Permanent / Home Address</label>
-                <textarea name="home_address" id="ep_address" rows="2" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="ep_address" class="block text-xs font-bold text-slate-700 mb-1">Permanent / Home Address</label>
+                    <textarea name="home_address" id="ep_address" rows="2" placeholder="House/Street, Barangay, City/Municipality, Province" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+                </div>
+                <div>
+                    <label for="ep_present_address" class="block text-xs font-bold text-slate-700 mb-1">Present / Boarding Address <span class="font-normal text-slate-400">(Optional)</span></label>
+                    <textarea name="present_address" id="ep_present_address" rows="2" placeholder="Current boarding or seminary residence (optional)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -895,13 +921,15 @@ function openEditProfileModal(student) {
     document.getElementById('ep_suffix').value = student.suffix || '';
     document.getElementById('ep_dob').value = student.date_of_birth || '';
     document.getElementById('ep_gender').value = student.gender || 'Male';
-    document.getElementById('ep_contact').value = student.contact_number || '';
-    document.getElementById('ep_email').value = student.email || '';
-    document.getElementById('ep_parish_priest').value = student.parish_priest || '';
-    document.getElementById('ep_parish_chaplaincy').value = student.parish_chaplaincy || '';
-    document.getElementById('ep_address').value = student.home_address || '';
-    document.getElementById('ep_guardian_name').value = student.guardian_name || student.father_name || '';
-    document.getElementById('ep_guardian_contact').value = student.guardian_contact || '';
+    document.getElementById('ep_contact').value = student.resolved_contact_number || student.contact_number || '';
+    document.getElementById('ep_email').value = student.resolved_email || student.email || '';
+    document.getElementById('ep_parish_priest').value = student.resolved_parish_priest || student.parish_priest || '';
+    document.getElementById('ep_parish_chaplaincy').value = student.resolved_parish_chaplaincy || student.parish_chaplaincy || '';
+    document.getElementById('ep_address').value = student.resolved_home_address ?? student.home_address ?? student.permanent_address ?? '';
+    const epPresEl = document.getElementById('ep_present_address');
+    if (epPresEl) epPresEl.value = student.resolved_present_address ?? student.present_address ?? '';
+    document.getElementById('ep_guardian_name').value = student.resolved_guardian_name || student.guardian_name || student.father_name || '';
+    document.getElementById('ep_guardian_contact').value = student.resolved_guardian_contact || student.guardian_contact || '';
     document.getElementById('ep_default_program').value = student.default_program || 'Bachelor of Arts in Philosophy';
     document.getElementById('ep_formation_status').value = student.formation_status || 'Active';
 
