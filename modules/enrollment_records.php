@@ -25,12 +25,16 @@ if (!in_array($current_ay, $ay_options, true)) {
     array_unshift($ay_options, $current_ay);
 }
 // Include next academic year option for forward enrollment
+$next_ay_default = $current_ay;
 if (preg_match('/^(\d{4})-(\d{4})$/', $current_ay, $m)) {
     $next_ay = ((int)$m[1] + 1) . '-' . ((int)$m[2] + 1);
+    $next_ay_default = $next_ay;
     if (!in_array($next_ay, $ay_options, true)) {
         array_unshift($ay_options, $next_ay);
     }
 }
+$ay_options = array_values(array_unique(array_filter(array_map('trim', $ay_options))));
+usort($ay_options, static fn (string $a, string $b): int => strcmp($b, $a));
 
 $success = $_SESSION['flash_enr_success'] ?? null;
 $error = $_SESSION['flash_enr_error'] ?? null;
@@ -385,6 +389,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['create_term_e
             exit;
         } else {
             $error = $res_enr['error'] ?? 'Failed to create semester enrollment.';
+            $_SESSION['toast_error'] = $error;
         }
     }
 }
@@ -429,7 +434,8 @@ $sql_all_st = "SELECT
             u.username,
             CONCAT('Seminarian #', sem.id)
         ) AS full_name,
-        COALESCE(NULLIF(TRIM(s.default_program), ''), NULLIF(TRIM(sem.program), ''), 'Bachelor of Arts in Philosophy') AS default_program
+        COALESCE(NULLIF(TRIM(s.default_program), ''), NULLIF(TRIM(sem.program), ''), 'Bachelor of Arts in Philosophy') AS default_program,
+        sem.year_level AS sem_year_level
     FROM seminarians sem
     LEFT JOIN students s ON s.id = sem.id
     LEFT JOIN users u ON u.id = COALESCE(s.user_id, sem.user_id)
@@ -442,8 +448,13 @@ if ($res_all_st) {
     while ($r = $res_all_st->fetch_assoc()) {
         $sid_check = (int)($r['id'] ?? 0);
         $last_rec = get_student_last_enrollment_record($sid_check);
-        $last_yl = !empty($last_rec['year_level']) ? (string)$last_rec['year_level'] : 'Propaedeutic Stage';
+        $last_yl = !empty($last_rec['year_level'])
+            ? (string)$last_rec['year_level']
+            : (!empty($r['sem_year_level']) ? (string)$r['sem_year_level'] : 'Propaedeutic Stage');
         $norm_last_yl = normalize_year_level($last_yl);
+        if ($norm_last_yl === '') {
+            $norm_last_yl = 'Propaedeutic Stage';
+        }
         $r['last_academic_year'] = (string)($last_rec['academic_year'] ?? '');
         $r['last_semester'] = (string)($last_rec['semester'] ?? '');
         $r['last_year_level'] = $norm_last_yl;
@@ -1335,118 +1346,152 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 </div>
 
 <!-- MODAL: Enroll Student in New Semester -->
-<div id="newTermEnrollmentModal" data-global-modal="1" class="<?php echo htmlspecialchars(global_modal_overlay_classes('hidden'), ENT_QUOTES, 'UTF-8'); ?>" role="dialog" aria-modal="true">
-    <div class="max-h-[90vh] overflow-y-auto bg-white rounded-xl shadow-2xl w-full max-w-2xl p-6 border border-[#E8C7C5]">
-        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+<div id="newTermEnrollmentModal" data-global-modal="1" class="<?php echo htmlspecialchars(global_modal_overlay_classes('hidden'), ENT_QUOTES, 'UTF-8'); ?>" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="newTermModalTitle">
+    <div class="modal-panel global-modal-panel max-h-[90vh] flex flex-col overflow-hidden bg-white rounded-2xl shadow-2xl w-full max-w-2xl border border-[#E8C7C5]">
+        <div class="modal-header shrink-0 flex items-center justify-between px-6 py-4 border-b border-slate-100">
             <div>
                 <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">
-                    New Term Record (`enrollments`)
+                    New Term / Promotion (`enrollments`)
                 </span>
-                <h3 class="text-lg font-extrabold text-[#59443F] m-0 mt-1">
-                    Enroll Student in New Semester
+                <h3 id="newTermModalTitle" class="text-lg font-extrabold text-[#59443F] m-0 mt-1">
+                    Enroll Student in New Semester / Next Year
                 </h3>
             </div>
-            <button type="button" onclick="closeNewTermModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 border-0 bg-transparent cursor-pointer text-lg">
+            <button type="button" onclick="closeNewTermModal()" data-modal-close aria-label="Close modal" class="w-9 h-9 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 border-0 bg-transparent cursor-pointer text-lg flex items-center justify-center">
                 &times;
             </button>
         </div>
 
-        <form method="post" class="mt-4 space-y-4 m-0 p-0 bg-transparent border-0 shadow-none">
+        <form method="post" id="newTermEnrollmentForm" data-no-auto="1" class="modal-form flex-1 min-h-0 flex flex-col overflow-hidden m-0 p-0 bg-transparent border-0 shadow-none">
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
             <input type="hidden" name="create_term_enrollment" value="1">
             <input type="hidden" name="return_student_id" value="<?php echo $student_profile ? (int)$student_profile['id'] : 0; ?>">
 
-            <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs text-indigo-950">
-                <i class="fa-solid fa-clock-rotate-left text-indigo-600 mr-1"></i>
-                <strong>Historical Preservation:</strong> Creating a new semester enrollment automatically locks all previous semesters in history so past records are never overwritten.
-            </div>
+            <div class="modal-body flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-4">
+                <div class="enforma-modal-info p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs text-indigo-950">
+                    <i class="fa-solid fa-clock-rotate-left text-indigo-600 mr-1"></i>
+                    <strong>Historical Preservation:</strong> Creating a new semester or next-year enrollment automatically locks all previous semesters in history and auto-loads matching curriculum subjects.
+                </div>
 
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Select Seminarian</label>
-                <select name="student_id" id="nt_student_id" onchange="syncStudentProgressionPreview()" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
-                    <option value="">-- Choose Seminarian --</option>
-                    <?php foreach ($all_students as $ast) { ?>
-                        <option
-                            value="<?php echo (int)$ast['id']; ?>"
-                            data-last-ay="<?php echo htmlspecialchars((string)($ast['last_academic_year'] ?? '')); ?>"
-                            data-last-sem="<?php echo htmlspecialchars((string)($ast['last_semester'] ?? '')); ?>"
-                            data-last-yl="<?php echo htmlspecialchars((string)($ast['last_year_level'] ?? '')); ?>"
-                            data-next-yl="<?php echo htmlspecialchars((string)($ast['next_year_level'] ?? '')); ?>"
-                            data-prop-completed="<?php echo htmlspecialchars((string)($ast['prop_completed'] ?? '1')); ?>"
-                            data-program="<?php echo htmlspecialchars((string)($ast['default_program'] ?? '')); ?>"
-                            <?php echo ($student_profile && (int)$student_profile['id'] === (int)$ast['id']) ? 'selected' : ''; ?>
-                        >
-                            <?php echo htmlspecialchars($ast['full_name'] . ' (' . $ast['student_no'] . ')'); ?>
-                        </option>
-                    <?php } ?>
-                </select>
-            </div>
-
-            <div id="nt_history_banner" class="hidden p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs text-emerald-950"></div>
-
-            <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Academic Year</label>
-                    <select name="academic_year" id="nt_academic_year" data-active-ay="<?php echo htmlspecialchars($current_ay); ?>" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
-                        <?php foreach ($ay_options as $ay) { ?>
-                            <option value="<?php echo htmlspecialchars($ay); ?>" <?php echo $ay === $current_ay ? 'selected' : ''; ?>>
-                                AY <?php echo htmlspecialchars($ay); ?>
+                    <label for="nt_student_id" class="block text-xs font-bold text-slate-700 mb-1">Select Seminarian</label>
+                    <select name="student_id" id="nt_student_id" data-no-auto="1" onchange="syncStudentProgressionPreview('student')" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white cursor-pointer">
+                        <option value="">-- Choose Seminarian --</option>
+                        <?php foreach ($all_students as $ast) { ?>
+                            <option
+                                value="<?php echo (int)$ast['id']; ?>"
+                                data-last-ay="<?php echo htmlspecialchars((string)($ast['last_academic_year'] ?? '')); ?>"
+                                data-last-sem="<?php echo htmlspecialchars((string)($ast['last_semester'] ?? '')); ?>"
+                                data-last-yl="<?php echo htmlspecialchars((string)($ast['last_year_level'] ?? '')); ?>"
+                                data-next-yl="<?php echo htmlspecialchars((string)($ast['next_year_level'] ?? '')); ?>"
+                                data-prop-completed="<?php echo htmlspecialchars((string)($ast['prop_completed'] ?? '1')); ?>"
+                                data-program="<?php echo htmlspecialchars((string)($ast['default_program'] ?? '')); ?>"
+                                <?php echo ($student_profile && (int)$student_profile['id'] === (int)$ast['id']) ? 'selected' : ''; ?>
+                            >
+                                <?php echo htmlspecialchars($ast['full_name'] . ' (' . $ast['student_no'] . ')'); ?>
                             </option>
                         <?php } ?>
                     </select>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Semester</label>
-                    <select name="semester" id="nt_semester" onchange="syncStudentProgressionPreview()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
-                        <option value="1st">1st Semester</option>
-                        <option value="2nd" <?php echo ($active_enrollment && $active_enrollment['semester'] === '1st') ? 'selected' : ''; ?>>2nd Semester</option>
-                        <option value="Summer">Summer Term</option>
-                    </select>
-                </div>
-            </div>
 
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Year Level for Term</label>
-                    <select name="year_level" id="nt_year_level" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                <div id="nt_history_banner" class="hidden p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs text-emerald-950"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="nt_academic_year" class="block text-xs font-bold text-slate-700 mb-1">Target Academic Year</label>
+                        <select name="academic_year" id="nt_academic_year" data-no-auto="1" data-active-ay="<?php echo htmlspecialchars($current_ay); ?>" data-next-ay="<?php echo htmlspecialchars($next_ay_default); ?>" onchange="syncStudentProgressionPreview('academic_year')" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white cursor-pointer">
+                            <?php foreach ($ay_options as $ay) { ?>
+                                <option value="<?php echo htmlspecialchars($ay); ?>" <?php echo $ay === $current_ay ? 'selected' : ''; ?>>
+                                    AY <?php echo htmlspecialchars($ay); ?>
+                                </option>
+                            <?php } ?>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="nt_semester" class="block text-xs font-bold text-slate-700 mb-1">Target Semester</label>
+                        <select name="semester" id="nt_semester" data-no-auto="1" onchange="syncStudentProgressionPreview('semester')" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white cursor-pointer">
+                            <option value="1st">1st Semester</option>
+                            <option value="2nd" <?php echo ($active_enrollment && $active_enrollment['semester'] === '1st') ? 'selected' : ''; ?>>2nd Semester</option>
+                            <option value="Summer">Summer Term</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="nt_year_level" class="block text-xs font-bold text-slate-700 mb-1">
+                            Target Year Level / Formation Stage
+                        </label>
                         <?php
-                        $yl_choices = ['Propaedeutic Stage', 'First Year', 'Second Year', 'Third Year', 'Fourth Year', 'Completed'];
-                        foreach ($yl_choices as $ylc) {
+                        $yl_choices = [
+                            'Propaedeutic Stage' => 'Propaedeutic Stage',
+                            'First Year' => '1st Year Philosophy (First Year)',
+                            'Second Year' => '2nd Year Philosophy (Second Year)',
+                            'Third Year' => '3rd Year Philosophy (Third Year)',
+                            'Fourth Year' => '4th Year Philosophy (Fourth Year)',
+                            'Completed' => 'Completed / Graduated',
+                        ];
+                        $db_yl_res = @$conn->query("SELECT DISTINCT year_level FROM curriculum_subjects WHERE is_active = 1 AND year_level IS NOT NULL AND year_level <> ''");
+                        if ($db_yl_res) {
+                            while ($db_yl_row = $db_yl_res->fetch_assoc()) {
+                                $db_yl_norm = normalize_year_level((string)($db_yl_row['year_level'] ?? ''));
+                                if ($db_yl_norm !== '' && !isset($yl_choices[$db_yl_norm])) {
+                                    $yl_choices[$db_yl_norm] = get_year_level_display($db_yl_norm);
+                                }
+                            }
+                        }
                         ?>
-                            <option value="<?php echo htmlspecialchars($ylc); ?>" <?php echo $ylc === $suggested_next_yl ? 'selected' : ''; ?>>
-                                <?php echo htmlspecialchars($ylc); ?>
-                            </option>
-                        <?php } ?>
-                    </select>
+                        <select name="year_level" id="nt_year_level" data-no-auto="1" onchange="onNewTermYearLevelChange()" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white cursor-pointer">
+                            <?php foreach ($yl_choices as $ylVal => $ylLabel) { ?>
+                                <option value="<?php echo htmlspecialchars($ylVal); ?>" <?php echo $ylVal === $suggested_next_yl ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($ylLabel); ?>
+                                </option>
+                            <?php } ?>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="nt_standing" class="block text-xs font-bold text-slate-700 mb-1">Academic Standing</label>
+                        <select name="academic_standing" id="nt_standing" data-no-auto="1" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white cursor-pointer">
+                            <option value="Regular">Regular</option>
+                            <option value="Irregular">Irregular</option>
+                            <option value="Probationary">Probationary</option>
+                        </select>
+                    </div>
                 </div>
+
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Academic Standing</label>
-                    <select name="academic_standing" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
-                        <option value="Regular">Regular</option>
-                        <option value="Irregular">Irregular</option>
-                        <option value="Probationary">Probationary</option>
+                    <label for="nt_program" class="block text-xs font-bold text-slate-700 mb-1">Program for Term</label>
+                    <select name="program" id="nt_program" data-no-auto="1" onchange="loadNewTermSubjectsPreview()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white cursor-pointer">
+                        <option value="Bachelor of Arts in Philosophy" <?php echo ($student_profile && $student_profile['default_program'] === 'Bachelor of Arts in Philosophy') ? 'selected' : ''; ?>>Bachelor of Arts in Philosophy</option>
+                        <option value="Propaedeutic" <?php echo ($student_profile && $student_profile['default_program'] === 'Propaedeutic') ? 'selected' : ''; ?>>Propaedeutic</option>
                     </select>
+                </div>
+
+                <div id="nt_subjects_preview" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/80 text-xs">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="font-extrabold uppercase tracking-wider text-slate-700">
+                            <i class="fa-solid fa-book-open mr-1 text-indigo-600"></i> Curriculum Subjects to Auto-Load
+                        </span>
+                        <span id="nt_subjects_badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">
+                            Checking...
+                        </span>
+                    </div>
+                    <div id="nt_subjects_list" class="text-slate-600 leading-relaxed">
+                        Select a seminarian, academic year, semester, and year level to preview subjects.
+                    </div>
+                </div>
+
+                <div>
+                    <label for="nt_remarks" class="block text-xs font-bold text-slate-700 mb-1">Term Remarks (Optional)</label>
+                    <input type="text" id="nt_remarks" name="remarks" placeholder="e.g. Regular semester load" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300">
                 </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Program for Term</label>
-                <select name="program" id="nt_program" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
-                    <option value="Bachelor of Arts in Philosophy" <?php echo ($student_profile && $student_profile['default_program'] === 'Bachelor of Arts in Philosophy') ? 'selected' : ''; ?>>Bachelor of Arts in Philosophy</option>
-                    <option value="Propaedeutic" <?php echo ($student_profile && $student_profile['default_program'] === 'Propaedeutic') ? 'selected' : ''; ?>>Propaedeutic</option>
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Term Remarks (Optional)</label>
-                <input type="text" name="remarks" placeholder="e.g. Regular semester load" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300">
-            </div>
-
-            <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
-                <button type="button" onclick="closeNewTermModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border-0 cursor-pointer">
+            <div class="modal-actions shrink-0 flex items-center justify-end gap-2 px-6 py-4 border-t border-slate-100 bg-white">
+                <button type="button" onclick="closeNewTermModal()" data-modal-close class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border-0 cursor-pointer">
                     Cancel
                 </button>
-                <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 border-0 cursor-pointer shadow-sm">
+                <button type="submit" id="nt_submit_btn" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 border-0 cursor-pointer shadow-sm">
                     <i class="fa-solid fa-check mr-1"></i> Create Semester Enrollment
                 </button>
             </div>
@@ -1940,7 +1985,120 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     });
 })();
 
-function syncStudentProgressionPreview() {
+let ntPreviewAbort = null;
+
+function setNewTermControlSafety() {
+    ['nt_student_id', 'nt_academic_year', 'nt_semester', 'nt_year_level', 'nt_standing', 'nt_program'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.disabled = false;
+        el.removeAttribute('readonly');
+        el.style.pointerEvents = 'auto';
+        Array.from(el.options || []).forEach(function (opt) {
+            opt.disabled = false;
+        });
+    });
+}
+
+function loadNewTermSubjectsPreview() {
+    const sel = document.getElementById('nt_student_id');
+    const aySel = document.getElementById('nt_academic_year');
+    const semSel = document.getElementById('nt_semester');
+    const ylSel = document.getElementById('nt_year_level');
+    const progSel = document.getElementById('nt_program');
+    const box = document.getElementById('nt_subjects_preview');
+    const badge = document.getElementById('nt_subjects_badge');
+    const list = document.getElementById('nt_subjects_list');
+    if (!aySel || !semSel || !ylSel || !box || !badge || !list) return;
+
+    const studentId = sel && sel.value ? sel.value : '0';
+    const ay = aySel.value || '';
+    const sem = semSel.value || '1st';
+    const yl = ylSel.value || 'First Year';
+    const prog = progSel ? progSel.value : '';
+
+    if (ntPreviewAbort) {
+        ntPreviewAbort.abort();
+    }
+    ntPreviewAbort = new AbortController();
+    badge.textContent = 'Loading...';
+
+    const params = new URLSearchParams({
+        action: 'term_curriculum_subjects',
+        student_id: studentId,
+        academic_year: ay,
+        semester: sem,
+        year_level: yl,
+        program: prog
+    });
+
+    fetch('ajax.php?' + params.toString(), {
+        method: 'GET',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        signal: ntPreviewAbort.signal
+    })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (!data || !data.ok) {
+                badge.textContent = 'Unavailable';
+                list.textContent = 'Could not load curriculum preview.';
+                return;
+            }
+            const subs = Array.isArray(data.subjects) ? data.subjects : [];
+            if (data.already_enrolled) {
+                badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700';
+                badge.textContent = 'Duplicate Term (' + (data.existing_status || 'Enrolled') + ')';
+            } else if (yl === 'Completed') {
+                badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
+                badge.textContent = 'Graduation';
+            } else {
+                badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700';
+                badge.textContent = subs.length + ' subject' + (subs.length === 1 ? '' : 's') + ' • ' + (data.total_units || '0') + ' units';
+            }
+
+            let html = '';
+            if (data.already_enrolled) {
+                html += '<div class="mb-2 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 font-semibold">' +
+                    '<i class="fa-solid fa-triangle-exclamation mr-1"></i> ' +
+                    'This seminarian is already enrolled for <strong>AY ' + ay + ' (' + sem + ' Semester)</strong> as <strong>' + (data.existing_year_level || yl) + '</strong>. Choose another semester or academic year to avoid duplicate enrollment.' +
+                    '</div>';
+            }
+            if (yl === 'Completed') {
+                html += '<div>Marks the seminarian as <strong>Completed / Graduated</strong> (no subject enlistment required).</div>';
+            } else if (subs.length === 0) {
+                html += '<div class="text-amber-700 font-medium"><i class="fa-solid fa-circle-info mr-1"></i> No active curriculum subjects found yet for <strong>' + yl + ' (' + sem + ' Semester)</strong> under ' + (data.program || prog) + '.</div>';
+            } else {
+                html += '<div class="flex flex-wrap gap-1.5">' + subs.map(function (s) {
+                    const div = document.createElement('div');
+                    div.textContent = (s.subject_code ? s.subject_code + ' — ' : '') + s.subject_name + ' (' + s.units + 'u)';
+                    return '<span class="inline-flex items-center px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700">' + div.innerHTML + '</span>';
+                }).join('') + '</div>';
+            }
+            list.innerHTML = html;
+        })
+        .catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            badge.textContent = 'Preview Ready';
+        });
+}
+
+function onNewTermYearLevelChange() {
+    const ylSel = document.getElementById('nt_year_level');
+    const progSel = document.getElementById('nt_program');
+    if (ylSel) {
+        ylSel.dataset.manualOverride = '1';
+    }
+    if (progSel && ylSel) {
+        if (ylSel.value === 'Propaedeutic Stage') {
+            progSel.value = 'Propaedeutic';
+        } else if (ylSel.value !== 'Completed') {
+            progSel.value = 'Bachelor of Arts in Philosophy';
+        }
+    }
+    syncStudentProgressionPreview('year_level');
+}
+
+function syncStudentProgressionPreview(source) {
     const sel = document.getElementById('nt_student_id');
     const semSel = document.getElementById('nt_semester');
     const ylSel = document.getElementById('nt_year_level');
@@ -1949,9 +2107,12 @@ function syncStudentProgressionPreview() {
     const banner = document.getElementById('nt_history_banner');
     if (!sel || !semSel || !ylSel || !banner) return;
 
+    setNewTermControlSafety();
+
     const opt = sel.options[sel.selectedIndex];
     if (!opt || !opt.value) {
         banner.classList.add('hidden');
+        loadNewTermSubjectsPreview();
         return;
     }
 
@@ -1960,75 +2121,109 @@ function syncStudentProgressionPreview() {
     const lastYl = opt.getAttribute('data-last-yl') || 'Propaedeutic Stage';
     const nextYl = opt.getAttribute('data-next-yl') || lastYl;
     const propCompleted = opt.getAttribute('data-prop-completed') === '1';
-    const targetSem = semSel.value || '1st';
 
-    if (aySel) {
-        const activeAy = aySel.getAttribute('data-active-ay') || '';
-        const lockFutureAy = (lastAy !== '' && lastAy === activeAy && lastSem === '1st');
-        Array.from(aySel.options).forEach(function (ayOpt) {
-            ayOpt.disabled = lockFutureAy && ayOpt.value > activeAy;
-        });
-        if (lockFutureAy && aySel.value > activeAy) {
-            aySel.value = activeAy;
+    if (source === 'student' || source === 'open') {
+        ylSel.dataset.manualOverride = '0';
+        if (aySel) {
+            const activeAy = aySel.getAttribute('data-active-ay') || '';
+            const nextAy = aySel.getAttribute('data-next-ay') || activeAy;
+            if (lastSem === '1st') {
+                semSel.value = '2nd';
+                if (lastAy && Array.from(aySel.options).some(function (o) { return o.value === lastAy; })) {
+                    aySel.value = lastAy;
+                } else if (activeAy) {
+                    aySel.value = activeAy;
+                }
+            } else if (lastSem === '2nd') {
+                semSel.value = '1st';
+                if (nextAy && Array.from(aySel.options).some(function (o) { return o.value === nextAy; })) {
+                    aySel.value = nextAy;
+                }
+            }
         }
     }
+
+    const targetSem = semSel.value || '1st';
+    const selectedAy = aySel ? (aySel.value || '') : '';
+    const advancingToFutureAy = (lastAy !== '' && selectedAy !== '' && selectedAy > lastAy);
 
     let recommendedYl = lastYl;
-    if (targetSem === '1st' && lastSem === '2nd') {
-        if (lastYl === 'Propaedeutic Stage' && !propCompleted) {
-            recommendedYl = 'Propaedeutic Stage';
-        } else {
-            recommendedYl = nextYl;
+    if (targetSem === '2nd') {
+        recommendedYl = lastYl;
+    } else if (targetSem === '1st' && (lastSem === '2nd' || advancingToFutureAy)) {
+        recommendedYl = nextYl;
+    }
+
+    if (ylSel.dataset.manualOverride !== '1' && source !== 'year_level') {
+        if (Array.from(ylSel.options).some(function (o) { return o.value === recommendedYl; })) {
+            ylSel.value = recommendedYl;
         }
     }
-    ylSel.value = recommendedYl;
 
-    // Disable advancing past Propaedeutic Stage until both 1st and 2nd Semesters of Propaedeutic Stage are completed
-    Array.from(ylSel.options).forEach(function (ylOpt) {
-        const val = ylOpt.value;
-        const isPhilo = ['First Year', 'Second Year', 'Third Year', 'Fourth Year'].indexOf(val) !== -1;
-        ylOpt.disabled = (lastYl === 'Propaedeutic Stage' && !propCompleted && isPhilo);
-    });
+    const chosenYl = ylSel.value || recommendedYl;
 
-    if (progSel) {
-        progSel.value = (recommendedYl === 'Propaedeutic Stage')
+    if (progSel && source !== 'year_level') {
+        progSel.value = (chosenYl === 'Propaedeutic Stage')
             ? 'Propaedeutic'
             : 'Bachelor of Arts in Philosophy';
     }
 
     banner.classList.remove('hidden');
-    if (lastYl === 'Propaedeutic Stage' && !propCompleted && lastSem !== '2nd') {
+    if (lastYl === 'Propaedeutic Stage' && !propCompleted && chosenYl !== 'Propaedeutic Stage') {
         banner.innerHTML =
-            '<div class="font-bold text-amber-900"><i class="fa-solid fa-lock mr-1"></i> Propaedeutic Stage In Progress:</div>' +
+            '<div class="font-bold text-amber-900"><i class="fa-solid fa-circle-info mr-1"></i> Propaedeutic Stage Notice:</div>' +
             '<div class="mt-0.5 text-amber-800">Last enrolled in <strong>AY ' + (lastAy || 'Current') + ' (' + (lastSem || '1st') + ' Semester) — Propaedeutic Stage</strong>. ' +
-            'First Year (Philosophy I) is locked until both 1st and 2nd Semesters of Propaedeutic Stage are completed.</div>';
+            'Advancing manually to <strong>' + chosenYl + ' (' + targetSem + ' Sem)</strong> for AY ' + selectedAy + '.</div>';
     } else if (lastAy) {
         banner.innerHTML =
             '<div class="font-bold text-emerald-900"><i class="fa-solid fa-shield-halved mr-1"></i> Previous Term Protected in History:</div>' +
             '<div class="mt-0.5 text-emerald-800">Last enrolled in <strong>AY ' + lastAy + ' (' + (lastSem || '1st') + ' Semester) — ' + lastYl + '</strong>. ' +
-            'Submitting will append a new term record for <strong>' + recommendedYl + ' (' + targetSem + ' Sem)</strong> without overwriting past semester records.</div>';
+            'Submitting will append a new term record for <strong>AY ' + selectedAy + ' (' + targetSem + ' Sem) — ' + chosenYl + '</strong> without overwriting past semester records.</div>';
     } else {
         banner.innerHTML =
             '<div class="font-bold text-emerald-900"><i class="fa-solid fa-sparkles mr-1"></i> First Term Enrollment:</div>' +
             '<div class="mt-0.5 text-emerald-800">Creates the initial semester record in <code>enrollments</code> for this seminarian.</div>';
     }
+
+    loadNewTermSubjectsPreview();
 }
 
 function openNewTermModal(studentId) {
-    if (studentId && studentId > 0) {
-        const sel = document.getElementById('nt_student_id');
-        if (sel) sel.value = String(studentId);
+    const sel = document.getElementById('nt_student_id');
+    const ylSel = document.getElementById('nt_year_level');
+    if (ylSel) ylSel.dataset.manualOverride = '0';
+    if (sel && studentId && studentId > 0) {
+        sel.value = String(studentId);
     }
-    syncStudentProgressionPreview();
+    setNewTermControlSafety();
     const modal = document.getElementById('newTermEnrollmentModal');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
+    if (modal) {
+        modal.classList.remove('hidden', 'pointer-events-none', 'opacity-0');
+        modal.classList.add('flex', 'open');
+        modal.style.display = 'flex';
+        modal.style.pointerEvents = 'auto';
+        modal.setAttribute('aria-hidden', 'false');
+    }
+    if (window.EnformaSysModalPortal && typeof window.EnformaSysModalPortal.syncScrollLock === 'function') {
+        window.EnformaSysModalPortal.syncScrollLock();
+    } else if (document.body) {
+        document.body.style.overflow = 'hidden';
+    }
+    syncStudentProgressionPreview('open');
 }
 
 function closeNewTermModal() {
     const modal = document.getElementById('newTermEnrollmentModal');
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
+    if (!modal) return;
+    if (typeof window.enformasysCloseModal === 'function') {
+        window.enformasysCloseModal(modal);
+    } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex', 'open');
+        modal.style.display = 'none';
+        modal.setAttribute('aria-hidden', 'true');
+        if (document.body) document.body.style.overflow = '';
+    }
 }
 
 document.addEventListener('DOMContentLoaded', function () {

@@ -2329,6 +2329,63 @@ html[data-theme="dark"] #manageGradesModal textarea {
     color: #f5f0ec !important;
 }
 
+html[data-theme="dark"] [data-global-modal="1"] .enforma-modal-info,
+html[data-theme="dark"] #newTermEnrollmentModal .bg-indigo-50\/70,
+html[data-theme="dark"] #newTermEnrollmentModal .bg-emerald-50\/80,
+html[data-theme="dark"] #newTermEnrollmentModal #nt_subjects_preview {
+    background-color: var(--surface-subtle) !important;
+    border-color: var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] #newTermEnrollmentModal #nt_subjects_preview .bg-white {
+    background-color: var(--surface-card) !important;
+    border-color: var(--border-hairline) !important;
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] #enrollExistingModal select,
+html[data-theme="dark"] #enrollExistingModal input:not([type="hidden"]):not([type="submit"]),
+html[data-theme="dark"] #newTermEnrollmentModal select,
+html[data-theme="dark"] #newTermEnrollmentModal input:not([type="hidden"]):not([type="submit"]) {
+    background-color: #161312 !important;
+    border-color: rgba(245, 240, 236, 0.16) !important;
+    color: #f5f0ec !important;
+    pointer-events: auto !important;
+}
+
+html[data-theme="dark"] #enrollExistingModal #existing_progression_text,
+html[data-theme="dark"] #enrollExistingModal #existing_subjects_preview {
+    color: #f5f0ec !important;
+}
+
+.modal.open,
+.modal.show,
+[data-global-modal="1"]:not(.hidden) {
+    pointer-events: auto !important;
+}
+
+.modal.open .modal-panel,
+.modal.open .modal-content,
+.modal.show .modal-panel,
+.modal.show .modal-content,
+[data-global-modal="1"]:not(.hidden) > div {
+    position: relative;
+    z-index: 2;
+    pointer-events: auto !important;
+}
+
+.modal.open select,
+.modal.open input,
+.modal.open textarea,
+[data-global-modal="1"]:not(.hidden) select,
+[data-global-modal="1"]:not(.hidden) input,
+[data-global-modal="1"]:not(.hidden) textarea {
+    position: relative;
+    z-index: 2;
+    pointer-events: auto;
+}
+
 html[data-theme="dark"] select option {
     background-color: #1b1817;
     color: #f5f0ec;
@@ -4486,7 +4543,7 @@ time {
 
     .modal-panel,
     .global-modal-panel,
-    [data-global-modal="1"] > div {
+    [data-global-modal="1"] > div:has(.modal-body) {
         max-height: 90dvh !important;
         display: flex !important;
         flex-direction: column !important;

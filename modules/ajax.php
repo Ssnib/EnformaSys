@@ -1139,6 +1139,139 @@ try {
         ajax_ok($result);
     }
 
+    if ($action === 'term_curriculum_subjects') {
+        require_login();
+        $role = (string)($_SESSION['role'] ?? '');
+        if (!in_array($role, ['Registrar', 'Dean', 'Admin', 'Rector'], true)) {
+            ajax_error('Forbidden: insufficient role permissions.', 403);
+        }
+
+        $student_id = (int)($_GET['student_id'] ?? 0);
+        $academic_year = trim((string)($_GET['academic_year'] ?? get_current_academic_year()));
+        $semester = enformasys_normalize_semester((string)($_GET['semester'] ?? '1st'));
+        if (!in_array($semester, ['1st', '2nd', 'Summer'], true)) {
+            $semester = '1st';
+        }
+        $raw_yl = trim((string)($_GET['year_level'] ?? ''));
+        $year_level = $raw_yl === 'Completed' ? 'Completed' : normalize_year_level($raw_yl);
+        if ($year_level === '') {
+            $year_level = 'First Year';
+        }
+        $program = trim((string)($_GET['program'] ?? ''));
+        if ($year_level === 'Propaedeutic Stage') {
+            $program = 'Propaedeutic';
+        } elseif ($program === '' || ($year_level !== 'Completed' && stripos($program, 'Propaedeutic') !== false)) {
+            $program = 'Bachelor of Arts in Philosophy';
+        }
+
+        $already_enrolled = false;
+        $existing_status = '';
+        $existing_year_level = '';
+        if ($student_id > 0 && $academic_year !== '') {
+            $stmt_dup = $conn->prepare(
+                "SELECT year_level, enrollment_status FROM enrollments\n"
+                . "WHERE student_id = ? AND academic_year = ? AND semester = ?\n"
+                . "  AND COALESCE(enrollment_status, '') NOT IN ('Dropped', 'Cancelled')\n"
+                . "LIMIT 1"
+            );
+            if ($stmt_dup) {
+                $stmt_dup->bind_param('iss', $student_id, $academic_year, $semester);
+                $stmt_dup->execute();
+                $dup = $stmt_dup->get_result()->fetch_assoc();
+                if ($dup) {
+                    $already_enrolled = true;
+                    $existing_year_level = (string)($dup['year_level'] ?? '');
+                    $existing_status = (string)($dup['enrollment_status'] ?? 'Enrolled');
+                }
+            }
+        }
+
+        $subjects = [];
+        $total_units = 0.0;
+        if ($year_level !== 'Completed') {
+            $curriculum_version_id = 0;
+            $stmt_cv = $conn->prepare(
+                "SELECT cv.id FROM curriculum_versions cv\n"
+                . "LEFT JOIN academic_years ay ON ay.id = cv.academic_year_id\n"
+                . "WHERE cv.program = ? AND cv.is_active = 1 AND cv.archived_at IS NULL\n"
+                . "ORDER BY (ay.label = ?) DESC, cv.is_current DESC, cv.id DESC LIMIT 1"
+            );
+            if ($stmt_cv) {
+                $stmt_cv->bind_param('ss', $program, $academic_year);
+                $stmt_cv->execute();
+                $cv_row = $stmt_cv->get_result()->fetch_assoc();
+                $curriculum_version_id = (int)($cv_row['id'] ?? 0);
+            }
+
+            if ($curriculum_version_id > 0) {
+                $stmt_cs = $conn->prepare(
+                    "SELECT s.subject_id, s.subject_code, s.subject_name, COALESCE(s.units, 3) AS units\n"
+                    . "FROM curriculum_subjects cs\n"
+                    . "JOIN subjects s ON s.subject_id = cs.subject_id\n"
+                    . "WHERE cs.curriculum_version_id = ? AND cs.year_level = ? AND cs.semester = ?\n"
+                    . "  AND cs.is_active = 1 AND s.archived_at IS NULL\n"
+                    . "ORDER BY cs.sort_order ASC, s.subject_code ASC"
+                );
+                if ($stmt_cs) {
+                    $stmt_cs->bind_param('iss', $curriculum_version_id, $year_level, $semester);
+                    $stmt_cs->execute();
+                    $res_cs = $stmt_cs->get_result();
+                    while ($row = $res_cs->fetch_assoc()) {
+                        $u = (float)($row['units'] ?? 3);
+                        $total_units += $u;
+                        $subjects[] = [
+                            'subject_id' => (int)$row['subject_id'],
+                            'subject_code' => (string)$row['subject_code'],
+                            'subject_name' => (string)$row['subject_name'],
+                            'units' => function_exists('capstone_format_units') ? capstone_format_units($u) : (string)$u,
+                        ];
+                    }
+                }
+            }
+
+            if (empty($subjects)) {
+                $stmt_fb = $conn->prepare(
+                    "SELECT DISTINCT s.subject_id, s.subject_code, s.subject_name, COALESCE(s.units, 3) AS units\n"
+                    . "FROM curriculum_subjects cs\n"
+                    . "JOIN curriculum_versions cv ON cv.id = cs.curriculum_version_id\n"
+                    . "JOIN subjects s ON s.subject_id = cs.subject_id\n"
+                    . "WHERE cv.program = ? AND cv.is_active = 1 AND cv.archived_at IS NULL\n"
+                    . "  AND cs.year_level = ? AND cs.semester = ? AND cs.is_active = 1 AND s.archived_at IS NULL\n"
+                    . "ORDER BY s.subject_code ASC"
+                );
+                if ($stmt_fb) {
+                    $stmt_fb->bind_param('sss', $program, $year_level, $semester);
+                    $stmt_fb->execute();
+                    $res_fb = $stmt_fb->get_result();
+                    while ($row = $res_fb->fetch_assoc()) {
+                        $u = (float)($row['units'] ?? 3);
+                        $total_units += $u;
+                        $subjects[] = [
+                            'subject_id' => (int)$row['subject_id'],
+                            'subject_code' => (string)$row['subject_code'],
+                            'subject_name' => (string)$row['subject_name'],
+                            'units' => function_exists('capstone_format_units') ? capstone_format_units($u) : (string)$u,
+                        ];
+                    }
+                }
+            }
+        }
+
+        ajax_ok([
+            'student_id' => $student_id,
+            'academic_year' => $academic_year,
+            'semester' => $semester,
+            'year_level' => $year_level,
+            'program' => $program,
+            'subjects' => $subjects,
+            'subjects_count' => count($subjects),
+            'total_units' => function_exists('capstone_format_units') ? capstone_format_units($total_units) : (string)$total_units,
+            'already_enrolled' => $already_enrolled,
+            'existing_status' => $existing_status,
+            'existing_year_level' => $existing_year_level,
+        ]);
+    }
+
     ajax_error('Unknown action.', 404);
 } catch (Throwable $e) {
     error_log('EnformaSys ajax error (' . $action . '): ' . $e->getMessage());

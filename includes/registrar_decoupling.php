@@ -1520,7 +1520,7 @@ if (!function_exists('registrar_validate_enrollment_guardrails')) {
             return 'Invalid student or academic year.';
         }
 
-        // 1. Validate academic year format and prevent far-future academic years (e.g., 2028-2029 when current AY is 2026-2027)
+        // 1. Validate academic year format and allow active/configured academic years up to cur_start_year + 2
         if (!preg_match('/^(\d{4})-(\d{4})$/', $target_ay, $ay_m) || ((int)$ay_m[2] !== ((int)$ay_m[1] + 1))) {
             return "Invalid Academic Year '{$target_ay}'. Academic years must follow consecutive YYYY-YYYY format.";
         }
@@ -1529,8 +1529,27 @@ if (!function_exists('registrar_validate_enrollment_guardrails')) {
         $current_ay = function_exists('get_current_academic_year') ? (string)get_current_academic_year() : date('Y') . '-' . (date('Y') + 1);
         $cur_start_year = preg_match('/^(\d{4})-(\d{4})$/', $current_ay, $cur_m) ? (int)$cur_m[1] : (int)date('Y');
 
-        if ($target_start_year > ($cur_start_year + 1)) {
+        $ay_configured = false;
+        $stmt_ay_cfg = $conn->prepare("SELECT id FROM academic_years WHERE label = ? AND archived_at IS NULL LIMIT 1");
+        if ($stmt_ay_cfg) {
+            $stmt_ay_cfg->bind_param('s', $target_ay);
+            $stmt_ay_cfg->execute();
+            $ay_configured = (bool)$stmt_ay_cfg->get_result()->fetch_assoc();
+        }
+        if (!$ay_configured && $target_start_year > ($cur_start_year + 2)) {
             return "Enrollment blocked: Academic Year {$target_ay} is too far in the future (active Academic Year is {$current_ay}).";
+        }
+
+        $allowed_levels = [
+            'Propaedeutic Stage',
+            'First Year',
+            'Second Year',
+            'Third Year',
+            'Fourth Year',
+            'Completed',
+        ];
+        if (!in_array($target_yl, $allowed_levels, true)) {
+            return "Invalid Year Level '{$target_yl}'. Please choose a valid formation stage or year level.";
         }
 
         // 2. Enforce program and year_level pairing (except Completed/Graduated)
@@ -1539,72 +1558,6 @@ if (!function_exists('registrar_validate_enrollment_guardrails')) {
         }
         if ($target_yl !== 'Propaedeutic Stage' && $target_yl !== 'Completed' && stripos($target_prog, 'Propaedeutic') !== false) {
             return "Stage mismatch: '{$target_yl}' cannot be paired with the 'Propaedeutic' program.";
-        }
-
-        // 3. Check student's current active enrollment and stage history
-        $stmt_sem = $conn->prepare("SELECT year_level, program, current_academic_year FROM seminarians WHERE id = ? LIMIT 1");
-        $sem_row = null;
-        if ($stmt_sem) {
-            $stmt_sem->bind_param('i', $student_id);
-            $stmt_sem->execute();
-            $sem_row = $stmt_sem->get_result()->fetch_assoc();
-        }
-        $cur_sem_yl = trim((string)($sem_row['year_level'] ?? ''));
-        if ($cur_sem_yl !== '' && function_exists('normalize_year_level') && $cur_sem_yl !== 'Completed') {
-            $cur_sem_yl = normalize_year_level($cur_sem_yl);
-        }
-
-        // Block jumping into a future Academic Year (> current_ay) while still holding an active/uncompleted enrollment in current_ay (especially 1st Sem -> must do 2nd Sem first)
-        if ($target_start_year > $cur_start_year) {
-            $stmt_act = $conn->prepare(
-                "SELECT academic_year, semester, year_level, enrollment_status
-                 FROM enrollments
-                 WHERE student_id = ?
-                   AND academic_year = ?
-                   AND is_locked = 0
-                   AND enrollment_status IN ('Pending', 'Enrolled', 'Partially Paid')
-                 ORDER BY FIELD(semester, 'Summer', '2nd', '1st') ASC, id DESC
-                 LIMIT 1"
-            );
-            if ($stmt_act) {
-                $stmt_act->bind_param('is', $student_id, $current_ay);
-                $stmt_act->execute();
-                $act_row = $stmt_act->get_result()->fetch_assoc();
-                if ($act_row && trim((string)$act_row['semester']) === '1st') {
-                    return "Premature future-year enrollment blocked: Seminarian is still active in AY {$current_ay} (1st Semester — {$act_row['year_level']}) and must complete 2nd Semester before enrolling in AY {$target_ay}.";
-                }
-            }
-        }
-
-        // 4. Propaedeutic Stage completion prerequisite before entering Philosophy I..IV
-        if (in_array($target_yl, ['First Year', 'Second Year', 'Third Year', 'Fourth Year'], true)) {
-            $has_philo_history = false;
-            $stmt_ph = $conn->prepare(
-                "SELECT COUNT(*) AS c FROM enrollments
-                 WHERE student_id = ? AND year_level IN ('First Year', 'Second Year', 'Third Year', 'Fourth Year')"
-            );
-            if ($stmt_ph) {
-                $stmt_ph->bind_param('i', $student_id);
-                $stmt_ph->execute();
-                $has_philo_history = ((int)($stmt_ph->get_result()->fetch_assoc()['c'] ?? 0)) > 0;
-            }
-
-            $is_currently_prop = ($cur_sem_yl === 'Propaedeutic Stage');
-            if ($is_currently_prop || !$has_philo_history) {
-                // Only block if student actually entered via Propaedeutic Stage (or is currently in Propaedeutic Stage)
-                $has_any_prop = $is_currently_prop;
-                if (!$has_any_prop) {
-                    $stmt_pr = $conn->prepare("SELECT COUNT(*) AS c FROM enrollments WHERE student_id = ? AND (year_level LIKE '%Propaedeutic%' OR program LIKE '%Propaedeutic%')");
-                    if ($stmt_pr) {
-                        $stmt_pr->bind_param('i', $student_id);
-                        $stmt_pr->execute();
-                        $has_any_prop = ((int)($stmt_pr->get_result()->fetch_assoc()['c'] ?? 0)) > 0;
-                    }
-                }
-                if ($has_any_prop && !registrar_has_completed_propaedeutic($conn, $student_id)) {
-                    return "Stage prerequisite not met: Seminarian cannot be enrolled or promoted to {$target_yl} (Bachelor of Arts in Philosophy) until both 1st and 2nd Semesters of Propaedeutic Stage are officially completed.";
-                }
-            }
         }
 
         return null;
@@ -1662,9 +1615,17 @@ if (!function_exists('registrar_enroll_student_in_term')) {
         string $standing = 'Regular',
         array $subject_ids = [],
         ?string $remarks = null,
-        int $actor_user_id = 0
+        int $actor_user_id = 0,
+        bool $allow_existing_update = false
     ): array {
-        if ($student_id <= 0 || trim($academic_year) === '') {
+        $academic_year = trim($academic_year);
+        if (function_exists('enformasys_normalize_semester')) {
+            $normSem = enformasys_normalize_semester($semester);
+            if ($normSem !== '') {
+                $semester = $normSem;
+            }
+        }
+        if ($student_id <= 0 || $academic_year === '') {
             return ['ok' => false, 'error' => 'Invalid student or academic year.'];
         }
         if (!in_array($semester, ['1st', '2nd', 'Summer'], true)) {
@@ -1742,13 +1703,40 @@ if (!function_exists('registrar_enroll_student_in_term')) {
             return ['ok' => false, 'error' => $guard_error];
         }
 
-        // Resolve curriculum version
+        // Prevent duplicate enrollment for the exact same (student_id, academic_year, semester)
+        if (!$allow_existing_update) {
+            $stmt_dup = $conn->prepare(
+                "SELECT id, year_level, enrollment_status FROM enrollments\n"
+                . "WHERE student_id = ? AND academic_year = ? AND semester = ?\n"
+                . "  AND COALESCE(enrollment_status, '') NOT IN ('Dropped', 'Cancelled')\n"
+                . "LIMIT 1"
+            );
+            if ($stmt_dup) {
+                $stmt_dup->bind_param('iss', $student_id, $academic_year, $semester);
+                $stmt_dup->execute();
+                $dup_row = $stmt_dup->get_result()->fetch_assoc();
+                if ($dup_row) {
+                    $dup_yl = trim((string)($dup_row['year_level'] ?? '')) ?: $year_level;
+                    $dup_st = trim((string)($dup_row['enrollment_status'] ?? '')) ?: 'Enrolled';
+                    return [
+                        'ok' => false,
+                        'error' => "Duplicate enrollment prevented: This seminarian already has an enrollment record for AY {$academic_year} ({$semester} Semester) — {$dup_yl} ({$dup_st})."
+                    ];
+                }
+            }
+        }
+
+        // Resolve curriculum version (preferring active version matched to target Academic Year)
         $curriculum_version_id = 0;
         $stmt_cv = $conn->prepare(
-            "SELECT id FROM curriculum_versions WHERE program = ? AND is_active = 1 AND archived_at IS NULL ORDER BY is_current DESC, id DESC LIMIT 1"
+            "SELECT cv.id\n"
+            . "FROM curriculum_versions cv\n"
+            . "LEFT JOIN academic_years ay ON ay.id = cv.academic_year_id\n"
+            . "WHERE cv.program = ? AND cv.is_active = 1 AND cv.archived_at IS NULL\n"
+            . "ORDER BY (ay.label = ?) DESC, cv.is_current DESC, cv.id DESC LIMIT 1"
         );
         if ($stmt_cv) {
-            $stmt_cv->bind_param('s', $program);
+            $stmt_cv->bind_param('ss', $program, $academic_year);
             $stmt_cv->execute();
             $cv_row = $stmt_cv->get_result()->fetch_assoc();
             $curriculum_version_id = (int)($cv_row['id'] ?? 0);
@@ -1759,13 +1747,34 @@ if (!function_exists('registrar_enroll_student_in_term')) {
             $stmt_cs = $conn->prepare(
                 "SELECT cs.subject_id FROM curriculum_subjects cs\n"
                 . "JOIN subjects s ON s.subject_id = cs.subject_id\n"
-                . "WHERE cs.curriculum_version_id = ? AND cs.year_level = ? AND cs.semester = ? AND cs.is_active = 1 AND s.archived_at IS NULL"
+                . "WHERE cs.curriculum_version_id = ? AND cs.year_level = ? AND cs.semester = ? AND cs.is_active = 1 AND s.archived_at IS NULL\n"
+                . "ORDER BY cs.sort_order ASC, s.subject_code ASC"
             );
-            $stmt_cs->bind_param('iss', $curriculum_version_id, $year_level, $semester);
-            $stmt_cs->execute();
-            $res_cs = $stmt_cs->get_result();
-            while ($r = $res_cs->fetch_assoc()) {
-                $subject_ids[] = (int)$r['subject_id'];
+            if ($stmt_cs) {
+                $stmt_cs->bind_param('iss', $curriculum_version_id, $year_level, $semester);
+                $stmt_cs->execute();
+                $res_cs = $stmt_cs->get_result();
+                while ($r = $res_cs->fetch_assoc()) {
+                    $subject_ids[] = (int)$r['subject_id'];
+                }
+            }
+            // Fallback across other active versions for same program if exact AY version has no subjects mapped yet
+            if (empty($subject_ids)) {
+                $stmt_cs_fb = $conn->prepare(
+                    "SELECT DISTINCT cs.subject_id FROM curriculum_subjects cs\n"
+                    . "JOIN curriculum_versions cv ON cv.id = cs.curriculum_version_id\n"
+                    . "JOIN subjects s ON s.subject_id = cs.subject_id\n"
+                    . "WHERE cv.program = ? AND cv.is_active = 1 AND cv.archived_at IS NULL\n"
+                    . "  AND cs.year_level = ? AND cs.semester = ? AND cs.is_active = 1 AND s.archived_at IS NULL"
+                );
+                if ($stmt_cs_fb) {
+                    $stmt_cs_fb->bind_param('sss', $program, $year_level, $semester);
+                    $stmt_cs_fb->execute();
+                    $res_cs_fb = $stmt_cs_fb->get_result();
+                    while ($r = $res_cs_fb->fetch_assoc()) {
+                        $subject_ids[] = (int)$r['subject_id'];
+                    }
+                }
             }
         } elseif (!empty($subject_ids) && $curriculum_version_id > 0 && $year_level !== 'Completed') {
             // Ensure explicitly passed subjects strictly match the student's current program and year_level

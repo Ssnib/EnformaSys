@@ -19,10 +19,20 @@ $is_registrar = $role === 'Registrar';
 $show_archived = isset($_GET['archived']) && $_GET['archived'] === '1' && $is_registrar;
 
 $current_ay = get_current_academic_year();
-$ay_options = get_active_academic_years();
+$ay_options = get_all_academic_years(true);
 if (!in_array($current_ay, $ay_options, true)) {
     array_unshift($ay_options, $current_ay);
 }
+$next_ay_default = $current_ay;
+if (preg_match('/^(\d{4})-(\d{4})$/', $current_ay, $ay_m)) {
+    $next_ay = ((int)$ay_m[1] + 1) . '-' . ((int)$ay_m[2] + 1);
+    $next_ay_default = $next_ay;
+    if (!in_array($next_ay, $ay_options, true)) {
+        array_unshift($ay_options, $next_ay);
+    }
+}
+$ay_options = array_values(array_unique(array_filter(array_map('trim', $ay_options))));
+usort($ay_options, static fn (string $a, string $b): int => strcmp($b, $a));
 
 $enroll_students = [];
 $res_enroll_students = $conn->query(
@@ -78,7 +88,7 @@ if (isset($_POST['enroll_existing_seminarian'])) {
             $error = "Please select a seminarian.";
         } elseif ($ay === '' || !in_array($ay, $ay_options, true)) {
             $error = "Invalid Academic Year.";
-        } elseif (!in_array($sem, ['1st', '2nd'], true)) {
+        } elseif (!in_array($sem, ['1st', '2nd', 'Summer'], true)) {
             $error = "Invalid semester.";
         } else {
             $stmt_st = $conn->prepare("SELECT s.id as student_id, s.program, s.year_level, s.academic_status FROM seminarians s WHERE s.id = ? LIMIT 1");
@@ -95,17 +105,11 @@ if (isset($_POST['enroll_existing_seminarian'])) {
                 $last_sem = trim((string)($last_rec['semester'] ?? ''));
                 $norm_last_yl = normalize_year_level($last_yl);
 
-                // Semester-aware auto-promotion calculation:
-                // 1. If enrolling for 2nd Semester: Target Year Level MUST remain exactly the same as current stage
-                // 2. If enrolling for 1st Semester: Only auto-promote if completed 2nd Semester of previous year
+                // Semester-aware default progression calculation (used when target year level is omitted)
                 $calculated_next_yl = calculate_target_year_level($norm_last_yl, $last_sem, $sem);
-
-                // Auto-determine target year level if empty, or normalize submitted value
-                if ($sem === '2nd') {
-                    $target_yl = $norm_last_yl;
-                } else {
-                    $target_yl = ($target_yl_raw === '') ? $calculated_next_yl : normalize_year_level($target_yl_raw);
-                }
+                $target_yl = ($target_yl_raw === '')
+                    ? $calculated_next_yl
+                    : ($target_yl_raw === 'Completed' ? 'Completed' : normalize_year_level($target_yl_raw));
 
                 $allowed_year_levels = [
                     'Propaedeutic Stage',
@@ -140,6 +144,7 @@ if (isset($_POST['enroll_existing_seminarian'])) {
                             registrar_sync_and_migrate($conn, true);
                         }
                         $success = "Seminarian successfully completed formation and marked as Graduated for AY " . htmlspecialchars($ay) . ".";
+                        $_SESSION['toast_success'] = $success;
                         log_activity((int)($_SESSION['user'] ?? 0), "Promoted seminarian ID " . $sid . " to Completed/Graduated (" . $ay . ")");
                     } else {
                         $error = "Failed to update completion status.";
@@ -155,115 +160,38 @@ if (isset($_POST['enroll_existing_seminarian'])) {
                         $p = 'Propaedeutic';
                     }
 
-                    $guard_err = function_exists('registrar_validate_enrollment_guardrails')
-                        ? registrar_validate_enrollment_guardrails($conn, $sid, $ay, $sem, $target_yl, $p)
-                        : null;
-                    if ($guard_err !== null) {
-                        $error = $guard_err;
-                    } else {
-
-                    // Look up curriculum version matching program and term
-                    $stmt_cv = $conn->prepare("
-                        SELECT cv.id 
-                        FROM curriculum_versions cv
-                        LEFT JOIN academic_years ay ON ay.id = cv.academic_year_id
-                        WHERE cv.program = ? 
-                          AND cv.is_active = 1 
-                          AND cv.archived_at IS NULL
-                        ORDER BY (ay.label = ?) DESC, cv.is_current DESC, cv.id DESC 
-                        LIMIT 1
-                    ");
-                    $stmt_cv->bind_param('ss', $p, $ay);
-                    $stmt_cv->execute();
-                    $cv_row = $stmt_cv->get_result()->fetch_assoc();
-                    $curriculum_version_id = (int)($cv_row['id'] ?? 0);
-
-                    if ($curriculum_version_id <= 0) {
-                        $stmt_cv_fb = $conn->prepare("SELECT id FROM curriculum_versions WHERE program = ? AND is_active = 1 AND archived_at IS NULL ORDER BY is_current DESC, id DESC LIMIT 1");
-                        $stmt_cv_fb->bind_param('s', $p);
-                        $stmt_cv_fb->execute();
-                        $cv_fb_row = $stmt_cv_fb->get_result()->fetch_assoc();
-                        $curriculum_version_id = (int)($cv_fb_row['id'] ?? 0);
+                    $picked = [];
+                    if ($status === 'Irregular') {
+                        $picked = array_values(array_filter(array_map('intval', (array)($_POST['subject_ids'] ?? [])), static fn ($v) => $v > 0));
                     }
 
-                    if ($curriculum_version_id <= 0) {
-                        $error = "No active curriculum version found for " . htmlspecialchars($p) . ".";
+                    $res_enr = registrar_enroll_student_in_term(
+                        $conn,
+                        $sid,
+                        $ay,
+                        $sem,
+                        $target_yl,
+                        $p,
+                        $status !== '' ? $status : 'Regular',
+                        $picked,
+                        'Enrolled via Manage Seminarians promotion workflow',
+                        (int)($_SESSION['user'] ?? 0),
+                        false
+                    );
+
+                    if (!empty($res_enr['ok'])) {
+                        $sub_cnt = (int)($res_enr['subjects_count'] ?? 0);
+                        $success = "Enrollment updated. Seminarian enrolled in " . htmlspecialchars(get_year_level_display($target_yl)) . " for AY {$ay} ({$sem} Sem). Auto-loaded subjects: {$sub_cnt}.";
+                        $_SESSION['toast_success'] = $success;
+                        log_activity((int)($_SESSION['user'] ?? 0), "Enrolled existing seminarian ID " . $sid . " (" . $ay . " " . $sem . ", " . $target_yl . ")");
                     } else {
-                        $items = [];
-                        $stmt_items = $conn->prepare(
-                            "SELECT cs.subject_id\n"
-                            . "FROM curriculum_subjects cs\n"
-                            . "JOIN subjects s ON s.subject_id = cs.subject_id\n"
-                            . "WHERE cs.curriculum_version_id = ? AND cs.year_level = ? AND cs.semester = ? AND cs.is_active = 1 AND s.archived_at IS NULL"
-                        );
-                        $stmt_items->bind_param('iss', $curriculum_version_id, $target_yl, $sem);
-                        $stmt_items->execute();
-                        $res = $stmt_items->get_result();
-                        while ($r = $res->fetch_assoc()) {
-                            $items[] = (int)($r['subject_id'] ?? 0);
-                        }
-                        $items = array_values(array_filter($items, static fn ($v) => $v > 0));
-
-                        if (count($items) === 0) {
-                            $error = "No curriculum subjects found for " . htmlspecialchars($target_yl) . " (" . htmlspecialchars($sem) . " Semester).";
-                        } else {
-                            $selected = $items;
-                            if ($status === 'Irregular') {
-                                $picked = array_map('intval', (array)($_POST['subject_ids'] ?? []));
-                                $picked = array_values(array_filter($picked, static fn ($v) => $v > 0));
-                                if (count($picked) > 0) {
-                                    $selected = array_values(array_intersect($picked, $items));
-                                }
-                            }
-
-                            if (count($selected) === 0) {
-                                $error = "No subjects selected.";
-                            } else {
-                                $conn->begin_transaction();
-                                try {
-                                    $stmt_before = $conn->prepare("SELECT COUNT(*) as c FROM student_enrolled_subjects WHERE student_id = ? AND academic_year = ? AND semester = ?");
-                                    $stmt_before->bind_param('iss', $sid, $ay, $sem);
-                                    $stmt_before->execute();
-                                    $before_count = (int)($stmt_before->get_result()->fetch_assoc()['c'] ?? 0);
-
-                                    $stmt_update = $conn->prepare("UPDATE seminarians SET current_academic_year = ?, year_level = ?, program = ?, enrollment_status = 'Enrolled' WHERE id = ?");
-                                    $stmt_update->bind_param('sssi', $ay, $target_yl, $p, $sid);
-                                    $stmt_update->execute();
-
-                                    $stmt_sem_sub = $conn->prepare("INSERT IGNORE INTO semester_subjects (subject_id, semester, academic_year, year_level) VALUES (?, ?, ?, ?)");
-                                    $stmt_enr = $conn->prepare("INSERT IGNORE INTO student_enrolled_subjects (student_id, subject_id, curriculum_version_id, program, year_level, semester, academic_year, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'Enrolled')");
-
-                                    foreach ($selected as $sub_id) {
-                                        $stmt_sem_sub->bind_param('isss', $sub_id, $sem, $ay, $target_yl);
-                                        $stmt_sem_sub->execute();
-
-                                        $stmt_enr->bind_param('iiissss', $sid, $sub_id, $curriculum_version_id, $p, $target_yl, $sem, $ay);
-                                        $stmt_enr->execute();
-                                    }
-
-                                    $stmt_after = $conn->prepare("SELECT COUNT(*) as c FROM student_enrolled_subjects WHERE student_id = ? AND academic_year = ? AND semester = ?");
-                                    $stmt_after->bind_param('iss', $sid, $ay, $sem);
-                                    $stmt_after->execute();
-                                    $after_count = (int)($stmt_after->get_result()->fetch_assoc()['c'] ?? 0);
-                                    $added = max(0, $after_count - $before_count);
-
-                                    $conn->commit();
-                                    if (function_exists('registrar_sync_and_migrate')) {
-                                        $conn->query("UPDATE enrollments SET is_locked = 1, enrollment_status = IF(enrollment_status = 'Enrolled', 'Completed', enrollment_status) WHERE student_id = " . (int)$sid . " AND NOT (academic_year = '" . $conn->real_escape_string($ay) . "' AND semester = '" . $conn->real_escape_string($sem) . "')");
-                                        registrar_sync_and_migrate($conn, true);
-                                    }
-                                    $success = "Enrollment updated. Seminarian promoted to " . htmlspecialchars(get_year_level_display($target_yl)) . ". Added subjects: " . (int)$added . " • Total this term: " . (int)$after_count;
-                                    log_activity((int)($_SESSION['user'] ?? 0), "Enrolled existing seminarian ID " . $sid . " (" . $ay . " " . $sem . ", " . $target_yl . ")");
-                                } catch (Exception $e) {
-                                    $conn->rollback();
-                                    $error = "Failed to enroll subjects: " . $e->getMessage();
-                                }
-                            }
-                        }
-                    }
+                        $error = (string)($res_enr['error'] ?? 'Failed to enroll seminarian.');
                     }
                 }
             }
+        }
+        if (isset($error) && $error !== '') {
+            $_SESSION['toast_error'] = $error;
         }
     }
 }
@@ -538,6 +466,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         Total: <?php echo (int)$total_rows; ?> <?php echo $filter === 'pending' ? 'pending' : ($filter === 'enrolled' ? 'enrolled' : ''); ?> seminarians
                     </span>
                     <?php if (!$show_archived && $is_registrar) { ?>
+                        <button type="button" id="openEnrollExistingModal" class="action-btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.825rem; display: inline-flex; align-items: center; gap: 0.35rem;">
+                            <i class="fas fa-arrow-up-right-dots"></i> Enroll to Next Year / Sem
+                        </button>
                         <a href="enrollment_records.php?open_enroll=1" class="action-btn-secondary" style="padding: 0.45rem 0.9rem; font-size: 0.825rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;">
                             <i class="fas fa-user-check"></i> Go to Enrollment
                         </a>
@@ -828,19 +759,19 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             </div>
 
             <?php if (!$show_archived && $is_registrar) { ?>
-            <div class="modal" id="enrollExistingModal" aria-hidden="true">
+            <div class="modal" data-global-modal="1" id="enrollExistingModal" aria-hidden="true">
                 <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="enrollExistingTitle">
                     <div class="modal-header">
                         <div class="modal-title" id="enrollExistingTitle"><i class="fas fa-user-check"></i> Enroll Existing Seminarian</div>
                         <button type="button" class="modal-close" data-modal-close aria-label="Close">&times;</button>
                     </div>
                     <div class="modal-body">
-                        <form method="post" id="enrollExistingForm">
+                        <form method="post" id="enrollExistingForm" class="modal-form" data-no-auto="1">
                             <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                             <input type="hidden" name="existing_student_id" id="existing_student_id" value="">
 
                             <div class="field">
-                                <label>Seminarian (search)</label>
+                                <label for="existing_student_search">Seminarian (search)</label>
                                 <input type="search" id="existing_student_search" inputmode="search" autocomplete="off" placeholder="Type student name...">
                                 <div id="existing_student_results" style="display:none; position:relative;"></div>
                             </div>
@@ -855,14 +786,14 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         Auto-Promoted
                                     </span>
                                 </div>
-                                <div id="existing_progression_text" style="font-size:0.875rem; color:#1e293b; line-height:1.45;">
+                                <div id="existing_progression_text" style="font-size:0.875rem; line-height:1.45;">
                                 </div>
                             </div>
 
                             <div class="form-grid two">
                                 <div class="field">
-                                    <label>Academic Year</label>
-                                    <select name="academic_year" required>
+                                    <label for="existing_academic_year">Academic Year</label>
+                                    <select name="academic_year" id="existing_academic_year" data-no-auto="1" data-active-ay="<?php echo htmlspecialchars($current_ay); ?>" data-next-ay="<?php echo htmlspecialchars($next_ay_default); ?>" required>
                                         <?php foreach ($ay_options as $ay) { ?>
                                             <option value="<?php echo htmlspecialchars($ay); ?>" <?php echo $ay === $current_ay ? 'selected' : ''; ?>>
                                                 <?php echo htmlspecialchars($ay); ?>
@@ -871,22 +802,23 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     </select>
                                 </div>
                                 <div class="field">
-                                    <label>Semester</label>
-                                    <select name="semester" id="existing_semester" required>
+                                    <label for="existing_semester">Semester</label>
+                                    <select name="semester" id="existing_semester" data-no-auto="1" required>
                                         <option value="1st">First Semester</option>
                                         <option value="2nd">Second Semester</option>
+                                        <option value="Summer">Summer Term</option>
                                     </select>
                                 </div>
                             </div>
 
                             <div class="field">
                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
-                                    <label style="margin:0;">Target Year Level</label>
+                                    <label for="existing_target_year_level" style="margin:0;">Target Year Level</label>
                                     <span id="auto_promo_hint" style="display:none; font-size:0.75rem; font-weight:600; color:#16a34a;">
                                         <i class="fas fa-check-circle"></i> Auto-selected next level
                                     </span>
                                 </div>
-                                <select name="target_year_level" id="existing_target_year_level" required>
+                                <select name="target_year_level" id="existing_target_year_level" data-no-auto="1" required>
                                     <option value="">Select Target Year Level</option>
                                     <option value="Propaedeutic Stage">Propaedeutic Stage</option>
                                     <option value="First Year">1st Year (First Year)</option>
@@ -896,6 +828,8 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     <option value="Completed">Completed / Graduated</option>
                                 </select>
                             </div>
+
+                            <div id="existing_subjects_preview" style="display:none; margin-top: 0.75rem; padding: 0.85rem 1rem; border-radius: 10px; border: 1px solid var(--border-hairline, rgba(92,58,49,0.14)); font-size: 0.8rem;"></div>
 
                             <div class="modal-actions">
                                 <button type="button" class="modal-close" data-modal-close>Cancel</button>
@@ -1027,8 +961,10 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         const input = document.getElementById('existing_student_search');
         const resultsHost = document.getElementById('existing_student_results');
         const idInput = document.getElementById('existing_student_id');
+        const aySelect = document.getElementById('existing_academic_year');
         const semesterSelect = document.getElementById('existing_semester');
         const yearLevelSelect = document.getElementById('existing_target_year_level');
+        const subjectsPreview = document.getElementById('existing_subjects_preview');
         const form = document.getElementById('enrollExistingForm');
         const progCard = document.getElementById('existing_progression_card');
         const progBadge = document.getElementById('existing_progression_badge');
@@ -1086,34 +1022,97 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             resultsHost.style.display = 'none';
         }
 
-        function applySemesterAwareProgression(st) {
+        function loadExistingCurriculumPreview() {
+            if (!subjectsPreview || !aySelect || !semesterSelect || !yearLevelSelect) return;
+            const yl = (yearLevelSelect.value || '').trim();
+            if (!yl) {
+                subjectsPreview.style.display = 'none';
+                subjectsPreview.innerHTML = '';
+                return;
+            }
+            const params = new URLSearchParams({
+                action: 'term_curriculum_subjects',
+                student_id: idInput.value || '0',
+                academic_year: aySelect.value || '',
+                semester: semesterSelect.value || '1st',
+                year_level: yl
+            });
+            fetch('ajax.php?' + params.toString(), {
+                method: 'GET',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then((r) => r.json())
+                .then((data) => {
+                    if (!data || !data.ok) return;
+                    subjectsPreview.style.display = 'block';
+                    const subs = Array.isArray(data.subjects) ? data.subjects : [];
+                    let html = '';
+                    if (data.already_enrolled) {
+                        html += `<div style="margin-bottom:6px;padding:6px 10px;border-radius:8px;background:rgba(225,29,72,0.10);border:1px solid rgba(225,29,72,0.28);color:#be123c;font-weight:700;"><i class="fas fa-triangle-exclamation"></i> Already enrolled for AY ${aySelect.value} (${semesterSelect.value} Sem) as ${data.existing_year_level || yl}.</div>`;
+                    }
+                    if (yl === 'Completed') {
+                        html += `<div><strong>Graduation:</strong> Marks this seminarian as Completed / Graduated.</div>`;
+                    } else {
+                        html += `<div><strong>Curriculum Subjects (${subs.length} • ${data.total_units || 0} units):</strong> ` +
+                            (subs.length ? subs.map((s) => `${s.subject_code || s.subject_name}`).join(', ') : 'No active curriculum subjects mapped for this stage/term.') +
+                            `</div>`;
+                    }
+                    subjectsPreview.innerHTML = html;
+                })
+                .catch(() => {});
+        }
+
+        function applySemesterAwareProgression(st, source) {
             if (!st) return;
+            [aySelect, semesterSelect, yearLevelSelect].forEach((el) => {
+                if (!el) return;
+                el.disabled = false;
+                el.removeAttribute('readonly');
+                el.style.pointerEvents = 'auto';
+                Array.from(el.options || []).forEach((o) => { o.disabled = false; });
+            });
+
+            if (source === 'student' && aySelect) {
+                yearLevelSelect.dataset.manualOverride = '0';
+                const activeAy = aySelect.getAttribute('data-active-ay') || '';
+                const nextAy = aySelect.getAttribute('data-next-ay') || activeAy;
+                if ((st.last_semester || '') === '1st') {
+                    semesterSelect.value = '2nd';
+                    if (st.last_academic_year && Array.from(aySelect.options).some((o) => o.value === st.last_academic_year)) {
+                        aySelect.value = st.last_academic_year;
+                    } else if (activeAy) {
+                        aySelect.value = activeAy;
+                    }
+                } else if ((st.last_semester || '') === '2nd') {
+                    semesterSelect.value = '1st';
+                    if (nextAy && Array.from(aySelect.options).some((o) => o.value === nextAy)) {
+                        aySelect.value = nextAy;
+                    }
+                }
+            }
+
             const selectedSem = (semesterSelect.value || '1st').trim();
+            const selectedAy = aySelect ? (aySelect.value || '').trim() : '';
             const fromLevel = st.last_year_level || st.current_year_level || 'Propaedeutic Stage';
             const fromLabel = st.last_year_level_display || yearLevelLabels[fromLevel] || fromLevel;
             const lastSem = (st.last_semester || '').trim();
+            const advancingAy = !!(st.last_academic_year && selectedAy && selectedAy > st.last_academic_year);
 
             let toLevel = fromLevel;
             let isPromotion = false;
 
-            // Conditional check on selected 'Semester' dropdown:
-            // 1. If 2nd Semester: Target Year Level MUST remain exactly the same as current stage/year level.
-            // 2. If 1st Semester: ONLY auto-promote if completed 2nd Semester of previous year.
             if (selectedSem === '2nd') {
                 toLevel = fromLevel;
                 isPromotion = false;
-            } else if (selectedSem === '1st') {
-                if (lastSem === '2nd') {
-                    toLevel = st.next_year_level || progressionMap[fromLevel] || 'First Year';
-                    isPromotion = true;
-                } else {
-                    toLevel = fromLevel;
-                    isPromotion = false;
-                }
+            } else if (selectedSem === '1st' && (lastSem === '2nd' || advancingAy)) {
+                toLevel = st.next_year_level || progressionMap[fromLevel] || 'First Year';
+                isPromotion = true;
             }
 
-            // Automatically pre-populate target year level dropdown
-            yearLevelSelect.value = toLevel;
+            if (yearLevelSelect.dataset.manualOverride !== '1' && source !== 'year_level') {
+                yearLevelSelect.value = toLevel;
+            }
+            loadExistingCurriculumPreview();
 
             // Display dynamic auto-promotion notification card
             if (progCard && progText) {
@@ -1217,7 +1216,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     currentSelectedStudent = st;
                     input.value = st.display;
                     idInput.value = String(st.id);
-                    applySemesterAwareProgression(st);
+                    applySemesterAwareProgression(st, 'student');
                     clearResults();
                 });
                 box.appendChild(btn);
@@ -1239,13 +1238,26 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
         function openModal() {
             modal.classList.add('open');
+            modal.style.pointerEvents = 'auto';
             modal.setAttribute('aria-hidden', 'false');
             currentSelectedStudent = null;
             idInput.value = '';
             input.value = '';
+            yearLevelSelect.dataset.manualOverride = '0';
             yearLevelSelect.value = '';
+            [aySelect, semesterSelect, yearLevelSelect].forEach((el) => {
+                if (!el) return;
+                el.disabled = false;
+                el.removeAttribute('readonly');
+                el.style.pointerEvents = 'auto';
+                Array.from(el.options || []).forEach((o) => { o.disabled = false; });
+            });
             if (progCard) progCard.style.display = 'none';
             if (autoHint) autoHint.style.display = 'none';
+            if (subjectsPreview) {
+                subjectsPreview.style.display = 'none';
+                subjectsPreview.innerHTML = '';
+            }
             clearResults();
             input.focus();
         }
@@ -1281,8 +1293,23 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         });
         semesterSelect.addEventListener('change', () => {
             if (currentSelectedStudent) {
-                applySemesterAwareProgression(currentSelectedStudent);
+                applySemesterAwareProgression(currentSelectedStudent, 'semester');
+            } else {
+                loadExistingCurriculumPreview();
             }
+        });
+        if (aySelect) {
+            aySelect.addEventListener('change', () => {
+                if (currentSelectedStudent) {
+                    applySemesterAwareProgression(currentSelectedStudent, 'academic_year');
+                } else {
+                    loadExistingCurriculumPreview();
+                }
+            });
+        }
+        yearLevelSelect.addEventListener('change', () => {
+            yearLevelSelect.dataset.manualOverride = '1';
+            loadExistingCurriculumPreview();
         });
         document.addEventListener('click', (e) => {
             if (e.target === input || resultsHost.contains(e.target)) return;
@@ -1292,7 +1319,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         form.addEventListener('submit', (e) => {
             if (!idInput.value) {
                 e.preventDefault();
-                alert('Please select a seminarian from the search results.');
+                if (typeof window.showToast === 'function') {
+                    window.showToast('Please select a seminarian from the search results.', 'error');
+                }
             }
         });
     })();
