@@ -4,6 +4,7 @@
  * duplicate-prevention, and smart-validation helpers for EnformaSys
  * Formator Evaluation modules (Academic, Human, Pastoral, Spiritual).
  */
+require_once __DIR__ . '/url.php';
 
 /**
  * Returns whitelisted database and route configuration for an evaluation module.
@@ -1089,7 +1090,7 @@ function eval_render_batch_panel(
                     </div>
                 </div>
                 <?php if ($last_eval_id > 0) { ?>
-                    <a href="<?php echo htmlspecialchars($cfg['report_file'] . '?evaluation_id=' . $last_eval_id, ENT_QUOTES, 'UTF-8'); ?>"
+                    <a href="<?php echo htmlspecialchars(capstone_append_return_to($cfg['report_file'] . '?evaluation_id=' . $last_eval_id), ENT_QUOTES, 'UTF-8'); ?>"
                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold shrink-0">
                         <i class="fas fa-file-lines"></i> View Sample Report
                     </a>
@@ -1322,7 +1323,7 @@ function eval_render_batch_panel(
                             <div class="flex items-center gap-2 shrink-0 sm:justify-end">
                                 <?php if ($is_graduated) { ?>
                                     <?php if ($is_evaluated && $eval_id > 0) { ?>
-                                        <a href="<?php echo htmlspecialchars($cfg['report_file'] . '?evaluation_id=' . $eval_id, ENT_QUOTES, 'UTF-8'); ?>"
+                                        <a href="<?php echo htmlspecialchars(capstone_append_return_to($cfg['report_file'] . '?evaluation_id=' . $eval_id), ENT_QUOTES, 'UTF-8'); ?>"
                                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FDF8F8] hover:bg-[#F8EEEE] text-[#59443F] border border-[#E2C9C8] text-xs font-bold transition-colors"
                                            title="View historical evaluation report">
                                             <i class="fas fa-file-lines"></i> Report
@@ -1334,7 +1335,7 @@ function eval_render_batch_panel(
                                     </span>
                                 <?php } elseif ($is_evaluated) { ?>
                                     <?php if ($eval_id > 0) { ?>
-                                        <a href="<?php echo htmlspecialchars($cfg['report_file'] . '?evaluation_id=' . $eval_id, ENT_QUOTES, 'UTF-8'); ?>"
+                                        <a href="<?php echo htmlspecialchars(capstone_append_return_to($cfg['report_file'] . '?evaluation_id=' . $eval_id), ENT_QUOTES, 'UTF-8'); ?>"
                                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FDF8F8] hover:bg-[#F8EEEE] text-[#59443F] border border-[#E2C9C8] text-xs font-bold transition-colors"
                                            title="View evaluation report">
                                             <i class="fas fa-file-lines"></i> Report
@@ -1659,7 +1660,7 @@ function eval_render_already_evaluated_banner(
                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#59443F] hover:bg-[#43322E] text-white text-xs font-bold shadow-sm transition-colors">
                     <i class="fas fa-arrow-left"></i> Back to Evaluate Seminarians
                 </a>
-                <a href="<?php echo htmlspecialchars($cfg['report_file'] . '?evaluation_id=' . $existing_eval_id, ENT_QUOTES, 'UTF-8'); ?>"
+                <a href="<?php echo htmlspecialchars(capstone_append_return_to($cfg['report_file'] . '?evaluation_id=' . $existing_eval_id), ENT_QUOTES, 'UTF-8'); ?>"
                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F8EEEE] hover:bg-[#EFE0DF] text-[#59443F] border border-[#E2C9C8] text-xs font-bold transition-colors">
                     <i class="fas fa-file-lines"></i> View Report
                 </a>
@@ -2192,7 +2193,7 @@ function eval_render_inactive_term_blocked_banner(
     string $record_sem = ''
 ): void {
     $cfg = eval_module_config($module);
-    $report_url = $cfg['report_file'] . '?evaluation_id=' . $evaluation_id;
+    $report_url = capstone_append_return_to($cfg['report_file'] . '?evaluation_id=' . $evaluation_id, $cfg['list_file']);
     $list_url = $cfg['list_file'];
     ?>
     <div style="margin-top: 1.25rem; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 14px; padding: 1.5rem; color: #78350f;">

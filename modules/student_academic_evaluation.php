@@ -153,7 +153,7 @@ if ($spiritual_rows && $spiritual_rows->num_rows > 0) {
             'badge_class' => $sp_interp['badge_class'],
             'growth_status' => $r['growth_status'] ?: 'Consistent Progress',
             'date' => date('M d, Y', strtotime((string)$r['evaluation_date'])),
-            'report_url' => 'sfe_report.php?evaluation_id=' . (int)$r['evaluation_id'],
+            'report_url' => capstone_append_return_to('sfe_report.php?evaluation_id=' . (int)$r['evaluation_id'], capstone_current_return_to(['tab' => 'spiritual'])),
         ];
     }
 } else {
@@ -205,7 +205,7 @@ if ($human_rows && $human_rows->num_rows > 0) {
             'badge_class' => $hu_interp['badge_class'],
             'growth_status' => $r['growth_status'] ?: 'Maturing Steadily',
             'date' => date('M d, Y', strtotime((string)$r['evaluation_date'])),
-            'report_url' => 'hfe_report.php?evaluation_id=' . (int)$r['evaluation_id'],
+            'report_url' => capstone_append_return_to('hfe_report.php?evaluation_id=' . (int)$r['evaluation_id'], capstone_current_return_to(['tab' => 'human'])),
         ];
     }
 } else {
@@ -257,7 +257,7 @@ if ($pastoral_rows && $pastoral_rows->num_rows > 0) {
             'badge_class' => $pa_interp['badge_class'],
             'growth_status' => $r['growth_status'] ?: 'Active Ministry Zeal',
             'date' => date('M d, Y', strtotime((string)$r['evaluation_date'])),
-            'report_url' => 'pfe_report.php?evaluation_id=' . (int)$r['evaluation_id'],
+            'report_url' => capstone_append_return_to('pfe_report.php?evaluation_id=' . (int)$r['evaluation_id'], capstone_current_return_to(['tab' => 'pastoral'])),
         ];
     }
 } else {
@@ -517,7 +517,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         <td class="px-6 py-4 text-xs text-[#8B7168]"><?php echo htmlspecialchars(date('M d, Y', strtotime((string)$r['evaluation_date']))); ?></td>
                                         <td class="px-6 py-4 text-right">
                                             <?php if ($row_allowed): ?>
-                                                <a href="afe_report.php?evaluation_id=<?php echo (int)$r['evaluation_id']; ?>" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] border border-[#E8C7C5]/60 transition-all shadow-xs">
+                                                <a href="<?php echo htmlspecialchars(capstone_append_return_to('afe_report.php?evaluation_id=' . (int)$r['evaluation_id'], capstone_current_return_to(['tab' => 'academic'])), ENT_QUOTES, 'UTF-8'); ?>" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] border border-[#E8C7C5]/60 transition-all shadow-xs">
                                                     <i class="fa-solid fa-file-lines text-xs text-[#8B7168]"></i>
                                                     <span>View</span>
                                                 </a>

@@ -466,7 +466,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     ?>
                                         <tr class="hover:bg-[#F8EEEE]/40 transition">
                                             <td class="py-3.5 px-5 sm:px-6">
-                                                <a href="sfe_report.php?evaluation_id=<?php echo (int)$r['evaluation_id']; ?>" class="font-bold text-[#59443F] hover:text-[#8B7168] transition">
+                                                <a href="<?php echo htmlspecialchars(capstone_append_return_to('sfe_report.php?evaluation_id=' . (int)$r['evaluation_id']), ENT_QUOTES, 'UTF-8'); ?>" class="font-bold text-[#59443F] hover:text-[#8B7168] transition">
                                                     <?php echo htmlspecialchars($name); ?>
                                                 </a>
                                             </td>

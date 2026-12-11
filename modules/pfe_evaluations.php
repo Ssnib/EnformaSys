@@ -108,7 +108,7 @@ while ($r = $rows->fetch_assoc()) {
         <td><?php echo htmlspecialchars((string)($r['interpretation'] ?? '')); ?></td>
         <td style="color: var(--text-secondary);"><?php echo htmlspecialchars(date('M d, Y', strtotime((string)$r['evaluation_date']))); ?></td>
         <td style="white-space: nowrap;">
-            <a href="pfe_report.php?evaluation_id=<?php echo (int)$r['evaluation_id']; ?>" class="capstone-btn-secondary" style="margin: 0; padding: 0.4rem 0.6rem; text-decoration: none;" title="View/Print">
+            <a href="<?php echo htmlspecialchars(capstone_append_return_to('pfe_report.php?evaluation_id=' . (int)$r['evaluation_id']), ENT_QUOTES, 'UTF-8'); ?>" class="capstone-btn-secondary" style="margin: 0; padding: 0.4rem 0.6rem; text-decoration: none;" title="View/Print">
                 <i class="fas fa-print"></i>
             </a>
             <?php if (!$show_archived) { ?>

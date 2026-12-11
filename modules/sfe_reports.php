@@ -84,7 +84,7 @@ while ($r = $rows->fetch_assoc()) {
         <td><?php echo $gs !== '' ? htmlspecialchars($gs) : '-'; ?></td>
         <td style="color: var(--text-secondary);"><?php echo htmlspecialchars(date('M d, Y', strtotime((string)$r['evaluation_date']))); ?></td>
         <td style="white-space: nowrap;">
-            <a class="capstone-btn-secondary" style="padding: 0.4rem 0.6rem; text-decoration: none;" href="sfe_report.php?evaluation_id=<?php echo (int)$r['evaluation_id']; ?>">
+            <a class="capstone-btn-secondary" style="padding: 0.4rem 0.6rem; text-decoration: none;" href="<?php echo htmlspecialchars(capstone_append_return_to('sfe_report.php?evaluation_id=' . (int)$r['evaluation_id']), ENT_QUOTES, 'UTF-8'); ?>">
                 <i class="fas fa-file-lines"></i> View
             </a>
         </td>

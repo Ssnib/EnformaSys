@@ -778,7 +778,7 @@ function render_formation_score_cell(?array $eval, string $report_page, string $
     $eval_id = (int)($eval['eval_id'] ?? 0);
 
     $score_html = $eval_id > 0
-        ? '<a href="' . htmlspecialchars($report_page . '?evaluation_id=' . $eval_id) . '" class="text-sm font-bold text-gray-800 hover:text-teal-700 hover:underline transition-colors no-underline" title="View full evaluation report">' . $score_text . '</a>'
+        ? '<a href="' . htmlspecialchars(capstone_append_return_to($report_page . '?evaluation_id=' . $eval_id), ENT_QUOTES, 'UTF-8') . '" class="text-sm font-bold text-gray-800 hover:text-teal-700 hover:underline transition-colors no-underline" title="View full evaluation report">' . $score_text . '</a>'
         : '<span class="text-sm font-bold text-gray-800">' . $score_text . '</span>';
 
     $rating_html = $label_text !== ''

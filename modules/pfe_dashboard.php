@@ -364,7 +364,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                             </td>
                                             <td class="py-3.5 px-5 sm:px-6 text-right text-[#8B7168] text-[11px]"><?php echo htmlspecialchars(date('M d, Y', strtotime((string)$r['evaluation_date']))); ?></td>
                                             <td class="py-3.5 px-5 sm:px-6 text-right">
-                                                <a class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[11px] font-bold border border-[#E8C7C5]/60 transition shadow-2xs" href="pfe_report.php?evaluation_id=<?php echo (int)$r['evaluation_id']; ?>">
+                                                <a class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[11px] font-bold border border-[#E8C7C5]/60 transition shadow-2xs" href="<?php echo htmlspecialchars(capstone_append_return_to('pfe_report.php?evaluation_id=' . (int)$r['evaluation_id']), ENT_QUOTES, 'UTF-8'); ?>">
                                                     <i class="fa-solid fa-file-lines text-[10px]"></i> View
                                                 </a>
                                             </td>

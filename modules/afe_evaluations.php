@@ -102,7 +102,7 @@ while ($r = $rows->fetch_assoc()) {
         <td><?php echo htmlspecialchars((string)($r['rating_label'] ?? '')); ?></td>
         <td style="color: var(--text-secondary);"><?php echo htmlspecialchars(date('M d, Y', strtotime((string)$r['evaluation_date']))); ?></td>
         <td style="white-space: nowrap;">
-            <a href="afe_report.php?evaluation_id=<?php echo (int)$r['evaluation_id']; ?>" class="back-link" style="margin: 0; white-space: nowrap;"><i class="fas fa-print"></i></a>
+            <a href="<?php echo htmlspecialchars(capstone_append_return_to('afe_report.php?evaluation_id=' . (int)$r['evaluation_id']), ENT_QUOTES, 'UTF-8'); ?>" class="back-link" style="margin: 0; white-space: nowrap;"><i class="fas fa-print"></i></a>
             <?php if (!$show_archived) { ?>
                 <?php if ($is_graduated) { ?>
                     <span class="bg-gray-100 text-gray-500 text-xs px-2 py-1 rounded-full font-medium" style="margin-left: 0.35rem;" title="Cannot submit evaluation: This student has already graduated/completed the program.">Graduated</span>

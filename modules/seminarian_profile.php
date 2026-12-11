@@ -2008,7 +2008,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <!-- Action Button -->
                             <div class="mt-3 pt-2 border-t border-slate-100">
                                 <?php if (!empty($eval_details['Academic']['eval_id'])): ?>
-                                    <a href="afe_report.php?evaluation_id=<?php echo (int)$eval_details['Academic']['eval_id']; ?>" class="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] transition-all shadow-xs text-decoration-none">
+                                    <a href="<?php echo htmlspecialchars(capstone_append_return_to('afe_report.php?evaluation_id=' . (int)$eval_details['Academic']['eval_id']), ENT_QUOTES, 'UTF-8'); ?>" class="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] transition-all shadow-xs text-decoration-none">
                                         <span>View Details</span>
                                         <i class="fas fa-arrow-up-right-from-square text-[10px]"></i>
                                     </a>
@@ -2070,7 +2070,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <!-- Action Button -->
                             <div class="mt-3 pt-2 border-t border-slate-100">
                                 <?php if (!empty($eval_details['Pastoral']['eval_id'])): ?>
-                                    <a href="pfe_report.php?evaluation_id=<?php echo (int)$eval_details['Pastoral']['eval_id']; ?>" class="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition-all shadow-xs text-decoration-none">
+                                    <a href="<?php echo htmlspecialchars(capstone_append_return_to('pfe_report.php?evaluation_id=' . (int)$eval_details['Pastoral']['eval_id']), ENT_QUOTES, 'UTF-8'); ?>" class="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition-all shadow-xs text-decoration-none">
                                         <span>View Details</span>
                                         <i class="fas fa-arrow-up-right-from-square text-[10px]"></i>
                                     </a>
@@ -2132,7 +2132,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <!-- Action Button -->
                             <div class="mt-3 pt-2 border-t border-slate-100">
                                 <?php if (!empty($eval_details['Spiritual']['eval_id'])): ?>
-                                    <a href="sfe_report.php?evaluation_id=<?php echo (int)$eval_details['Spiritual']['eval_id']; ?>" class="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 active:scale-[0.98] transition-all shadow-xs text-decoration-none">
+                                    <a href="<?php echo htmlspecialchars(capstone_append_return_to('sfe_report.php?evaluation_id=' . (int)$eval_details['Spiritual']['eval_id']), ENT_QUOTES, 'UTF-8'); ?>" class="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 active:scale-[0.98] transition-all shadow-xs text-decoration-none">
                                         <span>View Details</span>
                                         <i class="fas fa-arrow-up-right-from-square text-[10px]"></i>
                                     </a>
@@ -2194,7 +2194,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <!-- Action Button -->
                             <div class="mt-3 pt-2 border-t border-slate-100">
                                 <?php if (!empty($eval_details['Human']['eval_id'])): ?>
-                                    <a href="hfe_report.php?evaluation_id=<?php echo (int)$eval_details['Human']['eval_id']; ?>" class="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 active:scale-[0.98] transition-all shadow-xs text-decoration-none">
+                                    <a href="<?php echo htmlspecialchars(capstone_append_return_to('hfe_report.php?evaluation_id=' . (int)$eval_details['Human']['eval_id']), ENT_QUOTES, 'UTF-8'); ?>" class="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 active:scale-[0.98] transition-all shadow-xs text-decoration-none">
                                         <span>View Details</span>
                                         <i class="fas fa-arrow-up-right-from-square text-[10px]"></i>
                                     </a>

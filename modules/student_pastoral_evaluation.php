@@ -169,7 +169,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         <td><?php echo (string)($r['growth_status'] ?? '') !== '' ? htmlspecialchars((string)$r['growth_status']) : '-'; ?></td>
                                         <td style="color: var(--text-secondary);"><?php echo htmlspecialchars(date('M d, Y', strtotime((string)$r['evaluation_date']))); ?></td>
                                         <td style="white-space: nowrap;">
-                                            <a class="back-link" style="margin: 0;" href="pfe_report.php?evaluation_id=<?php echo (int)$r['evaluation_id']; ?>"><i class="fas fa-file-lines"></i> View</a>
+                                            <a class="back-link" style="margin: 0;" href="<?php echo htmlspecialchars(capstone_append_return_to('pfe_report.php?evaluation_id=' . (int)$r['evaluation_id']), ENT_QUOTES, 'UTF-8'); ?>"><i class="fas fa-file-lines"></i> View</a>
                                         </td>
                                     </tr>
                                 <?php } } ?>
