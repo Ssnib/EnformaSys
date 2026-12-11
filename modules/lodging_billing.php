@@ -206,11 +206,14 @@ $activeNav = 'balance';
 require_once __DIR__ . '/../includes/layout_app_start.php';
 ?>
         <div class="content-body">
-            <nav class="breadcrumb" style="margin-bottom: 1rem; font-size: 0.85rem; color: var(--text-secondary);">
-                <a href="../index.php" style="color: var(--primary); text-decoration: none;">Dashboard</a>
-                <span style="margin: 0 0.5rem;">/</span>
-                <span>Lodging Billing</span>
-            </nav>
+            <div class="enforma-back-bar print:hidden no-print">
+                <nav class="breadcrumb" style="margin: 0; font-size: 0.85rem; color: var(--text-secondary);">
+                    <a href="../index.php" style="color: var(--primary); text-decoration: none;">Dashboard</a>
+                    <span style="margin: 0 0.5rem;">/</span>
+                    <span>Lodging Billing</span>
+                </nav>
+                <?php enformasys_back_button(['Dean' => 'modules/cashier_fees.php', 'Rector' => 'modules/cashier_fees.php', 'Admin' => 'modules/cashier_fees.php', 'default' => 'index.php'], 'Back'); ?>
+            </div>
 
             <div class="minimal-toolbar" style="margin-bottom: 1.25rem;">
                 <div>
@@ -342,7 +345,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                 <td class="num-col" style="text-align: right; color: #10b981;"><?php echo htmlspecialchars(number_format($paid, 2)); ?></td>
                                 <td class="num-col" style="text-align: right; font-weight: 700; color: <?php echo $bal <= 0.00001 ? '#10b981' : '#dc2626'; ?>;"><?php echo htmlspecialchars(number_format(max(0, $bal), 2)); ?></td>
                                 <td style="text-align: right; white-space: nowrap;">
-                                    <a class="action-btn-secondary" href="cashier_soa.php?student_id=<?php echo (int)$row['seminarian_id']; ?>&academic_year=<?php echo urlencode((string)($row['academic_year'] ?? '')); ?>&semester=<?php echo urlencode((string)($row['semester'] ?? '')); ?>" target="_blank" title="View Statement of Account" style="font-size: 0.75rem; padding: 0.25rem 0.5rem; text-decoration: none; margin-right: 0.35rem; display: inline-block;">
+                                    <a class="action-btn-secondary" href="<?php echo htmlspecialchars(enformasys_with_return('cashier_soa.php?student_id=' . (int)$row['seminarian_id'] . '&academic_year=' . urlencode((string)($row['academic_year'] ?? '')) . '&semester=' . urlencode((string)($row['semester'] ?? ''))), ENT_QUOTES, 'UTF-8'); ?>" target="_blank" title="View Statement of Account" style="font-size: 0.75rem; padding: 0.25rem 0.5rem; text-decoration: none; margin-right: 0.35rem; display: inline-block;">
                                         <i class="fas fa-file-invoice"></i> SOA
                                     </a>
                                     <?php if ($status !== 'void') { ?>

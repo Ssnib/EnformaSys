@@ -664,14 +664,14 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         </form>
                                         <?php } ?>
                                         <?php if ((int)($row['seminarian_id'] ?? 0) > 0) { ?>
-                                            <a href="seminarian_profile.php?seminarian_id=<?php echo (int)$row['seminarian_id']; ?>" title="View Profile" style="display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem; width: 32px; border-radius: 0.375rem; background: var(--primary); color: #fff; text-decoration: none;">
+                                            <a href="<?php echo htmlspecialchars(enformasys_with_return('seminarian_profile.php?seminarian_id=' . (int)$row['seminarian_id']), ENT_QUOTES, 'UTF-8'); ?>" title="View Profile" style="display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem; width: 32px; border-radius: 0.375rem; background: var(--primary); color: #fff; text-decoration: none;">
                                                 <i class="fas fa-id-card"></i>
                                             </a>
                                             <?php if ($is_registrar) { ?>
-                                            <a href="enrollment_records.php?student_id=<?php echo (int)$row['seminarian_id']; ?>" title="Enrollment History & Split View" style="display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem; width: 32px; border-radius: 0.375rem; background: #4f46e5; color: #fff; text-decoration: none;" onmouseover="this.style.background='#4338ca'" onmouseout="this.style.background='#4f46e5'">
+                                            <a href="<?php echo htmlspecialchars(enformasys_with_return('enrollment_records.php?student_id=' . (int)$row['seminarian_id']), ENT_QUOTES, 'UTF-8'); ?>" title="Enrollment History & Split View" style="display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem; width: 32px; border-radius: 0.375rem; background: #4f46e5; color: #fff; text-decoration: none;" onmouseover="this.style.background='#4338ca'" onmouseout="this.style.background='#4f46e5'">
                                                 <i class="fas fa-layer-group"></i>
                                             </a>
-                                            <a href="subject_enrollment.php?seminarian_id=<?php echo (int)$row['seminarian_id']; ?>" title="Enroll Subjects" style="display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem; width: 32px; border-radius: 0.375rem; background: #0f766e; color: #fff; text-decoration: none;" onmouseover="this.style.background='#0d9488'" onmouseout="this.style.background='#0f766e'">
+                                            <a href="<?php echo htmlspecialchars(enformasys_with_return('subject_enrollment.php?seminarian_id=' . (int)$row['seminarian_id']), ENT_QUOTES, 'UTF-8'); ?>" title="Enroll Subjects" style="display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem; width: 32px; border-radius: 0.375rem; background: #0f766e; color: #fff; text-decoration: none;" onmouseover="this.style.background='#0d9488'" onmouseout="this.style.background='#0f766e'">
                                                 <i class="fas fa-book-bookmark"></i>
                                             </a>
                                             <?php } ?>
@@ -1333,8 +1333,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             rows.forEach(function (r) {
                 const tr = document.createElement('tr');
                 tr.className = 'applicant-row';
+                const curRetParam = '&return_to=' + encodeURIComponent(<?php echo json_encode(enformasys_current_return_to()); ?>);
                 const profileLink = r.seminarian_id > 0
-                    ? ('<a href="seminarian_profile.php?seminarian_id=' + r.seminarian_id + '" title="View Profile" style="display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem; width: 32px; border-radius: 0.375rem; background: var(--primary); color: #fff; text-decoration: none;"><i class="fas fa-id-card"></i></a>'<?php if ($is_registrar) { ?> + '<a href="subject_enrollment.php?seminarian_id=' + r.seminarian_id + '" title="Enroll Subjects" style="display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem; width: 32px; border-radius: 0.375rem; background: #0f766e; color: #fff; text-decoration: none;"><i class="fas fa-book-bookmark"></i></a>'<?php } ?>)
+                    ? ('<a href="seminarian_profile.php?seminarian_id=' + r.seminarian_id + curRetParam + '" title="View Profile" style="display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem; width: 32px; border-radius: 0.375rem; background: var(--primary); color: #fff; text-decoration: none;"><i class="fas fa-id-card"></i></a>'<?php if ($is_registrar) { ?> + '<a href="subject_enrollment.php?seminarian_id=' + r.seminarian_id + curRetParam + '" title="Enroll Subjects" style="display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem; width: 32px; border-radius: 0.375rem; background: #0f766e; color: #fff; text-decoration: none;"><i class="fas fa-book-bookmark"></i></a>'<?php } ?>)
                     : ('<button type="button" title="No profile" disabled style="padding: 0.4rem; width: 32px; background: #cbd5e1; cursor: not-allowed;"><i class="fas fa-id-card"></i></button>');
                 tr.innerHTML =
                     '<td data-label="ID">' + (r.id || '') + '</td>' +

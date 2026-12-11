@@ -149,9 +149,21 @@ foreach ($cat_labels as $idx => $lbl) {
         'score' => $cat_values[$idx] ?? null,
     ];
 }
-$evalBack = capstone_resolve_eval_report_back('academic', (string)($_SESSION['role'] ?? ''));
+$__evalRole = (string)($_SESSION['role'] ?? '');
+$__evalDefaultBack = [
+    'Student' => 'modules/student_academic_evaluation.php',
+    'AcademicFormator' => 'modules/afe_evaluations.php',
+    'Registrar' => 'modules/formation_summary.php',
+    'Dean' => 'modules/formation_summary.php',
+    'Rector' => 'modules/formation_summary.php',
+    'Admin' => 'modules/formation_summary.php',
+    'default' => 'index.php',
+];
+$__evalDeny = ['afe_report.php', 'pfe_report.php', 'sfe_report.php', 'hfe_report.php'];
+$__evalBackUrl = enformasys_back_url($__evalDefaultBack, $__evalDeny);
+$__evalBackPath = explode('?', enformasys_normalize_app_rel_path((string)parse_url($__evalBackUrl, PHP_URL_PATH)), 2)[0];
 $pageTitle = 'Academic Evaluation Report';
-$activeNav = capstone_resolve_eval_report_nav($evalBack['path'], (string)($_SESSION['role'] ?? ''), 'afe_evaluations');
+$activeNav = capstone_resolve_eval_report_nav($__evalBackPath, $__evalRole, 'afe_evaluations');
 require_once __DIR__ . '/../includes/layout_app_start.php';
 ?>
         <div class="content-body max-w-6xl mx-auto print:w-full print:max-w-none print:absolute print:top-0 print:left-0 print:m-0 print:p-0 print:bg-white print:shadow-none">
@@ -167,8 +179,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             </style>
 
             <div class="no-print print:hidden flex flex-wrap items-center justify-between gap-3 mb-5">
-                <a href="<?php echo htmlspecialchars($evalBack['url'], ENT_QUOTES, 'UTF-8'); ?>" class="back-link print:hidden inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white hover:bg-[#F8EEEE] text-[#59443F] border border-[#E2C9C8] text-xs font-extrabold shadow-sm transition-colors" style="margin: 0;">
-                    <i class="fas fa-arrow-left"></i> Back
+                <a href="<?php echo htmlspecialchars($__evalBackUrl, ENT_QUOTES, 'UTF-8'); ?>" class="enforma-back-btn back-link print:hidden no-print">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    <span>Back</span>
                 </a>
                 <button type="button" onclick="window.print()" class="print:hidden inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#59443F] hover:bg-[#463430] text-white text-xs font-extrabold shadow-sm transition-colors cursor-pointer" style="width: auto;">
                     <i class="fas fa-print"></i> Print Report

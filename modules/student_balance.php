@@ -209,7 +209,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 $latest_ay = (string)($latest_soa['academic_year'] ?? $active_ay);
                 $latest_sem_raw = (string)($latest_soa['semester'] ?? '1st');
                 $latest_sem_label = $latest_sem_raw === '2nd' ? 'Second Semester' : 'First Semester';
-                $student_soa_url = 'student_soa.php?academic_year=' . urlencode($latest_ay) . '&semester=' . urlencode($latest_sem_raw);
+                $student_soa_url = enformasys_with_return('student_soa.php?academic_year=' . urlencode($latest_ay) . '&semester=' . urlencode($latest_sem_raw));
             ?>
                 <div id="soaSentNotificationBanner" class="mb-6 p-4 sm:p-5 rounded-3xl bg-emerald-50/90 border border-emerald-200 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div class="flex items-start sm:items-center gap-3.5">
@@ -394,7 +394,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             $a_ay = (string)$asoa['academic_year'];
                             $a_sem = (string)$asoa['semester'];
                             $a_sem_label = $a_sem === '2nd' ? 'Second Semester' : 'First Semester';
-                            $a_url = 'student_soa.php?academic_year=' . urlencode($a_ay) . '&semester=' . urlencode($a_sem);
+                            $a_url = enformasys_with_return('student_soa.php?academic_year=' . urlencode($a_ay) . '&semester=' . urlencode($a_sem));
                             $a_date_raw = !empty($asoa['processed_at']) ? $asoa['processed_at'] : $asoa['requested_at'];
                             $a_date_fmt = $a_date_raw !== '' ? date('M d, Y', strtotime($a_date_raw)) : '—';
                         ?>

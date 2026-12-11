@@ -124,6 +124,9 @@ class AcademicCalendar {
 
     renderStructure() {
         const exportUrl = this.timetableUrl.replace(/timetable\.php(?:.*)?$/, 'export_calendar.php?scope=events');
+        const curRet = encodeURIComponent((((window.location.pathname || '').replace(/^\/?(?:capstone\/)?/, '')) || 'index.php') + (window.location.search || ''));
+        const ttSep = this.timetableUrl.includes('?') ? '&' : '?';
+        const ttUrlRet = this.timetableUrl + ttSep + 'return_to=' + curRet;
         this.container.innerHTML = `
             <div class="academic-calendar-widget w-full min-w-0 bg-white rounded-3xl border border-[#E8C7C5]/50 p-4 sm:p-5 xl:p-6 shadow-lg font-['Inter',sans-serif] transition-all">
                 <!-- Header: Month Title & Nav Buttons (Matches Student Calendar) -->
@@ -141,7 +144,7 @@ class AcademicCalendar {
                             <i class="fa-brands fa-google text-[9px]"></i>
                             <span class="hidden 2xl:inline">Google</span>
                         </button>
-                        <a href="${this.timetableUrl}" class="ac-full-timetable-btn inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs" title="Open Full View Timetable">
+                        <a href="${ttUrlRet}" class="ac-full-timetable-btn inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs" title="Open Full View Timetable">
                             <i class="fa-solid fa-calendar-days text-[10px] text-[#D6A6A6]"></i>
                             <span class="hidden 2xl:inline">Full View Timetable</span>
                         </a>
@@ -206,7 +209,7 @@ class AcademicCalendar {
                     </div>
                     <div class="flex items-center gap-3">
                         ${(this.canManage && !this.readOnly) ? `
-                            <a href="${this.timetableUrl}?prefill_date=${this.selectedDateStr}" class="font-bold text-[#59443F] hover:text-[#8B7168] transition inline-flex items-center gap-1">
+                            <a href="${this.timetableUrl}?prefill_date=${this.selectedDateStr}&return_to=${curRet}" class="font-bold text-[#59443F] hover:text-[#8B7168] transition inline-flex items-center gap-1">
                                 <i class="fa-solid fa-plus text-[9px] text-[#D6A6A6]"></i> Add Event
                             </a>
                         ` : `
@@ -214,7 +217,7 @@ class AcademicCalendar {
                                 <i class="fa-solid fa-lock text-[9px] text-[#D6A6A6]"></i> Read-Only View
                             </span>
                         `}
-                        <a href="${this.timetableUrl}" class="font-bold text-[#59443F] hover:text-[#8B7168] transition inline-flex items-center gap-1">
+                        <a href="${ttUrlRet}" class="font-bold text-[#59443F] hover:text-[#8B7168] transition inline-flex items-center gap-1">
                             Full Timetable <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
                         </a>
                     </div>

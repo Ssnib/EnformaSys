@@ -103,10 +103,7 @@ soa_render_styles();
             <!-- Top Action Bar (Hidden in Print) -->
             <div class="no-print print:hidden flex flex-wrap items-center justify-between gap-3 mb-4 bg-white px-5 py-3.5 rounded-2xl border border-[#E8C7C5]/60 shadow-soft">
                 <div class="flex flex-wrap items-center gap-3">
-                    <a href="student_balance.php" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5]/60 text-[#59443F] text-xs font-bold transition">
-                        <i class="fa-solid fa-arrow-left"></i>
-                        <span>Back to Ledger</span>
-                    </a>
+                    <?php enformasys_back_button('modules/student_balance.php', 'Back', ['class' => 'inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F8EEEE] hover:bg-[#E8C7C5]/60 text-[#59443F] text-xs font-bold transition min-h-[40px]']); ?>
                     <?php if (count($approved_requests) > 1) { ?>
                         <form method="get" action="student_soa.php" class="inline-flex items-center gap-2 m-0">
                             <label class="text-xs font-bold text-[#8B7168]">Approved Term:</label>

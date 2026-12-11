@@ -39,6 +39,8 @@ class ModernMiniCalendar {
 
     renderStructure() {
         const exportUrl = this.timetableUrl.replace(/timetable\.php(?:.*)?$/, 'export_calendar.php?scope=events');
+        const curRet = encodeURIComponent((((window.location.pathname || '').replace(/^\/?(?:capstone\/)?/, '')) || 'index.php') + (window.location.search || ''));
+        const ttUrlRet = this.timetableUrl + (this.timetableUrl.includes('?') ? '&' : '?') + 'return_to=' + curRet;
         this.container.innerHTML = `
             <div class="bg-white rounded-3xl border border-[#E8C7C5]/50 p-5 sm:p-6 shadow-soft font-['Inter',sans-serif]">
                 <!-- Header: Month Title & Subtle Nav Chevrons (Matches Student Calendar) -->
@@ -53,7 +55,7 @@ class ModernMiniCalendar {
                             <i class="fa-brands fa-google text-[9px]"></i>
                             <span class="hidden sm:inline">Google</span>
                         </button>
-                        <a href="${this.timetableUrl}" class="mc-full-timetable-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs" title="Open Full View Timetable">
+                        <a href="${ttUrlRet}" class="mc-full-timetable-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs" title="Open Full View Timetable">
                             <i class="fa-solid fa-calendar-days text-[10px] text-[#D6A6A6]"></i>
                             <span class="hidden sm:inline">Full View Timetable</span>
                         </a>
@@ -305,8 +307,9 @@ class ModernMiniCalendar {
             `;
         }).join('');
 
+        const curRetDetail = encodeURIComponent((((window.location.pathname || '').replace(/^\/?(?:capstone\/)?/, '')) || 'index.php') + (window.location.search || ''));
         const headerActions = (!this.readOnly && this.canAdd)
-            ? `<a href="${this.timetableUrl}?prefill_date=${dateStr}" class="text-[10px] font-bold text-[#59443F] hover:text-[#8B7168]"><i class="fa-solid fa-plus text-[9px] text-[#D6A6A6] mr-1"></i>Add</a>`
+            ? `<a href="${this.timetableUrl}?prefill_date=${dateStr}&return_to=${curRetDetail}" class="text-[10px] font-bold text-[#59443F] hover:text-[#8B7168]"><i class="fa-solid fa-plus text-[9px] text-[#D6A6A6] mr-1"></i>Add</a>`
             : `<span class="text-[9px] font-semibold text-[#8B7168] bg-[#F8EEEE] px-2 py-0.5 rounded border border-[#E8C7C5]/40 flex items-center gap-1"><i class="fa-solid fa-calendar-check text-[8px] text-[#D6A6A6]"></i> ${dayEvents.length} Item${dayEvents.length > 1 ? 's' : ''}</span>`;
 
         this.detailsEl.innerHTML = `

@@ -1180,13 +1180,16 @@ $activeNav = 'applicants';
 require_once __DIR__ . '/../includes/layout_app_start.php';
 ?>
         <div class="content-body">
-            <nav class="breadcrumb" style="margin-bottom: 1rem; font-size: 0.85rem; color: var(--text-secondary);">
-                <a href="../index.php" style="color: var(--primary); text-decoration: none;">Dashboard</a>
-                <span style="margin: 0 0.5rem;">/</span>
-                <a href="applicants.php" style="color: var(--primary); text-decoration: none;">Manage Seminarian</a>
-                <span style="margin: 0 0.5rem;">/</span>
-                <span>Seminarian Profile</span>
-            </nav>
+            <div class="enforma-back-bar print:hidden no-print">
+                <nav class="breadcrumb" style="margin: 0; font-size: 0.85rem; color: var(--text-secondary);">
+                    <a href="../index.php" style="color: var(--primary); text-decoration: none;">Dashboard</a>
+                    <span style="margin: 0 0.5rem;">/</span>
+                    <a href="student_profiles.php" style="color: var(--primary); text-decoration: none;">Seminarian Profiles</a>
+                    <span style="margin: 0 0.5rem;">/</span>
+                    <span>Seminarian Profile</span>
+                </nav>
+                <?php enformasys_back_button(['Registrar' => 'modules/student_profiles.php', 'Dean' => 'modules/student_profiles.php', 'Rector' => 'modules/student_profiles.php', 'Admin' => 'modules/student_profiles.php', 'default' => 'index.php'], 'Back'); ?>
+            </div>
 
             <!-- Profile Header -->
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-4 border-b border-slate-200/80">
@@ -1255,11 +1258,11 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         </div>
                     </div>
                     <?php if ($is_registrar) { ?>
-                    <a href="enrollment_records.php?student_id=<?php echo (int)$seminarian_id; ?>" class="h-10 inline-flex items-center gap-2 px-4 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] shadow-sm hover:shadow transition text-decoration-none">
+                    <a href="<?php echo htmlspecialchars(enformasys_with_return('enrollment_records.php?student_id=' . (int)$seminarian_id), ENT_QUOTES, 'UTF-8'); ?>" class="h-10 inline-flex items-center gap-2 px-4 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] shadow-sm hover:shadow transition text-decoration-none">
                         <i class="fas fa-layer-group"></i>
                         <span>Enrollment History</span>
                     </a>
-                    <a href="subject_enrollment.php?seminarian_id=<?php echo (int)$seminarian_id; ?>" class="h-10 inline-flex items-center gap-2 px-4 rounded-xl text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 active:scale-[0.98] shadow-sm hover:shadow transition text-decoration-none">
+                    <a href="<?php echo htmlspecialchars(enformasys_with_return('subject_enrollment.php?seminarian_id=' . (int)$seminarian_id), ENT_QUOTES, 'UTF-8'); ?>" class="h-10 inline-flex items-center gap-2 px-4 rounded-xl text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 active:scale-[0.98] shadow-sm hover:shadow transition text-decoration-none">
                         <i class="fas fa-book-bookmark"></i>
                         <span>Enroll Subjects</span>
                     </a>
@@ -2013,7 +2016,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         <i class="fas fa-arrow-up-right-from-square text-[10px]"></i>
                                     </a>
                                 <?php else: ?>
-                                    <a href="afms_student_record.php?student_id=<?php echo (int)$seminarian_id; ?>" class="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200/60 active:scale-[0.98] transition-all text-decoration-none">
+                                    <a href="<?php echo htmlspecialchars(enformasys_with_return('afms_student_record.php?student_id=' . (int)$seminarian_id), ENT_QUOTES, 'UTF-8'); ?>" class="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200/60 active:scale-[0.98] transition-all text-decoration-none">
                                         <span>Academic Record</span>
                                         <i class="fas fa-arrow-right text-[10px]"></i>
                                     </a>
@@ -2285,7 +2288,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     <i class="fas fa-print"></i> Print Transcript
                                 </button>
                                 <?php if ($is_registrar) { ?>
-                                <a href="subject_enrollment.php?seminarian_id=<?php echo (int)$seminarian_id; ?>" class="pill-btn" style="background: #0f766e; color: #ffffff; font-size: 0.85rem; text-decoration: none;">
+                                <a href="<?php echo htmlspecialchars(enformasys_with_return('subject_enrollment.php?seminarian_id=' . (int)$seminarian_id), ENT_QUOTES, 'UTF-8'); ?>" class="pill-btn" style="background: #0f766e; color: #ffffff; font-size: 0.85rem; text-decoration: none;">
                                     <i class="fas fa-plus-circle"></i> Enroll Subjects
                                 </a>
                                 <?php } ?>
@@ -2355,7 +2358,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     </div>
                                     <?php if ($is_registrar && stripos((string)($profile['program'] ?? ''), (string)$stage['title']) !== false) { ?>
                                     <div style="margin-top: 1rem;">
-                                        <a href="subject_enrollment.php?seminarian_id=<?php echo (int)$seminarian_id; ?>" class="pill-btn" style="background: #0f766e; color: #ffffff; text-decoration: none; font-size: 0.82rem;">
+                                        <a href="<?php echo htmlspecialchars(enformasys_with_return('subject_enrollment.php?seminarian_id=' . (int)$seminarian_id), ENT_QUOTES, 'UTF-8'); ?>" class="pill-btn" style="background: #0f766e; color: #ffffff; text-decoration: none; font-size: 0.82rem;">
                                             <i class="fas fa-plus"></i> Enroll Subjects for this Stage
                                         </a>
                                     </div>

@@ -93,13 +93,13 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             <nav class="breadcrumb" style="margin-bottom: 1rem; font-size: 0.85rem; color: var(--text-secondary);">
                 <a href="../index.php" style="color: var(--primary); text-decoration: none;">Dashboard</a>
                 <span style="margin: 0 0.5rem;">/</span>
-                <a href="formation.php" style="color: var(--primary); text-decoration: none;">Formation</a>
+                <a href="<?php echo (($role ?? '') === 'Registrar') ? 'formation.php' : 'formation_summary.php'; ?>" style="color: var(--primary); text-decoration: none;">Formation</a>
                 <span style="margin: 0 0.5rem;">/</span>
                 <span>Spiritual</span>
             </nav>
-            <div style="margin-bottom: 2rem;">
-                <a href="formation.php" class="back-link">Back to Progress Categories</a>
-                <h1 class="page-title"><i class="fas fa-praying-hands"></i> Spiritual Formation</h1>
+            <div style="margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                <h1 class="page-title" style="margin: 0;"><i class="fas fa-praying-hands"></i> Spiritual Formation</h1>
+                <?php enformasys_back_button(['Registrar' => 'modules/formation.php', 'Dean' => 'modules/formation_summary.php', 'Rector' => 'modules/formation_summary.php', 'Admin' => 'modules/formation_summary.php', 'default' => 'index.php'], 'Back'); ?>
             </div>
 
             <div style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">

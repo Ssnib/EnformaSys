@@ -711,7 +711,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
                                     <?php if ($is_registrar) { ?>
                                     <a
-                                        href="enrollment_records.php?student_id=<?php echo $sid; ?>"
+                                        href="<?php echo htmlspecialchars(enformasys_with_return('enrollment_records.php?student_id=' . (int)$sid), ENT_QUOTES, 'UTF-8'); ?>"
                                         class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-700 text-white hover:bg-teal-800 transition no-underline"
                                         title="Manage Semester Enrollments &amp; History"
                                     >
@@ -720,7 +720,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     <?php } ?>
 
                                     <a
-                                        href="seminarian_profile.php?seminarian_id=<?php echo $sid; ?>"
+                                        href="<?php echo htmlspecialchars(enformasys_with_return('seminarian_profile.php?seminarian_id=' . (int)$sid), ENT_QUOTES, 'UTF-8'); ?>"
                                         class="p-1.5 rounded-lg text-xs font-bold bg-[#F8EEEE] text-[#59443F] hover:bg-[#E8C7C5] transition no-underline"
                                         title="View 360° Seminarian Overview"
                                     >

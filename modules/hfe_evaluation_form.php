@@ -328,7 +328,7 @@ foreach ($questions as $q) {
         <div class="content-body">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.15rem;">
                 <h1 class="page-title" style="margin: 0;"><i class="fas fa-user-check"></i> <?php echo $evaluation_id > 0 ? 'Edit Human Evaluation' : 'New Human Evaluation'; ?></h1>
-                <a href="hfe_evaluations.php" class="eval-back-btn print:hidden"><i class="fas fa-arrow-left" aria-hidden="true"></i> <span>Back</span></a>
+                <?php enformasys_back_button('modules/hfe_evaluations.php', 'Back', ['class' => 'eval-back-btn']); ?>
             </div>
 
             <?php if (isset($error)) echo "<p class='error'>" . htmlspecialchars($error) . "</p>"; ?>
@@ -507,7 +507,7 @@ foreach ($questions as $q) {
                     </div>
 
                     <div class="eval-submit-bar print:hidden">
-                        <a href="hfe_evaluations.php" class="eval-back-btn print:hidden">Cancel</a>
+                        <a href="<?php echo htmlspecialchars(enformasys_back_url('modules/hfe_evaluations.php'), ENT_QUOTES, 'UTF-8'); ?>" class="eval-back-btn print:hidden">Cancel</a>
                         <button type="submit" name="save_evaluation" class="eval-submit-btn print:hidden" data-confirm="Submit this human formation evaluation? Once saved, results will be recorded for the selected term." data-confirm-title="Submit Evaluation" data-confirm-text="Submit Evaluation" data-confirm-variant="primary" data-confirm-loading="Saving...">
                             <i class="fas fa-save" aria-hidden="true"></i> <span><?php echo $is_group_mode ? ('Save Evaluation for All (' . count($group_ctx['pending_items']) . ')') : 'Save Evaluation'; ?></span>
                         </button>

@@ -719,7 +719,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             Average: <strong style="font-size: 1.1rem; font-variant-numeric: tabular-nums; color: <?php echo $avg_color; ?>;"><?php echo $avg !== null ? htmlspecialchars(afms_format_grade($avg)) : '—'; ?></strong>
                         </div>
                         <?php if ($can_edit) { ?>
-                        <a href="afms_student_record.php?student_id=<?php echo (int)$group['student_id']; ?>&academic_year=<?php echo urlencode($group['academic_year']); ?>&semester=<?php echo urlencode($group['semester']); ?>&open_manage=1" class="action-btn-primary" style="font-size: 0.78rem; padding: 0.3rem 0.8rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 6px; font-weight: 700; color: #fff; background: #0f766e;" title="Manage grades for this seminarian in Academic Record">
+                        <a href="<?php echo htmlspecialchars(enformasys_with_return('afms_student_record.php?student_id=' . (int)$group['student_id'] . '&academic_year=' . urlencode($group['academic_year']) . '&semester=' . urlencode($group['semester']) . '&open_manage=1'), ENT_QUOTES, 'UTF-8'); ?>" class="action-btn-primary" style="font-size: 0.78rem; padding: 0.3rem 0.8rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 6px; font-weight: 700; color: #fff; background: #0f766e;" title="Manage grades for this seminarian in Academic Record">
                             <i class="fas fa-pen-to-square"></i> Manage Grades
                         </a>
                         <form method="post" style="display: inline; margin: 0; padding: 0; background: none; border: none; box-shadow: none;">
@@ -791,7 +791,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     ?>
                                     <td style="text-align: center; white-space: nowrap;">
                                         <?php if ($item_grade_id <= 0): ?>
-                                            <a href="afms_student_record.php?student_id=<?php echo (int)$group['student_id']; ?>&academic_year=<?php echo urlencode($group['academic_year']); ?>&semester=<?php echo urlencode($group['semester']); ?>&open_manage=1" class="action-btn-secondary" style="font-size: 0.78rem; padding: 0.35rem 0.65rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem;">
+                                            <a href="<?php echo htmlspecialchars(enformasys_with_return('afms_student_record.php?student_id=' . (int)$group['student_id'] . '&academic_year=' . urlencode($group['academic_year']) . '&semester=' . urlencode($group['semester']) . '&open_manage=1'), ENT_QUOTES, 'UTF-8'); ?>" class="action-btn-secondary" style="font-size: 0.78rem; padding: 0.35rem 0.65rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem;">
                                                 <i class="fas fa-plus-circle"></i> Encode
                                             </a>
                                         <?php elseif ($row_is_locked): ?>

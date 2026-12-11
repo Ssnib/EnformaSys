@@ -912,16 +912,17 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         </select>
                     </div>
 
-                    <a href="enrollment_records.php?student_id=<?php echo (int)$student_id; ?>" class="pill-btn" style="background: rgba(255, 255, 255, 0.2); color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,0.3); font-weight: 700;">
+                    <a href="<?php echo htmlspecialchars(enformasys_with_return('enrollment_records.php?student_id=' . (int)$student_id), ENT_QUOTES, 'UTF-8'); ?>" class="pill-btn" style="background: rgba(255, 255, 255, 0.2); color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,0.3); font-weight: 700;">
                         <i class="fas fa-layer-group"></i> Term History
                     </a>
 
-                    <a href="seminarian_profile.php?seminarian_id=<?php echo (int)$student_id; ?>" class="pill-btn" style="background: rgba(255, 255, 255, 0.2); color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,0.3); font-weight: 700;">
+                    <a href="<?php echo htmlspecialchars(enformasys_with_return('seminarian_profile.php?seminarian_id=' . (int)$student_id), ENT_QUOTES, 'UTF-8'); ?>" class="pill-btn" style="background: rgba(255, 255, 255, 0.2); color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,0.3); font-weight: 700;">
                         <i class="fas fa-id-card"></i> Profile
                     </a>
 
-                    <a href="applicants.php" class="pill-btn" style="background: #ffffff; color: #0f766e; text-decoration: none; font-weight: 800;">
-                        <i class="fas fa-arrow-left"></i> Manage Seminarians
+                    <a href="<?php echo htmlspecialchars(enformasys_back_url(['Registrar' => 'modules/applicants.php', 'default' => 'index.php']), ENT_QUOTES, 'UTF-8'); ?>" class="enforma-back-btn print:hidden" style="background: #ffffff; color: #0f766e; border-color: rgba(255,255,255,0.45);">
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                        <span>Back</span>
                     </a>
                 </div>
             </div>

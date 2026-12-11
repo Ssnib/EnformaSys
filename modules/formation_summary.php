@@ -817,7 +817,7 @@ function render_formation_summary_rows(array $rows, string $filter_ay, string $s
         $s = $r['spiritual'];
         $h = $r['human'];
         $p = $r['pastoral'];
-        $profile_href = 'seminarian_profile.php?seminarian_id=' . $sid . (($filter_ay !== '' && $filter_ay !== 'all') ? '&academic_year=' . urlencode($filter_ay) : '');
+        $profile_href = enformasys_with_return('seminarian_profile.php?seminarian_id=' . $sid . (($filter_ay !== '' && $filter_ay !== 'all') ? '&academic_year=' . urlencode($filter_ay) : ''));
         $prof = get_seminarian_formation_profile($r);
         $row_hidden = false;
         if ($is_isolated) {

@@ -158,7 +158,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     <td><span class="status-badge <?php echo $badge_class; ?>"><?php echo htmlspecialchars((string)($r['status'] ?? '')); ?></span></td>
                                     <td style="text-align: right; white-space: nowrap;">
                                         <div class="inline-flex items-center justify-end gap-2">
-                                            <a class="action-btn-secondary inline-flex items-center gap-1.5" href="cashier_soa.php?student_id=<?php echo $sid; ?>&academic_year=<?php echo urlencode((string)($r['academic_year'] ?? '')); ?>&semester=<?php echo urlencode((string)($r['semester'] ?? '')); ?>" title="View Statement of Account">
+                                            <a class="action-btn-secondary inline-flex items-center gap-1.5" href="<?php echo htmlspecialchars(enformasys_with_return('cashier_soa.php?student_id=' . $sid . '&academic_year=' . urlencode((string)($r['academic_year'] ?? '')) . '&semester=' . urlencode((string)($r['semester'] ?? ''))), ENT_QUOTES, 'UTF-8'); ?>" title="View Statement of Account">
                                                 <i class="fas fa-file-invoice"></i> View SOA
                                             </a>
 
@@ -254,7 +254,8 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
                     const soaUrl = 'cashier_soa.php?student_id=' + sid
                         + '&academic_year=' + encodeURIComponent(r.academic_year || '')
-                        + '&semester=' + encodeURIComponent(r.semester || '');
+                        + '&semester=' + encodeURIComponent(r.semester || '')
+                        + '&return_to=' + encodeURIComponent(<?php echo json_encode(enformasys_current_return_to()); ?>);
 
                     let actionHtml = '<a class="action-btn-secondary inline-flex items-center gap-1.5" href="' + escapeHtml(soaUrl) + '" title="View Statement of Account">'
                         + '<i class="fas fa-file-invoice"></i> View SOA</a>';

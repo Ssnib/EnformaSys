@@ -249,6 +249,19 @@ $pageTitle = 'Timetable';
 $activeNav = 'timetable';
 require_once __DIR__ . '/../includes/layout_app_start.php';
 ?>
+            <div class="enforma-back-bar print:hidden no-print">
+                <?php
+                enformasys_back_button([
+                    'Student' => 'index.php',
+                    'AcademicFormator' => 'modules/afms_dashboard.php',
+                    'PastoralFormator' => 'modules/pfe_dashboard.php',
+                    'SpiritualDirector' => 'modules/sfe_dashboard.php',
+                    'HumanFormator' => 'modules/hfe_dashboard.php',
+                    'Cashier' => 'modules/cashier_dashboard.php',
+                    'default' => 'index.php',
+                ], 'Back');
+                ?>
+            </div>
             <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
                 <div>
                     <h1 class="page-title" style="margin: 0; font-size: 1.5rem; font-weight: 800;"><i class="fas fa-calendar-alt" style="color: #0f766e; margin-right: 0.35rem;"></i> Timetable & Events</h1>

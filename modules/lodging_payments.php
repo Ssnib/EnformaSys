@@ -163,11 +163,14 @@ $activeNav = 'balance';
 require_once __DIR__ . '/../includes/layout_app_start.php';
 ?>
         <div class="content-body">
-            <nav class="breadcrumb" style="margin-bottom: 1rem; font-size: 0.85rem; color: var(--text-secondary);">
-                <a href="../index.php" style="color: var(--primary); text-decoration: none;">Dashboard</a>
-                <span style="margin: 0 0.5rem;">/</span>
-                <span>Lodging Payments</span>
-            </nav>
+            <div class="enforma-back-bar print:hidden no-print">
+                <nav class="breadcrumb" style="margin: 0; font-size: 0.85rem; color: var(--text-secondary);">
+                    <a href="../index.php" style="color: var(--primary); text-decoration: none;">Dashboard</a>
+                    <span style="margin: 0 0.5rem;">/</span>
+                    <span>Lodging Payments</span>
+                </nav>
+                <?php enformasys_back_button(['Cashier' => 'modules/manage_balance.php', 'default' => 'index.php'], 'Back'); ?>
+            </div>
 
             <?php if (isset($success)) echo "<p class='success'>{$success}</p>"; ?>
             <?php if (isset($error)) echo "<p class='error'>{$error}</p>"; ?>

@@ -5,6 +5,7 @@ if (defined('CAPSTONE_SESSION_FIX_LOADED')) {
 define('CAPSTONE_SESSION_FIX_LOADED', true);
 
 require_once __DIR__ . '/security.php';
+require_once __DIR__ . '/url.php';
 enformasys_apply_security_headers();
 
 $sessions_dir = __DIR__ . '/../sessions';

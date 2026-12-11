@@ -806,7 +806,8 @@ function eval_render_group_evaluation_header(
     }
 
     $cfg = eval_module_config($module);
-    $back_url = $cfg['list_file'] . '?academic_year=' . urlencode($academic_year) . '&semester=' . urlencode($semester);
+    $default_list_url = 'modules/' . $cfg['list_file'] . '?academic_year=' . urlencode($academic_year) . '&semester=' . urlencode($semester);
+    $back_url = enformasys_back_url($default_list_url);
     $removed = $group_ctx['removed_already_evaluated'] ?? [];
     $removed_grad = $group_ctx['removed_graduated'] ?? [];
     $removed_not_enr = $group_ctx['removed_not_enrolled'] ?? [];
@@ -1200,6 +1201,7 @@ function eval_render_batch_panel(
                   style="margin:0;padding:0;background:transparent;border:none;box-shadow:none;">
                 <input type="hidden" name="academic_year" value="<?php echo htmlspecialchars($academic_year, ENT_QUOTES, 'UTF-8'); ?>">
                 <input type="hidden" name="semester" value="<?php echo htmlspecialchars($semester, ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" name="return_to" value="<?php echo htmlspecialchars(enformasys_current_return_to(), ENT_QUOTES, 'UTF-8'); ?>">
 
                 <?php if (!$is_active_term_batch && $can_evaluate) { ?>
                 <div class="mt-4 mb-2 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-amber-900">
@@ -1254,9 +1256,9 @@ function eval_render_batch_panel(
                             $is_enrolled_active = !$is_active_term_batch || !empty($enrolled_active_map[$sid]);
                             $eval_id = (int)$row['evaluation_id'];
                             $avg = $row['average_score'];
-                            $eval_url = $form_url_base . '?student_id=' . $sid
+                            $eval_url = enformasys_with_return($form_url_base . '?student_id=' . $sid
                                 . '&academic_year=' . urlencode($academic_year)
-                                . '&semester=' . urlencode($semester);
+                                . '&semester=' . urlencode($semester));
                         ?>
                         <div class="py-3.5 px-3 rounded-2xl hover:bg-[#FDF9F9] transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                             <div class="flex items-center gap-3.5 min-w-0">
@@ -1656,7 +1658,7 @@ function eval_render_already_evaluated_banner(
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <a href="<?php echo htmlspecialchars($cfg['list_file'] . '?academic_year=' . urlencode($academic_year) . '&semester=' . urlencode($semester), ENT_QUOTES, 'UTF-8'); ?>"
+                <a href="<?php echo htmlspecialchars(enformasys_back_url('modules/' . $cfg['list_file'] . '?academic_year=' . urlencode($academic_year) . '&semester=' . urlencode($semester)), ENT_QUOTES, 'UTF-8'); ?>"
                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#59443F] hover:bg-[#43322E] text-white text-xs font-bold shadow-sm transition-colors">
                     <i class="fas fa-arrow-left"></i> Back to Evaluate Seminarians
                 </a>
@@ -1664,7 +1666,7 @@ function eval_render_already_evaluated_banner(
                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F8EEEE] hover:bg-[#EFE0DF] text-[#59443F] border border-[#E2C9C8] text-xs font-bold transition-colors">
                     <i class="fas fa-file-lines"></i> View Report
                 </a>
-                <a href="<?php echo htmlspecialchars($cfg['form_file'] . '?evaluation_id=' . $existing_eval_id, ENT_QUOTES, 'UTF-8'); ?>"
+                <a href="<?php echo htmlspecialchars(enformasys_with_return($cfg['form_file'] . '?evaluation_id=' . $existing_eval_id), ENT_QUOTES, 'UTF-8'); ?>"
                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-[#FDF8F8] text-[#59443F] border border-[#E2C9C8] text-xs font-bold transition-colors">
                     <i class="fas fa-pen-to-square"></i> Edit Existing
                 </a>
@@ -1733,7 +1735,7 @@ function eval_render_graduated_blocked_banner(
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <a href="<?php echo htmlspecialchars($cfg['list_file'] . '?academic_year=' . urlencode($academic_year) . '&semester=' . urlencode($semester), ENT_QUOTES, 'UTF-8'); ?>"
+                <a href="<?php echo htmlspecialchars(enformasys_back_url('modules/' . $cfg['list_file'] . '?academic_year=' . urlencode($academic_year) . '&semester=' . urlencode($semester)), ENT_QUOTES, 'UTF-8'); ?>"
                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#59443F] hover:bg-[#43322E] text-white text-xs font-bold shadow-sm transition-colors">
                     <i class="fas fa-arrow-left"></i> Back to Evaluate Seminarians
                 </a>
@@ -2194,7 +2196,7 @@ function eval_render_inactive_term_blocked_banner(
 ): void {
     $cfg = eval_module_config($module);
     $report_url = capstone_append_return_to($cfg['report_file'] . '?evaluation_id=' . $evaluation_id, $cfg['list_file']);
-    $list_url = $cfg['list_file'];
+    $list_url = enformasys_back_url('modules/' . $cfg['list_file']);
     ?>
     <div style="margin-top: 1.25rem; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 14px; padding: 1.5rem; color: #78350f;">
         <div style="display:flex;align-items:flex-start;gap:0.9rem;flex-wrap:wrap;">
@@ -2250,7 +2252,7 @@ function eval_render_not_enrolled_blocked_banner(
                     <strong>AY <?php echo htmlspecialchars($active_ay . ' · ' . $active_sem . ' Semester', ENT_QUOTES, 'UTF-8'); ?></strong>.
                     Only actively enrolled seminarians can be evaluated for the current term.
                 </p>
-                <a href="<?php echo htmlspecialchars($cfg['list_file'], ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-secondary" style="display:inline-flex;align-items:center;gap:0.45rem;">
+                <a href="<?php echo htmlspecialchars(enformasys_back_url('modules/' . $cfg['list_file']), ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-secondary" style="display:inline-flex;align-items:center;gap:0.45rem;">
                     <i class="fas fa-list" aria-hidden="true"></i> Back to Evaluations
                 </a>
             </div>

@@ -799,7 +799,7 @@ enformasys_render_head_meta([
                                 <i class="fa-brands fa-google text-[9px]"></i>
                                 <span class="hidden sm:inline">Google</span>
                             </button>
-                            <a href="timetable.php" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs" title="Open Full View Timetable">
+                            <a href="<?php echo htmlspecialchars(enformasys_with_return('timetable.php'), ENT_QUOTES, 'UTF-8'); ?>" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs" title="Open Full View Timetable">
                                 <i class="fa-solid fa-calendar-days text-[10px] text-[#D6A6A6]"></i>
                                 <span class="hidden sm:inline">Full View Timetable</span>
                             </a>

@@ -90,6 +90,9 @@ $activeNav = 'my_pastoral_eval';
 require_once __DIR__ . '/../includes/layout_app_start.php';
 ?>
         <div class="content-body">
+            <div class="enforma-back-bar print:hidden no-print">
+                <?php enformasys_back_button('modules/student_academic_evaluation.php', 'Back'); ?>
+            </div>
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
                 <h1 class="page-title" style="margin:0;"><i class="fas fa-hands-holding-circle"></i> My Pastoral Formation Evaluation</h1>
                 <form method="get" style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;margin:0;padding:0;background:transparent;border:none;box-shadow:none;">

@@ -138,9 +138,7 @@ soa_render_styles();
             <!-- Navigation & Fee Schedule Filter Toolbar -->
             <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; background:#ffffff; padding:0.85rem 1.25rem; border:1px solid #e2e8f0; border-radius:10px;">
                 <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
-                    <a class="back-link" style="margin:0;" href="cashier_accounts.php?academic_year=<?php echo urlencode($academic_year === 'all' ? $current_ay : $academic_year); ?>&semester=<?php echo urlencode($semester === 'all' ? '1st' : $semester); ?>">
-                        <i class="fas fa-arrow-left"></i> Back to Accounts
-                    </a>
+                    <?php enformasys_back_button('modules/cashier_accounts.php?academic_year=' . urlencode($academic_year === 'all' ? $current_ay : $academic_year) . '&semester=' . urlencode($semester === 'all' ? '1st' : $semester), 'Back'); ?>
                     <form method="get" action="cashier_soa.php" style="display:inline-flex; align-items:center; gap:0.5rem; margin:0; flex-wrap:wrap;">
                         <input type="hidden" name="student_id" value="<?php echo (int)$student_id; ?>">
                         

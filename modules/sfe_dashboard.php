@@ -440,7 +440,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     <input type="text" id="sfeTableSearch" onkeyup="filterSfeTable(this.value)" class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[#F8EEEE] text-xs font-semibold text-[#59443F] border border-[#E8C7C5]/60 placeholder-[#8B7168]/70 focus:outline-none focus:ring-2 focus:ring-[#D6A6A6]" placeholder="Filter seminarians...">
                                 </div>
                                 <?php if ($is_director) { ?>
-                                    <a href="sfe_evaluation_form.php" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-xs font-bold border border-[#E8C7C5]/60 transition shadow-xs whitespace-nowrap">
+                                    <a href="<?php echo htmlspecialchars(enformasys_with_return('sfe_evaluation_form.php'), ENT_QUOTES, 'UTF-8'); ?>" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-xs font-bold border border-[#E8C7C5]/60 transition shadow-xs whitespace-nowrap">
                                         <i class="fa-solid fa-plus text-xs"></i> New Evaluation
                                     </a>
                                 <?php } ?>

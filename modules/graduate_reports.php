@@ -183,9 +183,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     $formatted_date = $ts !== false ? date('M j, Y', $ts) : $raw_date;
                                 }
                                 $profile_sem_id = (int)($r['seminarian_id'] ?? 0);
-                                $profile_url = $profile_sem_id > 0
+                                $profile_url = enformasys_with_return($profile_sem_id > 0
                                     ? ('seminarian_profile.php?seminarian_id=' . $profile_sem_id . (!empty($r['academic_year_completed']) ? '&academic_year=' . urlencode((string)$r['academic_year_completed']) : ''))
-                                    : ('student_profiles.php?q=' . urlencode((string)($r['student_id'] ?? '')));
+                                    : ('student_profiles.php?q=' . urlencode((string)($r['student_id'] ?? ''))));
                             ?>
                                 <tr>
                                     <td><span class="font-mono text-xs font-semibold text-slate-700"><?php echo htmlspecialchars((string)($r['student_id'] ?? '—')); ?></span></td>

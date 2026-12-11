@@ -99,7 +99,10 @@ $activeNav = '';
 require_once __DIR__ . '/../includes/layout_app_start.php';
 ?>
         <div class="content-body">
-            <h1 class="page-title"><i class="fas fa-user-shield"></i> Seed Default Users</h1>
+            <div class="enforma-back-bar print:hidden no-print">
+                <h1 class="page-title" style="margin: 0;"><i class="fas fa-user-shield"></i> Seed Default Users</h1>
+                <?php enformasys_back_button('index.php', 'Back'); ?>
+            </div>
 
             <?php if (isset($success)) echo "<p class='success'>" . htmlspecialchars($success) . "</p>"; ?>
             <?php if (isset($error)) echo "<p class='error'>" . htmlspecialchars($error) . "</p>"; ?>

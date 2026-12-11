@@ -327,7 +327,7 @@ $inactiveSegCls = 'text-gray-500 hover:text-gray-800 font-medium';
                                     </td>
                                     <td class="py-4 px-4 align-middle text-right whitespace-nowrap">
                                         <div class="inline-flex items-center justify-end gap-1">
-                                            <a class="<?php echo $ghostBtnCls; ?>" href="afms_student_record.php?student_id=<?php echo (int)$s['student_id']; ?>" title="View Academic Record">
+                                            <a class="<?php echo $ghostBtnCls; ?>" href="<?php echo htmlspecialchars(enformasys_with_return('afms_student_record.php?student_id=' . (int)$s['student_id']), ENT_QUOTES, 'UTF-8'); ?>" title="View Academic Record">
                                                 <i class="fas fa-folder-open text-xs"></i>
                                                 <span>Record</span>
                                             </a>

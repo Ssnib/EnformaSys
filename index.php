@@ -761,7 +761,7 @@ require_once __DIR__ . '/includes/layout_app_start.php';
                                                 <?php echo htmlspecialchars($item['date_enrolled']); ?>
                                             </td>
                                             <td class="py-2.5 px-4 text-right whitespace-nowrap">
-                                                <a href="modules/seminarian_profile.php?seminarian_id=<?php echo (int)$item['seminarian_id']; ?>" 
+                                                <a href="<?php echo htmlspecialchars(enformasys_with_return('modules/seminarian_profile.php?seminarian_id=' . (int)$item['seminarian_id']), ENT_QUOTES, 'UTF-8'); ?>" 
                                                    class="inline-flex items-center gap-1 text-[10px] font-bold text-[#59443F] bg-[#F8EEEE] hover:bg-[#E8C7C5] px-2 py-1 rounded-lg transition border border-[#E8C7C5]/50"
                                                    title="View Seminarian Profile">
                                                     Profile <i class="fa-solid fa-arrow-up-right-from-square text-[8px] text-[#D6A6A6]"></i>
@@ -1101,7 +1101,7 @@ document.addEventListener('DOMContentLoaded', () => {
             enableDummyData: true,
             // Disable create action on date click for Registrar
             dateClick: isRegistrar ? null : function(info) {
-                window.location.href = "modules/timetable.php?prefill_date=" + (info.dateStr || info);
+                window.location.href = "modules/timetable.php?prefill_date=" + encodeURIComponent(info.dateStr || info) + "&return_to=" + encodeURIComponent(<?php echo json_encode(enformasys_current_return_to()); ?>);
             }
         });
     }

@@ -123,7 +123,7 @@ while ($r = $rows->fetch_assoc()) {
                 <?php if ($is_graduated) { ?>
                     <span class="bg-gray-100 text-gray-500 text-xs px-2 py-1 rounded-full font-medium" style="margin-left: 0.35rem;" title="Cannot submit evaluation: This student has already graduated/completed the program.">Graduated</span>
                 <?php } else { ?>
-                    <a href="sfe_evaluation_form.php?evaluation_id=<?php echo (int)$r['evaluation_id']; ?>" class="capstone-btn-secondary" style="margin: 0 0 0 0.35rem; padding: 0.4rem 0.6rem; text-decoration: none;" title="Edit">
+                    <a href="<?php echo htmlspecialchars(enformasys_with_return('sfe_evaluation_form.php?evaluation_id=' . (int)$r['evaluation_id']), ENT_QUOTES, 'UTF-8'); ?>" class="capstone-btn-secondary" style="margin: 0 0 0 0.35rem; padding: 0.4rem 0.6rem; text-decoration: none;" title="Edit">
                         <i class="fas fa-pen"></i>
                     </a>
                 <?php } ?>
@@ -192,7 +192,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                     <?php if ($is_director) { ?>
-                        <a href="sfe_evaluation_form.php" class="capstone-btn-primary" style="text-decoration: none;">
+                        <a href="<?php echo htmlspecialchars(enformasys_with_return('sfe_evaluation_form.php'), ENT_QUOTES, 'UTF-8'); ?>" class="capstone-btn-primary" style="text-decoration: none;">
                             <i class="fas fa-plus"></i> New Evaluation
                         </a>
                     <?php } ?>

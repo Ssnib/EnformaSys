@@ -151,10 +151,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
             <!-- Action & Quick Filter Bar (Hidden when printing) -->
             <div class="no-print flex flex-wrap items-center justify-between gap-3">
-                <a href="afms_reports.php" class="back-link inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-gray-900 no-underline m-0">
-                    <i class="fas fa-arrow-left text-xs"></i>
-                    <span>Back to Academic Reports</span>
-                </a>
+                <?php enformasys_back_button(['AcademicFormator' => 'modules/afms_reports.php', 'Registrar' => 'modules/afms_reports.php', 'Dean' => 'modules/afms_reports.php', 'Rector' => 'modules/afms_reports.php', 'default' => 'index.php'], 'Back'); ?>
 
                 <div class="flex flex-wrap items-center gap-2.5">
                     <form method="get" class="flex flex-wrap items-center gap-2 m-0 p-0 bg-transparent border-0 shadow-none">

@@ -325,7 +325,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                             <?php echo htmlspecialchars($formatted_date); ?>
                                         </td>
                                         <td class="py-3.5 px-5 whitespace-nowrap">
-                                            <a href="cashier_receipt.php?payment_id=<?php echo (int)$tx['id']; ?>"
+                                            <a href="<?php echo htmlspecialchars(enformasys_with_return('cashier_receipt.php?payment_id=' . (int)$tx['id']), ENT_QUOTES, 'UTF-8'); ?>"
                                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold font-mono bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition no-underline"
                                                title="View Official Receipt">
                                                 <span><?php echo htmlspecialchars((string)($tx['or_number'] ?: ('OR-' . str_pad((string)$tx['id'], 4, '0', STR_PAD_LEFT)))); ?></span>

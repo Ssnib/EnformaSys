@@ -346,3 +346,6 @@ function capstone_resolve_eval_report_nav(string $backPath, string $role, string
     return $defaultNav;
 }
 
+require_once __DIR__ . '/navigation_helper.php';
+
+

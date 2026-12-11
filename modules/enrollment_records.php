@@ -1085,7 +1085,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
                         <?php if ($is_registrar && !$is_locked) { ?>
                         <a
-                            href="subject_enrollment.php?seminarian_id=<?php echo (int)$student_profile['id']; ?>&academic_year=<?php echo urlencode((string)$active_enrollment['academic_year']); ?>&tab=<?php echo urlencode((string)$active_enrollment['semester']); ?>"
+                            href="<?php echo htmlspecialchars(enformasys_with_return('subject_enrollment.php?seminarian_id=' . (int)$student_profile['id'] . '&academic_year=' . urlencode((string)$active_enrollment['academic_year']) . '&tab=' . urlencode((string)$active_enrollment['semester'])), ENT_QUOTES, 'UTF-8'); ?>"
                             class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-700 text-white hover:bg-teal-800 transition no-underline shrink-0"
                         >
                             <i class="fa-solid fa-book-bookmark"></i>

@@ -249,7 +249,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                             <td class="py-3.5 px-4 text-right font-black text-[#59443F]">₱<?php echo htmlspecialchars(number_format((float)$rp['amount'], 2)); ?></td>
                                             <td class="py-3.5 px-4 text-[#8B7168] text-[11px]"><?php echo date('M j, Y', strtotime($rp['payment_date'])); ?></td>
                                             <td class="py-3.5 px-5 sm:px-6 text-right">
-                                                <a href="cashier_receipt.php?payment_id=<?php echo (int)$rp['id']; ?>" target="_blank" class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[11px] font-bold border border-[#E8C7C5]/60 transition shadow-2xs">
+                                                <a href="<?php echo htmlspecialchars(enformasys_with_return('cashier_receipt.php?payment_id=' . (int)$rp['id']), ENT_QUOTES, 'UTF-8'); ?>" target="_blank" class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[11px] font-bold border border-[#E8C7C5]/60 transition shadow-2xs">
                                                     <i class="fa-solid fa-print text-[10px]"></i> Receipt
                                                 </a>
                                             </td>

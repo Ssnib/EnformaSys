@@ -114,7 +114,7 @@ while ($r = $rows->fetch_assoc()) {
                     <?php if ($is_graduated) { ?>
                         <span class="bg-gray-100 text-gray-500 text-xs px-2 py-1 rounded-full font-medium" title="Cannot submit evaluation: This student has already graduated/completed the program.">Graduated</span>
                     <?php } else { ?>
-                        <a href="hfe_evaluation_form.php?evaluation_id=<?php echo (int)$r['evaluation_id']; ?>" class="capstone-btn-secondary capstone-btn-icon" title="Edit"><i class="fas fa-pen"></i></a>
+                        <a href="<?php echo htmlspecialchars(enformasys_with_return('hfe_evaluation_form.php?evaluation_id=' . (int)$r['evaluation_id']), ENT_QUOTES, 'UTF-8'); ?>" class="capstone-btn-secondary capstone-btn-icon" title="Edit"><i class="fas fa-pen"></i></a>
                     <?php } ?>
                     <form method="post" style="display: inline; box-shadow: none; padding: 0; background: none; border: none; margin: 0;">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
@@ -181,7 +181,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     <div id="evalYearLevelSubtitle" style="color: var(--text-secondary); font-weight: 800;"><?php echo $filter_year_level !== '' ? htmlspecialchars($filter_year_level) : 'All Year Levels'; ?></div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                    <a href="hfe_evaluation_form.php" class="capstone-btn-primary"><i class="fas fa-plus"></i> New Evaluation</a>
+                    <a href="<?php echo htmlspecialchars(enformasys_with_return('hfe_evaluation_form.php'), ENT_QUOTES, 'UTF-8'); ?>" class="capstone-btn-primary"><i class="fas fa-plus"></i> New Evaluation</a>
                     <a href="hfe_evaluations.php?archived=<?php echo $show_archived ? 0 : 1; ?><?php echo $filter_year_level !== '' ? '&year_level=' . htmlspecialchars(urlencode($filter_year_level)) : ''; ?>" class="capstone-btn-secondary">
                         <?php echo $show_archived ? 'Show Active' : 'Show Archived'; ?>
                     </a>

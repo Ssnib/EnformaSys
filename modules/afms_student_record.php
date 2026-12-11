@@ -489,13 +489,16 @@ $activeNav = 'afms_students';
 require_once __DIR__ . '/../includes/layout_app_start.php';
 ?>
         <div class="content-body">
-            <nav class="breadcrumb" style="margin-bottom: 1rem; font-size: 0.85rem; color: var(--text-secondary);">
-                <a href="../index.php" style="color: var(--primary); text-decoration: none;">Dashboard</a>
-                <span style="margin: 0 0.5rem;">/</span>
-                <a href="afms_students.php" style="color: var(--primary); text-decoration: none;">Academic Records</a>
-                <span style="margin: 0 0.5rem;">/</span>
-                <span><?php echo htmlspecialchars($display_name); ?></span>
-            </nav>
+            <div class="enforma-back-bar print:hidden no-print">
+                <nav class="breadcrumb" style="margin: 0; font-size: 0.85rem; color: var(--text-secondary);">
+                    <a href="../index.php" style="color: var(--primary); text-decoration: none;">Dashboard</a>
+                    <span style="margin: 0 0.5rem;">/</span>
+                    <a href="afms_students.php" style="color: var(--primary); text-decoration: none;">Academic Records</a>
+                    <span style="margin: 0 0.5rem;">/</span>
+                    <span><?php echo htmlspecialchars($display_name); ?></span>
+                </nav>
+                <?php enformasys_back_button(['AcademicFormator' => 'modules/afms_students.php', 'Registrar' => 'modules/afms_students.php', 'Dean' => 'modules/afms_students.php', 'Rector' => 'modules/afms_students.php', 'Admin' => 'modules/afms_students.php', 'default' => 'index.php'], 'Back'); ?>
+            </div>
 
             <?php if ($success) { ?>
                 <div style="background: #ecfdf5; border-left: 5px solid #10b981; color: #065f46; padding: 0.9rem 1.25rem; border-radius: 8px; margin-bottom: 1.25rem; font-weight: 600; display: flex; align-items: center; gap: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
@@ -762,7 +765,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <p style="color: #64748b; max-width: 520px; margin: 0 auto 1.5rem; line-height: 1.5;">
                                 This seminarian has no active enrollments recorded for <strong><?php echo htmlspecialchars($filter_academic_year . ' · ' . $filter_semester); ?></strong>. In accordance with system policy, grades can strictly be entered only for officially enrolled subjects.
                             </p>
-                            <a href="subject_enrollment.php?student_id=<?php echo (int)$student_id; ?>&academic_year=<?php echo urlencode($filter_academic_year); ?>&semester=<?php echo urlencode($filter_semester); ?>" class="action-btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.35rem; border-radius: 8px; text-decoration: none; font-weight: 700; background: #59443F; color: #fff;">
+                            <a href="<?php echo htmlspecialchars(enformasys_with_return('subject_enrollment.php?student_id=' . (int)$student_id . '&academic_year=' . urlencode($filter_academic_year) . '&semester=' . urlencode($filter_semester)), ENT_QUOTES, 'UTF-8'); ?>" class="action-btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.35rem; border-radius: 8px; text-decoration: none; font-weight: 700; background: #59443F; color: #fff;">
                                 <i class="fas fa-user-plus"></i> Go to Subject Enrollment
                             </a>
                         </div>

@@ -312,6 +312,14 @@ $theadThCls = 'bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking
 $hasEditAccess = ($_SESSION['role'] != 'admin' && $_SESSION['role'] != 'rector' && $can_edit);
 ?>
         <div class="space-y-6">
+            <div class="enforma-back-bar print:hidden no-print" style="margin-bottom: 0;">
+                <nav class="breadcrumb" style="margin: 0; font-size: 0.85rem; color: var(--text-secondary);">
+                    <a href="../index.php" style="color: var(--primary); text-decoration: none;">Dashboard</a>
+                    <span style="margin: 0 0.5rem;">/</span>
+                    <span>Subjects Master</span>
+                </nav>
+                <?php enformasys_back_button(['AcademicFormator' => 'modules/afms_dashboard.php', 'Registrar' => 'modules/curriculum_master.php', 'Dean' => 'modules/curriculum_master.php', 'Rector' => 'modules/curriculum_master.php', 'Admin' => 'modules/curriculum_master.php', 'default' => 'index.php'], 'Back'); ?>
+            </div>
             <!-- Top Module Header + Global Term Filter -->
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div>

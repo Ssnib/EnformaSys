@@ -332,7 +332,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         <div class="content-body">
             <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
                 <div>
-                    <a class="back-link" style="margin:0;" href="cashier_payments.php"><i class="fas fa-arrow-left"></i> Back to Payments</a>
+                    <?php enformasys_back_button('modules/cashier_payments.php', 'Back'); ?>
                 </div>
                 <div style="display:flex; gap:0.5rem;">
                     <button type="button" onclick="window.print()" style="width:auto; background:#065f46; color:#fff; font-weight:700;"><i class="fas fa-print"></i> Print Official Receipt</button>

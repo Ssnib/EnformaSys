@@ -155,7 +155,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             </style>
 
             <div class="no-print print:hidden" style="display: flex; justify-content: space-between; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem;">
-                <a href="afms_reports.php" class="back-link print:hidden" style="margin: 0;"><i class="fas fa-arrow-left"></i> Back</a>
+                <?php enformasys_back_button(['AcademicFormator' => 'modules/afms_reports.php', 'Registrar' => 'modules/afms_reports.php', 'Dean' => 'modules/afms_reports.php', 'Rector' => 'modules/afms_reports.php', 'default' => 'index.php'], 'Back'); ?>
                 <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                     <form method="get" style="display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0; background: transparent; border: none; box-shadow: none;">
                         <input type="hidden" name="student_id" value="<?php echo (int)$student_id; ?>">

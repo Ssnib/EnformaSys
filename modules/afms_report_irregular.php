@@ -41,7 +41,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             </style>
 
             <div class="no-print" style="display: flex; justify-content: space-between; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem;">
-                <a href="afms_reports.php" class="back-link" style="margin: 0;"><i class="fas fa-arrow-left"></i> Back</a>
+                <?php enformasys_back_button(['AcademicFormator' => 'modules/afms_reports.php', 'Registrar' => 'modules/afms_reports.php', 'Dean' => 'modules/afms_reports.php', 'Rector' => 'modules/afms_reports.php', 'default' => 'index.php'], 'Back'); ?>
                 <button type="button" onclick="window.print()" style="width: auto; padding: 0.55rem 0.9rem;"><i class="fas fa-print"></i> Print</button>
             </div>
 

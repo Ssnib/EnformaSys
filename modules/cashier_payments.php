@@ -244,7 +244,7 @@ if (isset($_POST['record_payment'])) {
 
             $conn->commit();
             log_activity((int)($_SESSION['user'] ?? 0), "Recorded payment OR {$or_number} for seminarian ID {$seminarian_id}");
-            $redir = 'cashier_receipt.php?payment_id=' . (int)$payment_id . '&auto_print=1' . (!empty($sync_info['upgraded_to_enrolled']) ? '&upgraded=1' : '');
+            $redir = enformasys_with_return('cashier_receipt.php?payment_id=' . (int)$payment_id . '&auto_print=1' . (!empty($sync_info['upgraded_to_enrolled']) ? '&upgraded=1' : ''));
             header('Location: ' . $redir);
             exit;
         } catch (mysqli_sql_exception $e) {
@@ -375,7 +375,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     $pre_rem_bal = $has_pre_assess ? (float)($preselected_assessment['remaining_balance'] ?? 0) : 0.0;
                     $pre_fees_list = $has_pre_assess && is_array($preselected_assessment['fees'] ?? null) ? $preselected_assessment['fees'] : [];
                     $pre_soa_url = $has_pre_assess
-                        ? (capstone_url('modules/cashier_soa.php') . '?student_id=' . (int)$preselected_seminarian . '&academic_year=' . urlencode($current_ay) . '&semester=' . urlencode($current_sem))
+                        ? enformasys_with_return(capstone_url('modules/cashier_soa.php') . '?student_id=' . (int)$preselected_seminarian . '&academic_year=' . urlencode($current_ay) . '&semester=' . urlencode($current_sem))
                         : '#';
                     $pre_meta_label = 'Select a seminarian above to load assessment summary & statement';
                     if ($preselected_student_meta) {
@@ -698,7 +698,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     <td data-label="Change"><?php echo ((float)($p['overpayment'] ?? 0) > 0.0001) ? ('₱' . htmlspecialchars(number_format((float)$p['overpayment'], 2))) : '—'; ?></td>
                                     <td data-label="Method"><?php echo htmlspecialchars(strtoupper((string)($p['method'] ?? ''))); ?></td>
                                     <td data-label="Balance"><?php echo htmlspecialchars(number_format((float)($p['remaining_balance'] ?? 0), 2)); ?></td>
-                                    <td data-label="Receipt"><a class="back-link" style="margin:0;" href="cashier_receipt.php?payment_id=<?php echo (int)($p['id'] ?? 0); ?>" target="_blank">Print</a></td>
+                                    <td data-label="Receipt"><a class="back-link" style="margin:0;" href="<?php echo htmlspecialchars(enformasys_with_return('cashier_receipt.php?payment_id=' . (int)($p['id'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>" target="_blank">Print</a></td>
                                 </tr>
                             <?php } } ?>
                         </tbody>
@@ -1489,7 +1489,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         '<td data-label="Change">' + (parseFloat(p.change || 0) > 0.0001 ? ('₱' + formatCurrency(p.change)) : '—') + '</td>' +
                         '<td data-label="Method">' + String(p.method || '').toUpperCase() + '</td>' +
                         '<td data-label="Balance">' + formatCurrency(p.remaining_balance) + '</td>' +
-                        '<td data-label="Receipt"><a class="back-link" style="margin:0;" href="cashier_receipt.php?payment_id=' + (p.id || 0) + '&auto_print=1" target="_blank">Print</a></td>';
+                        '<td data-label="Receipt"><a class="back-link" style="margin:0;" href="cashier_receipt.php?payment_id=' + (p.id || 0) + '&auto_print=1&return_to=' + encodeURIComponent(<?php echo json_encode(enformasys_current_return_to()); ?>) + '" target="_blank">Print</a></td>';
                     tbody.appendChild(tr);
                 });
             }

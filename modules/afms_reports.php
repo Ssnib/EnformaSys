@@ -211,6 +211,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 url.searchParams.set('academic_year', ay);
                 url.searchParams.set('semester', sem);
                 url.searchParams.set('formula', getSavedGradingFormula());
+                url.searchParams.set('return_to', <?php echo json_encode(enformasys_current_return_to()); ?>);
                 window.open(url.toString(), '_blank');
             });
 
@@ -218,6 +219,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 const url = new URL('afms_report_irregular.php', window.location.href);
                 url.searchParams.set('academic_year', ay);
                 url.searchParams.set('semester', sem);
+                url.searchParams.set('return_to', <?php echo json_encode(enformasys_current_return_to()); ?>);
                 window.open(url.toString(), '_blank');
             });
 
@@ -226,6 +228,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 url.searchParams.set('academic_year', ay);
                 url.searchParams.set('semester', sem);
                 url.searchParams.set('formula', getSavedGradingFormula());
+                url.searchParams.set('return_to', <?php echo json_encode(enformasys_current_return_to()); ?>);
                 window.open(url.toString(), '_blank');
             });
 
@@ -233,6 +236,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 const url = new URL('afms_report_standing.php', window.location.href);
                 url.searchParams.set('academic_year', ay);
                 url.searchParams.set('semester', sem);
+                url.searchParams.set('return_to', <?php echo json_encode(enformasys_current_return_to()); ?>);
                 const yl = document.getElementById('standingYearLevel')?.value || '';
                 const st = document.getElementById('standingGradeFilter')?.value || 'all';
                 if (yl) url.searchParams.set('year_level', yl);
