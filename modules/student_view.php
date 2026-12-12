@@ -315,6 +315,14 @@ enformasys_render_head_meta([
             </div>
         </div>
         <div class="flex items-center gap-2 relative" id="mobileProfileMenuWrap">
+            <button id="mobileSearchToggle"
+                    type="button"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F8EEEE] hover:bg-white text-[#59443F] border border-[#E8C7C5]/70 hover:border-[#D6A6A6] transition shadow-2xs cursor-pointer shrink-0"
+                    aria-label="Toggle search"
+                    aria-expanded="false"
+                    aria-controls="headerSearchWrap">
+                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+            </button>
             <button type="button"
                     data-theme-toggle="1"
                     class="enformasys-theme-toggle inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F8EEEE] hover:bg-white text-[#59443F] border border-[#E8C7C5]/70 hover:border-[#D6A6A6] transition shadow-2xs hover:shadow-xs cursor-pointer shrink-0"
@@ -512,6 +520,29 @@ enformasys_render_head_meta([
             <!-- COLUMN 2: CENTER MAIN CONTENT (WIDE)                                      -->
             <!-- ========================================================================= -->
             <main class="w-full space-y-6">
+
+                <!-- Global Search Bar (Student Portal Dashboard) -->
+                <div id="headerSearchWrap" class="hidden lg:flex w-full items-center justify-between gap-3 relative z-50">
+                    <div id="topbarSearchContainer" class="relative w-full">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-xs text-[#7b6158] pointer-events-none"></i>
+                        <input type="text"
+                               id="topbarSearch"
+                               name="q"
+                               data-ajax-url="../modules/ajax.php"
+                               placeholder="Search courses, schedules, events, pages..."
+                               class="w-full h-10 pl-10 pr-10 py-2 rounded-full bg-white/95 text-xs font-semibold text-[#3f2822] border border-[#5c3a31]/12 placeholder-[#7b6158]/70 focus:outline-none focus:border-[#5c3a31] focus:ring-[3px] focus:ring-[#5c3a31]/15 focus:bg-white transition-all shadow-soft"
+                               role="combobox"
+                               aria-autocomplete="list"
+                               aria-expanded="false"
+                               aria-controls="topbarSearchResults"
+                               autocomplete="off">
+                        <kbd class="hidden sm:inline-flex absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#7b6158] bg-[#F8EEEE] px-1.5 py-0.5 rounded-full border border-[#5c3a31]/12 shadow-2xs pointer-events-none">/</kbd>
+                        <div id="topbarSearchResults"
+                             class="topbar-search-results hidden absolute left-0 right-0 top-full mt-2 rounded-2xl border shadow-2xl overflow-hidden z-[120]"
+                             role="listbox"
+                             aria-label="Search results"></div>
+                    </div>
+                </div>
 
                 <!-- 1. Center Header Greeting -->
                 <div class="bg-white rounded-[2rem] border border-[#E8C7C5]/50 p-6 sm:p-8 shadow-soft flex flex-col md:flex-row md:items-center md:justify-between gap-5 relative">
@@ -791,13 +822,9 @@ enformasys_render_head_meta([
                             October 2026
                         </h4>
                         <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
-                            <a href="export_calendar.php?scope=all" download="enformasys-calendar.ics" data-no-loading="1" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#59443F] hover:bg-[#462a23] text-white text-[10px] font-bold transition shadow-2xs no-underline" title="Download Calendar (.ics) — Opening this file adds seminary events &amp; reminders to your phone or computer's built-in calendar">
-                                <i class="fa-solid fa-download text-[9px]"></i>
-                                <span>Download Calendar (.ics)</span>
-                            </a>
-                            <button type="button" id="studentGoogleCalQuickBtn" class="gcal-action-btn inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs cursor-pointer" title="Pick an event for 1-tap Add to Google Calendar or download full .ics" aria-label="Add to Google Calendar">
+                            <button type="button" id="studentGoogleCalQuickBtn" class="gcal-action-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#59443F] hover:bg-[#462a23] text-white text-[10px] font-bold transition shadow-2xs cursor-pointer" title="Add individual or all events for this month directly to Google Calendar" aria-label="Add All to Google Calendar">
                                 <i class="fa-brands fa-google text-[9px]"></i>
-                                <span class="hidden sm:inline">Google</span>
+                                <span>Add All to Google Calendar</span>
                             </button>
                             <a href="<?php echo htmlspecialchars(enformasys_with_return('timetable.php'), ENT_QUOTES, 'UTF-8'); ?>" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs" title="Open Full View Timetable">
                                 <i class="fa-solid fa-calendar-days text-[10px] text-[#D6A6A6]"></i>
@@ -1090,7 +1117,7 @@ enformasys_render_head_meta([
                 (eventsByDate[dk] || []).forEach((ev) => allMonthEvents.push(ev));
             });
             const listHtml = allMonthEvents.length === 0
-                ? `<div class="p-5 text-center rounded-2xl bg-[#F8EEEE]/50 border border-[#E8C7C5]/40 text-xs text-[#8B7168] font-semibold">No seminary events scheduled for ${escapeHtml(monthNames[calMonth])} ${calYear}. Use Download Full Schedule (.ics) for classes &amp; upcoming events.</div>`
+                ? `<div class="p-5 text-center rounded-2xl bg-[#F8EEEE]/50 border border-[#E8C7C5]/40 text-xs text-[#8B7168] font-semibold">No seminary events scheduled for ${escapeHtml(monthNames[calMonth])} ${calYear}.</div>`
                 : allMonthEvents.map((ev) => {
                     const tLabel = ev.time ? ev.time.substring(0, 5) : 'All Day';
                     const locLabel = ev.location ? ` · ${escapeHtml(ev.location)}` : '';
@@ -1100,7 +1127,7 @@ enformasys_render_head_meta([
                                 <div class="text-xs font-extrabold text-[#59443F] truncate">${escapeHtml(ev.event)}</div>
                                 <div class="text-[11px] font-medium text-[#8B7168] truncate">${escapeHtml(ev.date)} · ${escapeHtml(tLabel)}${locLabel}</div>
                             </div>
-                            <a href="${escapeHtml(buildStudentGoogleCalUrl(ev))}" target="_blank" rel="noopener noreferrer" class="btn-seminary-primary px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 inline-flex items-center justify-center gap-1.5 no-underline">
+                            <a href="${escapeHtml(buildStudentGoogleCalUrl(ev))}" target="_blank" rel="noopener noreferrer" class="sgc-item-link btn-seminary-primary px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 inline-flex items-center justify-center gap-1.5 no-underline">
                                 <i class="fa-brands fa-google text-[10px]"></i>
                                 <span>Add Event</span>
                             </a>
@@ -1118,23 +1145,36 @@ enformasys_render_head_meta([
                         <div class="flex items-center gap-2.5">
                             <span class="w-8 h-8 rounded-xl bg-[#F8EEEE] text-[#59443F] flex items-center justify-center border border-[#E8C7C5]/60"><i class="fa-brands fa-google text-xs"></i></span>
                             <div>
-                                <h3 class="font-heading font-extrabold text-sm text-[#59443F]">Add Event to Google Calendar</h3>
-                                <p class="text-[11px] text-[#8B7168]">${escapeHtml(monthNames[calMonth])} ${calYear} Seminary Events</p>
+                                <h3 class="font-heading font-extrabold text-sm text-[#59443F]">Add Events to Google Calendar</h3>
+                                <p class="text-[11px] text-[#8B7168]">${escapeHtml(monthNames[calMonth])} ${calYear} Seminary Events · Tap individual or open all</p>
                             </div>
                         </div>
                         <button type="button" class="sgc-close w-7 h-7 rounded-full bg-[#F8EEEE] text-[#59443F] flex items-center justify-center cursor-pointer" aria-label="Close"><i class="fa-solid fa-xmark text-xs"></i></button>
                     </div>
-                    <div class="p-4 overflow-y-auto space-y-2 flex-1">${listHtml}</div>
+                    <div class="p-4 overflow-y-auto space-y-2 flex-1">
+                        ${listHtml}
+                        <div id="sgcPopupHint" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900"></div>
+                    </div>
                     <div class="px-5 py-3 border-t border-[#E8C7C5]/40 bg-[#F8EEEE]/40 flex flex-wrap items-center justify-between gap-2">
-                        <a href="export_calendar.php?scope=all" download="enformasys-calendar.ics" data-no-loading="1" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#59443F] text-white text-xs font-bold no-underline">
-                            <i class="fa-solid fa-download text-[10px]"></i>
-                            <span>Download Full Schedule (.ics)</span>
-                        </a>
+                        <button type="button" id="sgcOpenAllBtn" ${allMonthEvents.length === 0 ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#59443F] text-white text-xs font-bold cursor-pointer border-0" title="Allow pop-ups if prompted so all Google Calendar tabs can open">
+                            <i class="fa-brands fa-google text-[10px]"></i>
+                            <span>Open All in Google Calendar (${allMonthEvents.length})</span>
+                        </button>
                         <button type="button" class="sgc-close px-3.5 py-1.5 rounded-xl bg-white border border-[#E8C7C5]/70 text-xs font-bold text-[#59443F] cursor-pointer">Close</button>
                     </div>
                 </div>
             `;
             document.body.appendChild(wrap);
+            const openAllBtn = wrap.querySelector('#sgcOpenAllBtn');
+            const popupHint = wrap.querySelector('#sgcPopupHint');
+            if (openAllBtn) {
+                openAllBtn.addEventListener('click', () => {
+                    const urls = Array.from(wrap.querySelectorAll('.sgc-item-link')).map((a) => a.href);
+                    if (typeof window.enformasysOpenAllGoogleCal === 'function') {
+                        window.enformasysOpenAllGoogleCal(urls, popupHint);
+                    }
+                });
+            }
             wrap.querySelectorAll('.sgc-close').forEach((b) => b.addEventListener('click', () => wrap.remove()));
             wrap.addEventListener('click', (e) => { if (e.target === wrap) wrap.remove(); });
         }

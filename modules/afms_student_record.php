@@ -1220,9 +1220,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             /**
              * Automated Three-Term (30% Prelim / 30% Midterm / 40% Final) Grade & Remarks Logic:
              * - Dropped -> "Dropped" (bg-gray-100 text-gray-600)
-             * - All 3 terms present -> ((prelim * 0.30) + (midterm * 0.30) + (final * 0.40)).toFixed(2)
+             * - All 3 terms present -> Math.round((prelim * 0.30) + (midterm * 0.30) + (final * 0.40))
              *   - >= 88 -> "Passed" (bg-green-100 text-green-700)
-             *   - 75 to 87.99 -> "Passed - Below Standard" (bg-orange-100 text-orange-700)
+             *   - 75 to 87 -> "Passed - Below Standard" (bg-orange-100 text-orange-700)
              *   - < 75 -> "Failed" (bg-red-100 text-red-700)
              * - Any 1 or 2 terms blank -> "Incomplete" (bg-amber-100 text-amber-700)
              * - All blank -> "" (Pending)
@@ -1244,8 +1244,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 const f = parseBatchTermValue(finalVal);
 
                 if (p !== null && m !== null && f !== null) {
-                    const weighted = ((p * 0.30) + (m * 0.30) + (f * 0.40)).toFixed(2);
-                    const rounded = Number(weighted);
+                    const rounded = Math.round((p * 0.30) + (m * 0.30) + (f * 0.40));
                     if (rounded >= 88) {
                         return { remark: 'Passed', rating: rounded, cls: 'bg-green-100 text-green-700' };
                     }
@@ -1264,9 +1263,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
             function formatGradeDisplay(val) {
                 if (val === null || val === undefined || val === '' || isNaN(Number(val))) return '—';
-                const rounded = Math.round((Number(val) + Number.EPSILON) * 100) / 100;
-                if (Math.abs(rounded) < 0.005) return '0';
-                return parseFloat(rounded.toFixed(2)).toString();
+                return String(Math.round(Number(val)));
             }
 
             function styleRemarkBadge(row, outcome) {

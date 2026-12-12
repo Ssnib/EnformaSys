@@ -276,7 +276,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             </p>
         </div>
 
-        <!-- Quick Summary Pills & Download Calendar (.ics) -->
+        <!-- Quick Summary Pills & Google Calendar Sync -->
         <div class="flex flex-col items-start md:items-end gap-1.5 self-start md:self-auto">
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-bold bg-white text-[#59443F] border border-[#E8C7C5]/60 shadow-xs">
@@ -292,76 +292,19 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     <span><?php echo count($today_schedule); ?> Timetable Items</span>
                 </span>
 
-                <!-- Download Calendar (.ics) Dropdown Menu -->
-                <div class="relative inline-block" id="myClassExportWrap">
-                    <button type="button"
-                            id="myClassExportToggle"
-                            aria-haspopup="menu"
-                            aria-expanded="false"
-                            aria-controls="myClassExportMenu"
-                            title="Opening the downloaded .ics file automatically adds events and reminders to your phone or computer's built-in calendar"
-                            class="btn-seminary-primary px-3.5 py-2 rounded-2xl text-xs font-bold shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
-                        <span>Download Calendar (.ics)</span>
-                        <i class="fa-solid fa-chevron-down text-[10px] opacity-85" aria-hidden="true"></i>
-                    </button>
-                    <div id="myClassExportMenu"
-                         role="menu"
-                         class="hidden absolute right-0 top-full mt-2 w-72 bg-white rounded-2xl border border-[#E8C7C5] shadow-soft-lg p-2 z-50 text-left">
-                        <a href="export_calendar.php?scope=classes&amp;academic_year=<?php echo urlencode($filter_ay); ?>&amp;semester=<?php echo urlencode($filter_sem); ?>"
-                           download="enformasys-calendar.ics"
-                           data-no-loading="1"
-                           role="menuitem"
-                           class="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-[#F8EEEE] text-[#59443F] transition no-underline">
-                            <span class="w-8 h-8 rounded-xl bg-[#F8EEEE] text-[#5c3a31] border border-[#E8C7C5]/60 flex items-center justify-center shrink-0 mt-0.5">
-                                <i class="fa-solid fa-chalkboard-user text-xs"></i>
-                            </span>
-                            <span class="min-w-0">
-                                <span class="block text-xs font-extrabold text-[#59443F]">Class Timetable (.ics)</span>
-                                <span class="block text-[11px] font-medium text-[#8B7168]">Weekly recurring lectures &amp; 15-min reminders</span>
-                            </span>
-                        </a>
-                        <a href="export_calendar.php?scope=events&amp;academic_year=<?php echo urlencode($filter_ay); ?>&amp;semester=<?php echo urlencode($filter_sem); ?>"
-                           download="enformasys-calendar.ics"
-                           data-no-loading="1"
-                           role="menuitem"
-                           class="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-[#F8EEEE] text-[#59443F] transition no-underline">
-                            <span class="w-8 h-8 rounded-xl bg-[#F8EEEE] text-[#5c3a31] border border-[#E8C7C5]/60 flex items-center justify-center shrink-0 mt-0.5">
-                                <i class="fa-solid fa-church text-xs"></i>
-                            </span>
-                            <span class="min-w-0">
-                                <span class="block text-xs font-extrabold text-[#59443F]">Seminary Events (.ics)</span>
-                                <span class="block text-[11px] font-medium text-[#8B7168]">Retreats, holidays, &amp; 1-hour reminders</span>
-                            </span>
-                        </a>
-                        <a href="export_calendar.php?scope=all&amp;academic_year=<?php echo urlencode($filter_ay); ?>&amp;semester=<?php echo urlencode($filter_sem); ?>"
-                           download="enformasys-calendar.ics"
-                           data-no-loading="1"
-                           role="menuitem"
-                           class="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-[#F8EEEE] text-[#59443F] transition no-underline border-t border-[#E8C7C5]/40 mt-1 pt-2.5">
-                            <span class="w-8 h-8 rounded-xl bg-[#F8EEEE] text-[#5c3a31] border border-[#E8C7C5]/60 flex items-center justify-center shrink-0 mt-0.5">
-                                <i class="fa-solid fa-layer-group text-xs"></i>
-                            </span>
-                            <span class="min-w-0">
-                                <span class="block text-xs font-extrabold text-[#59443F]">Complete Calendar (.ics)</span>
-                                <span class="block text-[11px] font-medium text-[#8B7168]">Download both classes &amp; seminary events</span>
-                            </span>
-                        </a>
-                    </div>
-                </div>
                 <button type="button"
                         id="openMyClassGoogleCalModal"
                         aria-haspopup="dialog"
                         aria-controls="myClassGoogleCalModal"
-                        title="Pick any enrolled subject for 1-tap Add to Google Calendar or download full .ics"
-                        class="gcal-action-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-bold bg-white hover:bg-[#F8EEEE] text-[#59443F] border border-[#E8C7C5]/70 shadow-xs transition cursor-pointer">
+                        title="Sync any enrolled subject or all classes directly to Google Calendar"
+                        class="btn-seminary-primary gcal-action-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold shadow-xs transition cursor-pointer">
                     <i class="fa-brands fa-google text-[11px]" aria-hidden="true"></i>
-                    <span>Add to Google Calendar</span>
+                    <span>Add All to Google Calendar</span>
                 </button>
             </div>
             <p class="text-[11px] font-medium text-[#8B7168] m-0">
                 <i class="fa-solid fa-mobile-screen-button text-[10px] mr-1" aria-hidden="true"></i>
-                Tap <strong>Add to Google Calendar</strong> on any subject for one-tap recurring class reminders, or <strong>Download Calendar (.ics)</strong> for full-schedule import.
+                Tap <strong>Add to Google Calendar</strong> on any subject for one-tap recurring class reminders, or <strong>Add All to Google Calendar</strong> to sync every subject for this term.
             </p>
         </div>
     </div>
@@ -443,7 +386,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                title="Add <?php echo htmlspecialchars($code); ?> weekly schedule to Google Calendar"
                                class="subject-google-cal-btn gcal-action-btn w-full sm:w-auto px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-[#F8EEEE] text-[#59443F] border border-[#E8C7C5]/70 transition-all shadow-2xs flex items-center justify-center gap-1.5 no-underline shrink-0">
                                 <i class="fa-brands fa-google text-xs" aria-hidden="true"></i>
-                                <span>Google Calendar</span>
+                                <span>Add to Google Calendar</span>
                             </a>
                             <button type="button" 
                                     class="open-edit-subject-btn w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-bold bg-[#E8C7C5] hover:bg-[#D6A6A6] text-[#59443F] border border-[#D6A6A6]/60 transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
@@ -574,7 +517,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 </div>
 
 <!-- ========================================================================= -->
-<!-- GOOGLE CALENDAR QUICK-ADD MODAL (Per-Subject 1-Tap & Bulk .ics Export)    -->
+<!-- GOOGLE CALENDAR QUICK-ADD MODAL (Per-Subject 1-Tap & Batch Sync)          -->
 <!-- ========================================================================= -->
 <div id="myClassGoogleCalModal" data-global-modal="1" class="<?php echo htmlspecialchars(global_modal_overlay_classes('transition-opacity hidden'), ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true" role="dialog" aria-labelledby="myClassGoogleCalTitle">
     <div class="relative w-full max-w-lg max-h-[88vh] overflow-hidden bg-white rounded-2xl border border-[#E8C7C5] shadow-2xl flex flex-col">
@@ -584,8 +527,8 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     <i class="fa-brands fa-google text-sm" aria-hidden="true"></i>
                 </div>
                 <div>
-                    <h3 id="myClassGoogleCalTitle" class="font-heading font-extrabold text-sm sm:text-base text-[#59443F]">Add Class to Google Calendar</h3>
-                    <p class="text-[11px] text-[#8B7168] font-medium">Pick a subject for one-tap recurring reminders, or download all classes as <code>.ics</code></p>
+                    <h3 id="myClassGoogleCalTitle" class="font-heading font-extrabold text-sm sm:text-base text-[#59443F]">Sync Classes to Google Calendar</h3>
+                    <p class="text-[11px] text-[#8B7168] font-medium">Pick any subject for weekly recurring reminders, or open all at once</p>
                 </div>
             </div>
             <button type="button" id="closeMyClassGoogleCalBtn" class="w-8 h-8 rounded-full bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] flex items-center justify-center transition cursor-pointer" aria-label="Close modal">
@@ -619,21 +562,23 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                        rel="noopener noreferrer"
                        class="gcal-modal-link btn-seminary-primary px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 inline-flex items-center justify-center gap-1.5 no-underline">
                         <i class="fa-brands fa-google text-[10px]" aria-hidden="true"></i>
-                        <span>Add to Google Calendar</span>
+                        <span>Add Class</span>
                     </a>
                 </div>
                 <?php endforeach; ?>
             <?php endif; ?>
+            <div id="myClassGcalPopupHint" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900"></div>
         </div>
 
         <div class="px-6 py-3.5 border-t border-[#E8C7C5]/40 bg-[#F8EEEE]/40 flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <a href="export_calendar.php?scope=all&amp;academic_year=<?php echo urlencode($filter_ay); ?>&amp;semester=<?php echo urlencode($filter_sem); ?>"
-               download="enformasys-calendar.ics"
-               data-no-loading="1"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#59443F] hover:bg-[#462a23] text-white shadow-2xs no-underline transition">
-                <i class="fa-solid fa-download text-[10px]" aria-hidden="true"></i>
-                <span>Download Full Schedule (.ics)</span>
-            </a>
+            <button type="button"
+                    id="myClassOpenAllGcalBtn"
+                    <?php echo empty($enrolled_subjects) ? 'disabled' : ''; ?>
+                    title="Allow pop-ups if prompted so all class schedule tabs can open in Google Calendar"
+                    class="btn-seminary-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold shadow-2xs transition cursor-pointer">
+                <i class="fa-brands fa-google text-[10px]" aria-hidden="true"></i>
+                <span>Open All in Google Calendar (<?php echo count($enrolled_subjects); ?>)</span>
+            </button>
             <button type="button" id="cancelMyClassGoogleCalBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-[#F8EEEE] text-[#59443F] border border-[#E8C7C5]/70 cursor-pointer transition">
                 Close
             </button>
@@ -739,34 +684,15 @@ document.addEventListener('DOMContentLoaded', () => {
             + '&ctz=' + encodeURIComponent('Asia/Manila');
     }
 
-    // Export Calendar (.ics) dropdown toggle
-    const exportWrap = document.getElementById('myClassExportWrap');
-    const exportToggle = document.getElementById('myClassExportToggle');
-    const exportMenu = document.getElementById('myClassExportMenu');
-    if (exportToggle && exportMenu) {
-        function closeExportMenu() {
-            exportMenu.classList.add('hidden');
-            exportToggle.setAttribute('aria-expanded', 'false');
-        }
-        exportToggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const isHidden = exportMenu.classList.contains('hidden');
-            exportMenu.classList.toggle('hidden', !isHidden);
-            exportToggle.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
-        });
-        document.addEventListener('click', (e) => {
-            if (exportWrap && !exportWrap.contains(e.target)) closeExportMenu();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeExportMenu();
-        });
-        exportMenu.querySelectorAll('a').forEach(a => {
-            a.addEventListener('click', () => {
-                setTimeout(closeExportMenu, 120);
-                if (typeof window.showToast === 'function') {
-                    window.showToast('Downloading enformasys-calendar.ics — open it to add reminders to your calendar.', 'success', 3500);
-                }
-            });
+    // Batch launcher inside My Class Google Calendar Sync Modal
+    const myClassOpenAllBtn = document.getElementById('myClassOpenAllGcalBtn');
+    const myClassPopupHint = document.getElementById('myClassGcalPopupHint');
+    if (myClassOpenAllBtn && gcalQuickModal) {
+        myClassOpenAllBtn.addEventListener('click', () => {
+            const urls = Array.from(gcalQuickModal.querySelectorAll('.gcal-modal-link')).map(a => a.href);
+            if (typeof window.enformasysOpenAllGoogleCal === 'function') {
+                window.enformasysOpenAllGoogleCal(urls, myClassPopupHint);
+            }
         });
     }
 

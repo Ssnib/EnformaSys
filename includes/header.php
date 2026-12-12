@@ -20,23 +20,12 @@ $headerRole = (string)($_SESSION['role'] ?? '');
 $headerRoleLower = strtolower(trim($headerRole));
 
 // Role-Based Access for Search Bar:
-// ONLY renders if role is admin, registrar, cashier, or formator.
-// Strictly hidden (blank/empty) for student or seminarian roles.
-$canSearch = false;
-$allowedSearchRoles = [
-    'admin', 'dean', 'rector',
-    'registrar',
-    'cashier',
-    'formator', 'academicformator', 'humanformator', 'spiritualdirector', 'pastoralformator'
-];
-
-if ($headerRoleLower !== 'student' && $headerRoleLower !== 'seminarian') {
-    if (in_array($headerRoleLower, $allowedSearchRoles, true) ||
-        strpos($headerRoleLower, 'admin') !== false ||
-        strpos($headerRoleLower, 'formator') !== false) {
-        $canSearch = true;
-    }
-}
+// Enabled for every authenticated EnformaSys portal; results are strictly role-scoped in ajax.php?action=global_search.
+$canSearch = !empty($_SESSION['user']);
+$searchPlaceholder = ($headerRoleLower === 'student' || $headerRoleLower === 'seminarian' || $headerRoleLower === 'shrine')
+    ? 'Search courses, schedules, events, pages...'
+    : 'Search records, students, courses...';
+$globalSearchAjaxUrl = capstone_url('modules/ajax.php');
 
 // Display Variables
 $headerTitle = isset($pageTitle) && (string)$pageTitle !== '' ? (string)$pageTitle : 'Dashboard';
@@ -118,8 +107,8 @@ if ($selected_header_ay !== '' && !in_array($selected_header_ay, $header_ay_list
     array_unshift($header_ay_list, $selected_header_ay);
 }
 ?>
-<!-- Unified Frosted Floating Top Navbar Card (z-40 on desktop/mobile content; sidebar drawer sits at z-[1050]) -->
-<header class="topbar print:hidden sticky top-0 lg:top-4 z-40 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 lg:gap-4 bg-white/85 backdrop-blur-md text-[#3f2822] px-3.5 py-2.5 sm:px-5 sm:py-3 lg:px-6 lg:py-3.5 rounded-none lg:rounded-2xl border-b lg:border border-[#5c3a31]/10 shadow-soft <?= isset($headerMbClass) ? $headerMbClass : 'mb-5' ?>">
+<!-- Unified Frosted Floating Top Navbar Card (z-50 on desktop/mobile content; sidebar drawer sits at z-[1050]) -->
+<header class="topbar print:hidden sticky top-0 lg:top-4 z-50 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 lg:gap-4 bg-white/85 backdrop-blur-md text-[#3f2822] px-3.5 py-2.5 sm:px-5 sm:py-3 lg:px-6 lg:py-3.5 rounded-none lg:rounded-2xl border-b lg:border border-[#5c3a31]/10 shadow-soft <?= isset($headerMbClass) ? $headerMbClass : 'mb-5' ?>">
     <!-- Left Section: Hamburger + Page Title & Greeting Subtitle -->
     <div class="order-1 flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 lg:flex-initial">
         <button id="openSidebar" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#5c3a31]/12 bg-[#fcfaf8] text-[#5c3a31] hover:bg-[#f8f5f2] transition shadow-2xs lg:hidden shrink-0 cursor-pointer" aria-label="Open sidebar" aria-controls="sidebar" aria-expanded="false">
@@ -135,18 +124,27 @@ if ($selected_header_ay !== '' && !in_array($selected_header_ay, $header_ay_list
         </div>
     </div>
 
-    <!-- Center Section: Role-Based Search Bar (Collapsed behind icon on mobile < lg, expanded inline on desktop) -->
+    <!-- Center Section: Role-Based Live Search Bar (Collapsed behind icon on mobile < lg, expanded inline on desktop) -->
     <?php if ($canSearch): ?>
-    <div id="headerSearchWrap" class="order-4 lg:order-2 hidden lg:flex w-full lg:w-auto lg:flex-1 lg:max-w-md lg:mx-4 items-center justify-center pt-1 lg:pt-0">
-        <div class="relative w-full">
-            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-xs text-[#7b6158]"></i>
-            <input type="text" 
-                   id="topbarSearch" 
-                   name="q" 
-                   placeholder="Search records, students, courses..." 
-                   class="w-full h-10 pl-10 pr-9 py-2 rounded-full bg-[#fcfaf8] text-xs font-semibold text-[#3f2822] border border-[#5c3a31]/12 placeholder-[#7b6158]/70 focus:outline-none focus:border-[#5c3a31] focus:ring-[3px] focus:ring-[#5c3a31]/15 focus:bg-white transition-all shadow-2xs" 
+    <div id="headerSearchWrap" class="order-4 lg:order-2 hidden lg:flex w-full lg:w-auto lg:flex-1 lg:max-w-md lg:mx-4 items-center justify-center pt-1 lg:pt-0 relative z-[70]">
+        <div id="topbarSearchContainer" class="relative w-full">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-xs text-[#7b6158] pointer-events-none"></i>
+            <input type="text"
+                   id="topbarSearch"
+                   name="q"
+                   data-ajax-url="<?= htmlspecialchars($globalSearchAjaxUrl, ENT_QUOTES, 'UTF-8') ?>"
+                   placeholder="<?= htmlspecialchars($searchPlaceholder, ENT_QUOTES, 'UTF-8') ?>"
+                   class="w-full h-10 pl-10 pr-10 py-2 rounded-full bg-[#fcfaf8] text-xs font-semibold text-[#3f2822] border border-[#5c3a31]/12 placeholder-[#7b6158]/70 focus:outline-none focus:border-[#5c3a31] focus:ring-[3px] focus:ring-[#5c3a31]/15 focus:bg-white transition-all shadow-2xs"
+                   role="combobox"
+                   aria-autocomplete="list"
+                   aria-expanded="false"
+                   aria-controls="topbarSearchResults"
                    autocomplete="off">
-            <kbd class="hidden sm:inline-flex absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#7b6158] bg-white px-1.5 py-0.5 rounded-full border border-[#5c3a31]/12 shadow-2xs">/</kbd>
+            <kbd class="hidden sm:inline-flex absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#7b6158] bg-white px-1.5 py-0.5 rounded-full border border-[#5c3a31]/12 shadow-2xs pointer-events-none">/</kbd>
+            <div id="topbarSearchResults"
+                 class="topbar-search-results hidden absolute left-0 right-0 top-full mt-2 rounded-2xl border shadow-2xl overflow-hidden z-[120]"
+                 role="listbox"
+                 aria-label="Search results"></div>
         </div>
     </div>
     <?php else: ?>

@@ -60,22 +60,202 @@
     }
   });
 
-  // Mobile compact search bar toggle (< 1024px)
-  const mobileSearchToggle = document.getElementById('mobileSearchToggle');
-  const headerSearchWrap = document.getElementById('headerSearchWrap');
-  const topbarSearchInput = document.getElementById('topbarSearch');
-  if (mobileSearchToggle && headerSearchWrap) {
-    mobileSearchToggle.addEventListener('click', () => {
-      const isHidden = headerSearchWrap.classList.contains('hidden');
-      if (isHidden) {
-        headerSearchWrap.classList.remove('hidden');
-        headerSearchWrap.classList.add('flex');
-        mobileSearchToggle.setAttribute('aria-expanded', 'true');
-        if (topbarSearchInput) topbarSearchInput.focus();
-      } else {
-        headerSearchWrap.classList.add('hidden');
-        headerSearchWrap.classList.remove('flex');
-        mobileSearchToggle.setAttribute('aria-expanded', 'false');
+  // Global Top Header Live Search (#topbarSearch) with Keyboard Navigation & Role-Scoped Lookup
+  const topbarSearchContainer = document.getElementById('topbarSearchContainer');
+  const topbarSearchResults = document.getElementById('topbarSearchResults');
+  if (topbarSearchInput && topbarSearchResults) {
+    let gsTimer = null;
+    let gsAbort = null;
+    let gsActiveIdx = -1;
+
+    const escapeHtml = (str) => String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+
+    const resolveAjaxEndpoint = () => {
+      const explicit = topbarSearchInput.getAttribute('data-ajax-url');
+      if (explicit) return explicit;
+      return window.location.pathname.indexOf('/modules/') !== -1 ? 'ajax.php' : 'modules/ajax.php';
+    };
+
+    const currentReturnPath = () => {
+      let rel = String(window.location.pathname || '').replace(/^\/?(?:capstone\/)?/, '');
+      if (!rel || rel === '/') rel = 'index.php';
+      return rel + (window.location.search || '');
+    };
+
+    const getSearchItems = () => Array.from(topbarSearchResults.querySelectorAll('.topbar-search-item'));
+
+    const updateSearchHighlight = (idx) => {
+      const items = getSearchItems();
+      if (items.length === 0) {
+        gsActiveIdx = -1;
+        return;
+      }
+      gsActiveIdx = Math.max(0, Math.min(idx, items.length - 1));
+      items.forEach((el, i) => {
+        const isSel = i === gsActiveIdx;
+        el.classList.toggle('is-active', isSel);
+        el.setAttribute('aria-selected', isSel ? 'true' : 'false');
+        if (isSel) {
+          el.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    };
+
+    const closeTopbarSearch = () => {
+      topbarSearchResults.classList.add('hidden');
+      topbarSearchInput.setAttribute('aria-expanded', 'false');
+      gsActiveIdx = -1;
+    };
+
+    const renderSearchState = (html) => {
+      topbarSearchResults.innerHTML = html;
+      topbarSearchResults.classList.remove('hidden');
+      topbarSearchInput.setAttribute('aria-expanded', 'true');
+    };
+
+    const renderSearchResults = (results, q) => {
+      if (!Array.isArray(results) || results.length === 0) {
+        renderSearchState(
+          `<div class="topbar-search-empty px-4 py-5 text-center text-xs font-medium">
+             <i class="fa-solid fa-magnifying-glass-minus mb-1.5 text-sm opacity-60 block"></i>
+             No matching records or pages found for <strong>"${escapeHtml(q)}"</strong>.
+           </div>`
+        );
+        gsActiveIdx = -1;
+        return;
+      }
+
+      const grouped = new Map();
+      results.forEach((item) => {
+        const cat = item.category || 'Results';
+        if (!grouped.has(cat)) grouped.set(cat, []);
+        grouped.get(cat).push(item);
+      });
+
+      let html = '<div class="max-h-[380px] overflow-y-auto py-1.5">';
+      grouped.forEach((items, category) => {
+        html += `<div class="topbar-search-category px-3.5 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider">${escapeHtml(category)}</div>`;
+        items.forEach((item) => {
+          html += `
+            <a href="${escapeHtml(item.url)}" class="topbar-search-item flex items-center gap-3 px-3.5 py-2.5 text-left transition no-underline" role="option" aria-selected="false">
+              <span class="topbar-search-icon w-8 h-8 rounded-xl flex items-center justify-center text-xs shrink-0">
+                <i class="${escapeHtml(item.icon || 'fa-solid fa-arrow-right')}"></i>
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="topbar-search-title block text-xs font-bold truncate">${escapeHtml(item.title)}</span>
+                <span class="topbar-search-sub block text-[11px] font-medium truncate">${escapeHtml(item.subtitle || '')}</span>
+              </span>
+              <i class="fa-solid fa-chevron-right text-[10px] opacity-40 shrink-0"></i>
+            </a>`;
+        });
+      });
+      html += '</div>';
+      renderSearchState(html);
+      updateSearchHighlight(0);
+    };
+
+    const runGlobalSearch = (rawQuery) => {
+      const q = String(rawQuery || '').trim();
+      if (q.length < 2) {
+        if (gsAbort) gsAbort.abort();
+        closeTopbarSearch();
+        return;
+      }
+      if (gsAbort) gsAbort.abort();
+      gsAbort = new AbortController();
+
+      renderSearchState(
+        `<div class="topbar-search-loading px-4 py-4 text-xs font-semibold flex items-center gap-2">
+           <i class="fa-solid fa-circle-notch fa-spin"></i>
+           <span>Searching "${escapeHtml(q)}"...</span>
+         </div>`
+      );
+
+      const url = resolveAjaxEndpoint()
+        + '?action=global_search&q=' + encodeURIComponent(q)
+        + '&return_to=' + encodeURIComponent(currentReturnPath());
+
+      fetch(url, {
+        method: 'GET',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        signal: gsAbort.signal
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          if (!data || !data.ok) {
+            closeTopbarSearch();
+            return;
+          }
+          renderSearchResults(data.results || [], q);
+        })
+        .catch((err) => {
+          if (err && err.name === 'AbortError') return;
+          closeTopbarSearch();
+        });
+    };
+
+    topbarSearchInput.addEventListener('input', (e) => {
+      clearTimeout(gsTimer);
+      const val = e.target.value;
+      if (String(val || '').trim().length < 2) {
+        if (gsAbort) gsAbort.abort();
+        closeTopbarSearch();
+        return;
+      }
+      gsTimer = setTimeout(() => runGlobalSearch(val), 220);
+    });
+
+    topbarSearchInput.addEventListener('focus', () => {
+      const val = String(topbarSearchInput.value || '').trim();
+      if (val.length >= 2 && topbarSearchResults.innerHTML.trim() !== '') {
+        topbarSearchResults.classList.remove('hidden');
+        topbarSearchInput.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    topbarSearchInput.addEventListener('keydown', (e) => {
+      const items = getSearchItems();
+      const isOpen = !topbarSearchResults.classList.contains('hidden');
+      if (e.key === 'ArrowDown') {
+        if (!isOpen && String(topbarSearchInput.value || '').trim().length >= 2) {
+          e.preventDefault();
+          runGlobalSearch(topbarSearchInput.value);
+          return;
+        }
+        if (items.length > 0) {
+          e.preventDefault();
+          updateSearchHighlight(gsActiveIdx + 1 >= items.length ? 0 : gsActiveIdx + 1);
+        }
+      } else if (e.key === 'ArrowUp') {
+        if (items.length > 0) {
+          e.preventDefault();
+          updateSearchHighlight(gsActiveIdx - 1 < 0 ? items.length - 1 : gsActiveIdx - 1);
+        }
+      } else if (e.key === 'Enter') {
+        if (isOpen && items.length > 0) {
+          e.preventDefault();
+          const chosen = items[gsActiveIdx >= 0 ? gsActiveIdx : 0];
+          if (chosen && chosen.href) {
+            window.location.href = chosen.href;
+          }
+        }
+      } else if (e.key === 'Escape') {
+        if (isOpen || topbarSearchInput.value !== '') {
+          e.preventDefault();
+          closeTopbarSearch();
+          topbarSearchInput.blur();
+        }
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (topbarSearchContainer && !topbarSearchContainer.contains(e.target) && e.target !== mobileSearchToggle) {
+        closeTopbarSearch();
       }
     });
   }
@@ -280,13 +460,31 @@
       return;
     }
 
-    // '/' shortcut to focus search input if not in a form input
-    if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
-      const inPageSearch = document.querySelector('.search-container input, #searchBox, #quickSearch, .search-box, input[type="search"], input[id*="search" i], input[id*="Search"]');
-      if (inPageSearch) {
-        e.preventDefault();
-        inPageSearch.focus();
-        inPageSearch.select();
+    // '/' shortcut to focus top global search bar (opening mobile search wrapper if needed), falling back to page search
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      const isEditable = document.activeElement && document.activeElement.isContentEditable;
+      if (!isEditable && !['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) {
+        const globalSearchEl = document.getElementById('topbarSearch');
+        const globalSearchWrap = document.getElementById('headerSearchWrap');
+        const mobileBtn = document.getElementById('mobileSearchToggle');
+        if (globalSearchEl) {
+          e.preventDefault();
+          if (globalSearchWrap && globalSearchWrap.classList.contains('hidden')) {
+            globalSearchWrap.classList.remove('hidden');
+            globalSearchWrap.classList.add('flex');
+            if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'true');
+          }
+          globalSearchEl.focus();
+          globalSearchEl.select();
+          return;
+        }
+        const inPageSearch = document.querySelector('.search-container input, #searchBox, #quickSearch, .search-box, input[type="search"]');
+        if (inPageSearch) {
+          e.preventDefault();
+          inPageSearch.focus();
+          inPageSearch.select();
+        }
       }
     }
   });
@@ -999,6 +1197,53 @@ window.showToast.info = (msg, duration) => showToast(msg, 'info', duration);
   window.enformasysConfirm = enformasysConfirm;
   window.enformasysSetButtonLoading = setButtonLoading;
 })();
+
+/**
+ * Batch Google Calendar Tab Launcher with Popup-Blocker Guidance
+ */
+window.enformasysOpenAllGoogleCal = function (urls, statusEl) {
+  const list = Array.from(new Set((Array.isArray(urls) ? urls : []).filter(Boolean)));
+  if (list.length === 0) {
+    if (typeof window.showToast === 'function') {
+      window.showToast('No events or classes available to open in Google Calendar.', 'info', 3000);
+    }
+    return { opened: 0, blocked: 0 };
+  }
+
+  let opened = 0;
+  let blocked = 0;
+  list.forEach((url) => {
+    try {
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      if (win) {
+        opened++;
+      } else {
+        blocked++;
+      }
+    } catch (_) {
+      blocked++;
+    }
+  });
+
+  if (statusEl) {
+    statusEl.classList.remove('hidden');
+    if (blocked > 0) {
+      statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i> Opened ${opened} of ${list.length} item(s). Your browser blocked ${blocked} popup tab(s)—allow pop-ups for this site and click <strong>Open All in Google Calendar</strong> again, or click each individual link above.`;
+    } else {
+      statusEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1 text-emerald-600"></i> Opened all ${opened} item(s) in Google Calendar tabs! Save each event inside Google Calendar.`;
+    }
+  }
+
+  if (typeof window.showToast === 'function') {
+    if (blocked > 0) {
+      window.showToast(`Opened ${opened}/${list.length} tabs (${blocked} blocked by browser popup blocker).`, 'info', 4500);
+    } else {
+      window.showToast(`Opened ${opened} event(s) in Google Calendar.`, 'success', 3500);
+    }
+  }
+
+  return { opened, blocked };
+};
 
 
 

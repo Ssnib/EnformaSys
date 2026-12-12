@@ -85,14 +85,14 @@ $stmt_wl = $conn->prepare("SELECT
         sub.subject_code,
         sub.subject_name,
         COUNT(*) AS total_graded,
-        SUM(CASE WHEN (sg.remarks = 'Failure' OR COALESCE(sg.final_computed_grade, CASE WHEN sg.prelim_grade IS NOT NULL AND sg.midterm_grade IS NOT NULL AND sg.final_grade IS NOT NULL THEN ROUND(sg.prelim_grade * 0.30 + sg.midterm_grade * 0.30 + sg.final_grade * 0.40, 2) ELSE COALESCE(sg.final_grade, sg.midterm_grade, sg.prelim_grade) END) < 75) THEN 1 ELSE 0 END) AS failure_count,
-        ROUND(AVG(COALESCE(sg.final_computed_grade, CASE WHEN sg.prelim_grade IS NOT NULL AND sg.midterm_grade IS NOT NULL AND sg.final_grade IS NOT NULL THEN ROUND(sg.prelim_grade * 0.30 + sg.midterm_grade * 0.30 + sg.final_grade * 0.40, 2) ELSE COALESCE(sg.final_grade, sg.midterm_grade, sg.prelim_grade) END)), 2) AS avg_grade
+        SUM(CASE WHEN (sg.remarks = 'Failure' OR COALESCE(ROUND(sg.final_computed_grade, 0), CASE WHEN sg.prelim_grade IS NOT NULL AND sg.midterm_grade IS NOT NULL AND sg.final_grade IS NOT NULL THEN ROUND(sg.prelim_grade * 0.30 + sg.midterm_grade * 0.30 + sg.final_grade * 0.40, 0) ELSE ROUND(COALESCE(sg.final_grade, sg.midterm_grade, sg.prelim_grade), 0) END) < 75) THEN 1 ELSE 0 END) AS failure_count,
+        ROUND(AVG(COALESCE(ROUND(sg.final_computed_grade, 0), CASE WHEN sg.prelim_grade IS NOT NULL AND sg.midterm_grade IS NOT NULL AND sg.final_grade IS NOT NULL THEN ROUND(sg.prelim_grade * 0.30 + sg.midterm_grade * 0.30 + sg.final_grade * 0.40, 0) ELSE ROUND(COALESCE(sg.final_grade, sg.midterm_grade, sg.prelim_grade), 0) END)), 2) AS avg_grade
     FROM student_grades sg
     JOIN subjects sub ON sub.subject_id = sg.subject_id
     WHERE sg.academic_year = ? AND sg.semester = ?
       AND (sg.final_computed_grade IS NOT NULL OR sg.prelim_grade IS NOT NULL OR sg.midterm_grade IS NOT NULL OR sg.final_grade IS NOT NULL)
     GROUP BY sub.subject_id, sub.subject_code, sub.subject_name
-    ORDER BY (SUM(CASE WHEN (sg.remarks = 'Failure' OR COALESCE(sg.final_computed_grade, CASE WHEN sg.prelim_grade IS NOT NULL AND sg.midterm_grade IS NOT NULL AND sg.final_grade IS NOT NULL THEN ROUND(sg.prelim_grade * 0.30 + sg.midterm_grade * 0.30 + sg.final_grade * 0.40, 2) ELSE COALESCE(sg.final_grade, sg.midterm_grade, sg.prelim_grade) END) < 75) THEN 1 ELSE 0 END) / COUNT(*)) DESC, avg_grade ASC
+    ORDER BY (SUM(CASE WHEN (sg.remarks = 'Failure' OR COALESCE(ROUND(sg.final_computed_grade, 0), CASE WHEN sg.prelim_grade IS NOT NULL AND sg.midterm_grade IS NOT NULL AND sg.final_grade IS NOT NULL THEN ROUND(sg.prelim_grade * 0.30 + sg.midterm_grade * 0.30 + sg.final_grade * 0.40, 0) ELSE ROUND(COALESCE(sg.final_grade, sg.midterm_grade, sg.prelim_grade), 0) END) < 75) THEN 1 ELSE 0 END) / COUNT(*)) DESC, avg_grade ASC
     LIMIT 5");
 $stmt_wl->bind_param('ss', $filter_academic_year, $filter_semester);
 $stmt_wl->execute();

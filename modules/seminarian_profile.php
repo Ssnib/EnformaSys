@@ -930,6 +930,8 @@ if (!function_exists('get_seminarian_enrollment_tree')) {
                     MAX(s.subject_name) as subject_name,
                     MAX(s.units) as units,
                     MAX(sg.grade_id) as grade_id,
+                    MAX(sg.prelim_grade) as prelim_grade,
+                    MAX(sg.midterm_grade) as midterm_grade,
                     MAX(sg.final_grade) as final_grade,
                     MAX(sg.final_computed_grade) as final_computed_grade,
                     MAX(sg.status) as grade_status,
@@ -960,6 +962,8 @@ if (!function_exists('get_seminarian_enrollment_tree')) {
                     MAX(s.subject_name) as subject_name,
                     MAX(s.units) as units,
                     sg.grade_id,
+                    MAX(sg.prelim_grade) as prelim_grade,
+                    MAX(sg.midterm_grade) as midterm_grade,
                     MAX(sg.final_grade) as final_grade,
                     MAX(sg.final_computed_grade) as final_computed_grade,
                     MAX(sg.status) as grade_status,
@@ -1152,8 +1156,21 @@ if (!function_exists('get_seminarian_enrollment_tree')) {
             }
 
             $units = (float)($rec['units'] ?? 0);
-            $final_grade = $rec['final_grade'];
             $grade_status = $rec['grade_status'];
+            $p_g = isset($rec['prelim_grade']) && is_numeric($rec['prelim_grade']) ? (float)$rec['prelim_grade'] : null;
+            $m_g = isset($rec['midterm_grade']) && is_numeric($rec['midterm_grade']) ? (float)$rec['midterm_grade'] : null;
+            $f_g = isset($rec['final_grade']) && is_numeric($rec['final_grade']) ? (float)$rec['final_grade'] : null;
+            $fcg_g = isset($rec['final_computed_grade']) && is_numeric($rec['final_computed_grade']) ? (float)$rec['final_computed_grade'] : null;
+            $final_grade = null;
+            if ($grade_status !== 'Dropped') {
+                if ($p_g !== null && $m_g !== null && $f_g !== null) {
+                    $final_grade = (int) round(($p_g * 0.30) + ($m_g * 0.30) + ($f_g * 0.40), 0, PHP_ROUND_HALF_UP);
+                } elseif ($fcg_g !== null && $grade_status !== 'Incomplete') {
+                    $final_grade = (int) round($fcg_g, 0, PHP_ROUND_HALF_UP);
+                } elseif ($f_g !== null && $p_g === null && $m_g === null && $grade_status !== 'Incomplete') {
+                    $final_grade = (int) round($f_g, 0, PHP_ROUND_HALF_UP);
+                }
+            }
             $enrollment_status = $rec['enrollment_status'];
 
             $is_passed = false;

@@ -56,7 +56,7 @@ function afms_compute_final_percent($prelim, $midterm, $final) {
     if ($p === null || $m === null || $f === null || $p < 0 || $m < 0 || $f < 0) {
         return null;
     }
-    return round(($p * 0.30) + ($m * 0.30) + ($f * 0.40), 2, PHP_ROUND_HALF_UP);
+    return (int) round(($p * 0.30) + ($m * 0.30) + ($f * 0.40), 0, PHP_ROUND_HALF_UP);
 }
 
 function afms_percent_to_gpa($percent) {
@@ -345,28 +345,28 @@ function afms_resolve_subject_final_grade(array $row, string $formula = 'weighte
     $has_stored = isset($row['final_computed_grade']) && $row['final_computed_grade'] !== '' && is_numeric($row['final_computed_grade']);
 
     if ($formula === 'weighted' && $has_p && $has_m && $has_f) {
-        return round(((float)$row['prelim_grade'] * 0.30) + ((float)$row['midterm_grade'] * 0.30) + ((float)$row['final_grade'] * 0.40), 2, PHP_ROUND_HALF_UP);
+        return (float)(int) round(((float)$row['prelim_grade'] * 0.30) + ((float)$row['midterm_grade'] * 0.30) + ((float)$row['final_grade'] * 0.40), 0, PHP_ROUND_HALF_UP);
     }
     if ($formula === 'simple' && $has_p && $has_m && $has_f) {
-        return round(((float)$row['prelim_grade'] + (float)$row['midterm_grade'] + (float)$row['final_grade']) / 3.0, 2, PHP_ROUND_HALF_UP);
+        return (float)(int) round(((float)$row['prelim_grade'] + (float)$row['midterm_grade'] + (float)$row['final_grade']) / 3.0, 0, PHP_ROUND_HALF_UP);
     }
 
     if ($formula === 'stored' && $has_stored) {
         if ($status !== 'incomplete' || (!$has_p && !$has_m)) {
-            return round((float)$row['final_computed_grade'], 2, PHP_ROUND_HALF_UP);
+            return (float)(int) round((float)$row['final_computed_grade'], 0, PHP_ROUND_HALF_UP);
         }
     }
 
     if ($has_p && $has_m && $has_f) {
         if ($formula === 'simple') {
-            return round(((float)$row['prelim_grade'] + (float)$row['midterm_grade'] + (float)$row['final_grade']) / 3.0, 2, PHP_ROUND_HALF_UP);
+            return (float)(int) round(((float)$row['prelim_grade'] + (float)$row['midterm_grade'] + (float)$row['final_grade']) / 3.0, 0, PHP_ROUND_HALF_UP);
         }
-        return round(((float)$row['prelim_grade'] * 0.30) + ((float)$row['midterm_grade'] * 0.30) + ((float)$row['final_grade'] * 0.40), 2, PHP_ROUND_HALF_UP);
+        return (float)(int) round(((float)$row['prelim_grade'] * 0.30) + ((float)$row['midterm_grade'] * 0.30) + ((float)$row['final_grade'] * 0.40), 0, PHP_ROUND_HALF_UP);
     }
 
     // Legacy single-grade fallback (when only stored final grade exists without prelim/midterm inputs)
     if (!$has_p && !$has_m && $has_stored && $status !== 'incomplete') {
-        return round((float)$row['final_computed_grade'], 2, PHP_ROUND_HALF_UP);
+        return (float)(int) round((float)$row['final_computed_grade'], 0, PHP_ROUND_HALF_UP);
     }
 
     return null;
@@ -490,7 +490,7 @@ function afms_evaluate_three_term_grades(?float $prelim, ?float $midterm, ?float
     $has_f = $final !== null;
 
     if ($has_p && $has_m && $has_f) {
-        $computed = round(($prelim * 0.30) + ($midterm * 0.30) + ($final * 0.40), 2, PHP_ROUND_HALF_UP);
+        $computed = (float)(int) round(($prelim * 0.30) + ($midterm * 0.30) + ($final * 0.40), 0, PHP_ROUND_HALF_UP);
         $single = afms_evaluate_single_final_grade($computed, false);
         return array_merge($single, [
             'prelim' => round($prelim, 2, PHP_ROUND_HALF_UP),
@@ -545,13 +545,13 @@ function afms_resolve_row_single_final_grade(array $row): ?float {
     $f = afms_parse_term_grade_input($row['final_grade'] ?? null);
 
     if ($p !== null && $m !== null && $f !== null) {
-        return round(($p * 0.30) + ($m * 0.30) + ($f * 0.40), 2, PHP_ROUND_HALF_UP);
+        return (float)(int) round(($p * 0.30) + ($m * 0.30) + ($f * 0.40), 0, PHP_ROUND_HALF_UP);
     }
 
     // Legacy single-grade record support (stored before 3-term restoration)
     $fcg = afms_parse_term_grade_input($row['final_computed_grade'] ?? null);
     if ($p === null && $m === null && $fcg !== null && $status !== 'incomplete') {
-        return $fcg;
+        return (float)(int) round($fcg, 0, PHP_ROUND_HALF_UP);
     }
 
     return null;

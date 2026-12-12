@@ -1272,6 +1272,242 @@ try {
         ]);
     }
 
+    if ($action === 'global_search') {
+        require_login();
+        require_once __DIR__ . '/../includes/navigation_helper.php';
+
+        $role = enformasys_normalize_role((string)($_SESSION['role'] ?? ''));
+        $uid = (int)($_SESSION['user'] ?? 0);
+        $q = trim((string)($_GET['q'] ?? ''));
+        $qLen = function_exists('mb_strlen') ? mb_strlen($q, 'UTF-8') : strlen($q);
+        if ($qLen < 2) {
+            ajax_ok(['query' => $q, 'results' => []]);
+        }
+
+        $qLower = strtolower($q);
+        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+
+        $returnToRaw = trim((string)($_GET['return_to'] ?? ''));
+        $safeReturnTo = enformasys_sanitize_return_to($returnToRaw);
+        $withReturn = static function (string $relTarget) use ($safeReturnTo): string {
+            $url = capstone_url(ltrim($relTarget, '/'));
+            if ($safeReturnTo !== '') {
+                $sep = strpos($url, '?') !== false ? '&' : '?';
+                $url .= $sep . 'return_to=' . rawurlencode($safeReturnTo);
+            }
+            return $url;
+        };
+
+        $results = [];
+
+        // 1. Role-Scoped Portal Modules & Quick Links
+        $allModuleLinks = [
+            ['title' => 'Dashboard', 'subtitle' => 'Portal home & overview', 'path' => 'index.php', 'keywords' => 'home dashboard overview stats', 'icon' => 'fa-solid fa-gauge-high'],
+            ['title' => 'My Class & Schedule', 'subtitle' => 'Enrolled subjects, rooms & teachers', 'path' => 'modules/my_class.php', 'keywords' => 'my class subjects schedule timetable instructor', 'icon' => 'fa-solid fa-chalkboard-user'],
+            ['title' => 'My Grades', 'subtitle' => 'Academic grades & semester GPA', 'path' => 'modules/student_academic.php', 'keywords' => 'grades prelim midterm final gpa transcript', 'icon' => 'fa-solid fa-graduation-cap'],
+            ['title' => 'Ledger & Statement of Account', 'subtitle' => 'Billing balance, payments & SOA requests', 'path' => 'modules/student_balance.php', 'keywords' => 'ledger balance soa fees payment tuition', 'icon' => 'fa-solid fa-receipt'],
+            ['title' => 'Statement of Account (SOA)', 'subtitle' => 'Official printable Statement of Account', 'path' => 'modules/student_soa.php', 'keywords' => 'soa statement account print', 'icon' => 'fa-solid fa-file-invoice'],
+            ['title' => 'Formation Evaluations', 'subtitle' => 'Academic, Pastoral, Spiritual & Human evaluations', 'path' => 'modules/student_academic_evaluation.php', 'keywords' => 'evaluations report academic pastoral spiritual human', 'icon' => 'fa-solid fa-clipboard-check'],
+            ['title' => 'Edit My Profile', 'subtitle' => 'Seminarian personal & parish information', 'path' => 'modules/student_edit_profile.php', 'keywords' => 'profile address contact parish account', 'icon' => 'fa-solid fa-user-pen'],
+            ['title' => 'Timetable & Events', 'subtitle' => 'Seminary calendar & upcoming events', 'path' => 'modules/timetable.php', 'keywords' => 'timetable calendar events schedule holidays', 'icon' => 'fa-solid fa-calendar-days'],
+            ['title' => 'Student Profiles Masterfile', 'subtitle' => 'Permanent seminarian records & demographics', 'path' => 'modules/student_profiles.php', 'keywords' => 'students profiles masterfile seminarians directory', 'icon' => 'fa-solid fa-id-card'],
+            ['title' => 'Enrollment Records', 'subtitle' => 'Term enrollments, promotion & subject enlistment', 'path' => 'modules/enrollment_records.php', 'keywords' => 'enrollment next year semester promote subjects', 'icon' => 'fa-solid fa-clock-rotate-left'],
+            ['title' => 'Manage Seminarians', 'subtitle' => 'Admissions, enrollment & seminarian directory', 'path' => 'modules/applicants.php', 'keywords' => 'applicants admissions seminarians manage', 'icon' => 'fa-solid fa-user-gear'],
+            ['title' => 'Subject Enrollment', 'subtitle' => 'Manage enrolled subjects per student', 'path' => 'modules/subject_enrollment.php', 'keywords' => 'subject enrollment enlist load', 'icon' => 'fa-solid fa-book-bookmark'],
+            ['title' => 'Curriculum Master', 'subtitle' => 'Curriculum versions & courses by stage', 'path' => 'modules/curriculum_master.php', 'keywords' => 'curriculum courses subjects prospectus', 'icon' => 'fa-solid fa-book-open'],
+            ['title' => 'Academic Years', 'subtitle' => 'Configure active academic years', 'path' => 'modules/academic_years.php', 'keywords' => 'academic year term active', 'icon' => 'fa-solid fa-calendar-days'],
+            ['title' => 'Formation Summary', 'subtitle' => '4-pillar formation analytics & scores', 'path' => 'modules/formation_summary.php', 'keywords' => 'formation summary analytics pillars', 'icon' => 'fa-solid fa-layer-group'],
+            ['title' => 'Grade Edit Requests', 'subtitle' => 'Approve or review grade edit requests', 'path' => 'modules/grade_edit_requests.php', 'keywords' => 'grade edit requests unlock', 'icon' => 'fa-solid fa-file-pen'],
+            ['title' => 'Graduate Reports', 'subtitle' => 'Completed & graduated seminarian records', 'path' => 'modules/graduate_reports.php', 'keywords' => 'graduates completed alumni report', 'icon' => 'fa-solid fa-file-signature'],
+            ['title' => 'Registrar Analytics', 'subtitle' => 'Enrollment & roster statistics', 'path' => 'modules/registrar_analytics.php', 'keywords' => 'registrar analytics charts stats', 'icon' => 'fa-solid fa-chart-pie'],
+            ['title' => 'Admin Analytics', 'subtitle' => 'Institution-wide reports & formation KPIs', 'path' => 'modules/admin_analytics.php', 'keywords' => 'admin analytics overview rector dean', 'icon' => 'fa-solid fa-chart-line'],
+            ['title' => 'Academic Dashboard', 'subtitle' => 'Academic Formator workspace', 'path' => 'modules/afms_dashboard.php', 'keywords' => 'afms academic dashboard', 'icon' => 'fa-solid fa-chart-column'],
+            ['title' => 'Grade Management', 'subtitle' => 'Encode and review three-term grades', 'path' => 'modules/afms_grades.php', 'keywords' => 'afms grades encoding prelim midterm final', 'icon' => 'fa-solid fa-pen-to-square'],
+            ['title' => 'Academic Students', 'subtitle' => 'Student academic standing & records', 'path' => 'modules/afms_students.php', 'keywords' => 'afms students academic records', 'icon' => 'fa-solid fa-users'],
+            ['title' => 'Academic Subjects & Teachers', 'subtitle' => 'Subject catalog & instructor assignments', 'path' => 'modules/afms_subjects.php', 'keywords' => 'subjects teachers courses assignments', 'icon' => 'fa-solid fa-book'],
+            ['title' => 'Academic Reports', 'subtitle' => 'Individual, standing & performance reports', 'path' => 'modules/afms_reports.php', 'keywords' => 'academic reports performance standing irregular', 'icon' => 'fa-solid fa-file-lines'],
+            ['title' => 'Cashier Dashboard', 'subtitle' => 'Collections & financial workspace', 'path' => 'modules/cashier_dashboard.php', 'keywords' => 'cashier dashboard collections payments', 'icon' => 'fa-solid fa-gauge-high'],
+            ['title' => 'Student Accounts', 'subtitle' => 'Seminarian balances & term ledgers', 'path' => 'modules/cashier_accounts.php', 'keywords' => 'cashier student accounts balances ledger', 'icon' => 'fa-solid fa-wallet'],
+            ['title' => 'Record Payments', 'subtitle' => 'Post tuition & lodging receipts', 'path' => 'modules/cashier_payments.php', 'keywords' => 'cashier payment receipt or billing', 'icon' => 'fa-solid fa-money-bill-wave'],
+            ['title' => 'SOA Requests', 'subtitle' => 'Pending & approved Statement of Account requests', 'path' => 'modules/cashier_requests.php', 'keywords' => 'soa requests cashier approve', 'icon' => 'fa-solid fa-inbox'],
+            ['title' => 'Semester Fees', 'subtitle' => 'Fee schedule & tuition setup', 'path' => 'modules/cashier_fees.php', 'keywords' => 'fees tuition billing setup', 'icon' => 'fa-solid fa-file-invoice-dollar'],
+            ['title' => 'Spiritual Formation Evaluations', 'subtitle' => 'Spiritual evaluations & seminarians', 'path' => 'modules/sfe_evaluations.php', 'keywords' => 'spiritual evaluation sfe', 'icon' => 'fa-solid fa-hands-praying'],
+            ['title' => 'Human Formation Evaluations', 'subtitle' => 'Human evaluations & seminarians', 'path' => 'modules/hfe_evaluations.php', 'keywords' => 'human evaluation hfe', 'icon' => 'fa-solid fa-heart'],
+            ['title' => 'Pastoral Formation Evaluations', 'subtitle' => 'Pastoral evaluations & seminarians', 'path' => 'modules/pfe_evaluations.php', 'keywords' => 'pastoral evaluation pfe', 'icon' => 'fa-solid fa-church'],
+        ];
+
+        $matchedModules = 0;
+        foreach ($allModuleLinks as $mod) {
+            if (!enformasys_can_role_access_return_path($role, $mod['path'])) {
+                continue;
+            }
+            $haystack = strtolower($mod['title'] . ' ' . $mod['subtitle'] . ' ' . $mod['keywords']);
+            if (strpos($haystack, $qLower) !== false) {
+                $results[] = [
+                    'category' => 'Modules',
+                    'title' => $mod['title'],
+                    'subtitle' => $mod['subtitle'],
+                    'url' => $withReturn($mod['path']),
+                    'icon' => $mod['icon'],
+                ];
+                $matchedModules++;
+                if ($matchedModules >= 4) {
+                    break;
+                }
+            }
+        }
+
+        // 2. Seminarians / Students (Staff portals only — strictly hidden from Student / Shrine)
+        $staffSearchRoles = [
+            'Registrar', 'Dean', 'Admin', 'Rector', 'Cashier',
+            'AcademicFormator', 'SpiritualDirector', 'HumanFormator', 'PastoralFormator',
+        ];
+        if (in_array($role, $staffSearchRoles, true)) {
+            $sqlStudents = "SELECT sem.id AS seminarian_id,
+                    COALESCE(NULLIF(TRIM(stu.student_no), ''), NULLIF(TRIM(up.student_id), ''), CONCAT('SEM-', LPAD(sem.id, 4, '0'))) AS student_no,
+                    COALESCE(NULLIF(TRIM(stu.full_name), ''), NULLIF(TRIM(up.full_name), ''), u.username) AS full_name,
+                    COALESCE(NULLIF(TRIM(sem.year_level), ''), 'Seminarian') AS year_level,
+                    COALESCE(NULLIF(TRIM(sem.program), ''), 'Formation') AS program
+                FROM seminarians sem
+                JOIN users u ON u.id = sem.user_id
+                LEFT JOIN user_profiles up ON up.user_id = u.id
+                LEFT JOIN students stu ON stu.id = sem.id
+                WHERE u.role = 'Student'
+                  AND (
+                      COALESCE(stu.full_name, '') LIKE ?
+                      OR COALESCE(up.full_name, '') LIKE ?
+                      OR COALESCE(u.username, '') LIKE ?
+                      OR COALESCE(stu.student_no, '') LIKE ?
+                      OR COALESCE(up.student_id, '') LIKE ?
+                  )
+                ORDER BY full_name ASC
+                LIMIT 5";
+            $stmtSt = $conn->prepare($sqlStudents);
+            if ($stmtSt) {
+                $stmtSt->bind_param('sssss', $like, $like, $like, $like, $like);
+                $stmtSt->execute();
+                $resSt = $stmtSt->get_result();
+                while ($resSt && ($sr = $resSt->fetch_assoc())) {
+                    $sid = (int)$sr['seminarian_id'];
+                    $targetPath = 'modules/seminarian_profile.php?seminarian_id=' . $sid;
+                    if ($role === 'Registrar') {
+                        $targetPath = 'modules/enrollment_records.php?student_id=' . $sid;
+                    } elseif ($role === 'AcademicFormator') {
+                        $targetPath = 'modules/afms_student_record.php?student_id=' . $sid;
+                    } elseif ($role === 'Cashier') {
+                        $targetPath = 'modules/cashier_soa.php?student_id=' . $sid;
+                    } elseif ($role === 'SpiritualDirector') {
+                        $targetPath = 'modules/sfe_evaluation_form.php?student_id=' . $sid;
+                    } elseif ($role === 'HumanFormator') {
+                        $targetPath = 'modules/hfe_evaluation_form.php?student_id=' . $sid;
+                    } elseif ($role === 'PastoralFormator') {
+                        $targetPath = 'modules/pfe_evaluation_form.php?student_id=' . $sid;
+                    }
+                    $results[] = [
+                        'category' => 'Seminarians',
+                        'title' => (string)$sr['full_name'],
+                        'subtitle' => trim((string)$sr['student_no'] . ' • ' . (string)$sr['year_level'] . ' • ' . (string)$sr['program']),
+                        'url' => $withReturn($targetPath),
+                        'icon' => 'fa-solid fa-user-graduate',
+                    ];
+                }
+            }
+        }
+
+        // 3. Courses / Subjects (Enrolled only for Student; Catalog for Admin/Dean/Rector/Registrar/AcademicFormator)
+        if ($role === 'Student' && $uid > 0) {
+            $stmtStuId = $conn->prepare("SELECT id FROM seminarians WHERE user_id = ? LIMIT 1");
+            $stuId = 0;
+            if ($stmtStuId) {
+                $stmtStuId->bind_param('i', $uid);
+                $stmtStuId->execute();
+                $stuId = (int)($stmtStuId->get_result()->fetch_assoc()['id'] ?? 0);
+            }
+            if ($stuId > 0) {
+                $stmtMySub = $conn->prepare(
+                    "SELECT DISTINCT s.subject_code, s.subject_name, ses.academic_year, ses.semester, COALESCE(s.units, 3) AS units\n"
+                    . "FROM student_enrolled_subjects ses\n"
+                    . "JOIN subjects s ON s.subject_id = ses.subject_id\n"
+                    . "WHERE ses.student_id = ? AND ses.status <> 'Dropped'\n"
+                    . "  AND (s.subject_code LIKE ? OR s.subject_name LIKE ?)\n"
+                    . "ORDER BY ses.academic_year DESC, s.subject_code ASC\n"
+                    . "LIMIT 5"
+                );
+                if ($stmtMySub) {
+                    $stmtMySub->bind_param('iss', $stuId, $like, $like);
+                    $stmtMySub->execute();
+                    $resMySub = $stmtMySub->get_result();
+                    while ($resMySub && ($cr = $resMySub->fetch_assoc())) {
+                        $results[] = [
+                            'category' => 'Courses',
+                            'title' => trim((string)$cr['subject_code'] . ' — ' . (string)$cr['subject_name']),
+                            'subtitle' => 'Enrolled • AY ' . (string)$cr['academic_year'] . ' (' . (string)$cr['semester'] . ' Sem)',
+                            'url' => $withReturn('modules/my_class.php?academic_year=' . urlencode((string)$cr['academic_year']) . '&semester=' . urlencode((string)$cr['semester'])),
+                            'icon' => 'fa-solid fa-book-open',
+                        ];
+                    }
+                }
+            }
+        } elseif (in_array($role, ['Registrar', 'Dean', 'Admin', 'Rector', 'AcademicFormator'], true)) {
+            $stmtCourse = $conn->prepare(
+                "SELECT subject_id, subject_code, subject_name, program, year_level, semester, COALESCE(units, 3) AS units\n"
+                . "FROM subjects\n"
+                . "WHERE archived_at IS NULL AND (subject_code LIKE ? OR subject_name LIKE ?)\n"
+                . "ORDER BY subject_code ASC\n"
+                . "LIMIT 5"
+            );
+            if ($stmtCourse) {
+                $stmtCourse->bind_param('ss', $like, $like);
+                $stmtCourse->execute();
+                $resCourse = $stmtCourse->get_result();
+                while ($resCourse && ($cr = $resCourse->fetch_assoc())) {
+                    $courseUrl = ($role === 'AcademicFormator') ? 'modules/afms_subjects.php' : 'modules/curriculum_master.php';
+                    $results[] = [
+                        'category' => 'Courses',
+                        'title' => trim((string)$cr['subject_code'] . ' — ' . (string)$cr['subject_name']),
+                        'subtitle' => trim(((string)($cr['program'] ?: 'Curriculum')) . ' • ' . ((string)($cr['year_level'] ?: 'All Stages'))),
+                        'url' => $withReturn($courseUrl),
+                        'icon' => 'fa-solid fa-book',
+                    ];
+                }
+            }
+        }
+
+        // 4. Schedules & Events (`timetable` active events; accessible across all authenticated roles)
+        $stmtEv = $conn->prepare(
+            "SELECT id, event, type, date, time, location\n"
+            . "FROM timetable\n"
+            . "WHERE archived_at IS NULL AND (event LIKE ? OR COALESCE(location, '') LIKE ? OR COALESCE(type, '') LIKE ?)\n"
+            . "ORDER BY date DESC, id DESC\n"
+            . "LIMIT 5"
+        );
+        if ($stmtEv) {
+            $stmtEv->bind_param('sss', $like, $like, $like);
+            $stmtEv->execute();
+            $resEv = $stmtEv->get_result();
+            while ($resEv && ($er = $resEv->fetch_assoc())) {
+                $dt = (string)($er['date'] ?? '');
+                $ts = $dt !== '' ? strtotime($dt) : false;
+                $y = $ts ? (int)date('Y', $ts) : (int)date('Y');
+                $m = $ts ? (int)date('n', $ts) : (int)date('n');
+                $dateLabel = $ts ? date('M j, Y', $ts) : $dt;
+                $loc = trim((string)($er['location'] ?? ''));
+                $results[] = [
+                    'category' => 'Events',
+                    'title' => (string)$er['event'],
+                    'subtitle' => trim($dateLabel . ($er['type'] ? ' • ' . $er['type'] : '') . ($loc !== '' ? ' • ' . $loc : '')),
+                    'url' => $withReturn('modules/timetable.php?year=' . $y . '&month=' . $m),
+                    'icon' => 'fa-solid fa-calendar-day',
+                ];
+            }
+        }
+
+        ajax_ok([
+            'query' => $q,
+            'results' => $results,
+        ]);
+    }
+
     ajax_error('Unknown action.', 404);
 } catch (Throwable $e) {
     error_log('EnformaSys ajax error (' . $action . '): ' . $e->getMessage());

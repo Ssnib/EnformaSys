@@ -268,38 +268,17 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     <div style="color: #64748b; font-size: 0.85rem; font-weight: 600;">Seminary schedule, liturgy, formation, and academic activities.</div>
                     <div style="color: #8B7168; font-size: 0.74rem; font-weight: 600; margin-top: 0.25rem;">
                         <i class="fa-solid fa-bell text-[10px]" style="margin-right: 0.25rem;"></i>
-                        Tap <strong>Add to Google Calendar</strong> on any event for instant 1-tap reminders, or <strong>Download Calendar (.ics)</strong> for full-schedule import.
+                        Tap <strong>Google</strong> on any event for instant 1-tap reminders, or <strong>Add All to Google Calendar</strong> to sync multiple events at once.
                     </div>
                 </div>
 				<div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-					<a href="export_calendar.php?scope=<?php echo ($role === 'Student') ? 'all' : 'events'; ?>"
-					   download="enformasys-calendar.ics"
-					   data-no-loading="1"
-					   class="btn-seminary-primary px-3.5 py-2 text-xs"
-					   style="text-decoration: none;"
-					   title="Download full calendar (.ics) with built-in device reminders">
-						<i class="fa-solid fa-calendar-arrow-down"></i>
-						<i class="fa-solid fa-download" style="font-size: 0.7rem;"></i>
-						<span>Download Calendar (.ics)</span>
-					</a>
-					<?php if ($role === 'Student') { ?>
-						<a href="export_calendar.php?scope=classes"
-						   download="enformasys-calendar.ics"
-						   data-no-loading="1"
-						   class="action-btn-secondary"
-						   style="font-size: 0.78rem; padding: 0.48rem 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;"
-						   title="Download only your weekly recurring class schedules (.ics) with 15-minute reminders">
-							<i class="fa-solid fa-chalkboard-user"></i>
-							<span>Class Schedule (.ics)</span>
-						</a>
-					<?php } ?>
 					<button type="button"
 					        id="openGoogleCalQuickBtn"
-					        class="action-btn-secondary gcal-action-btn"
-					        style="font-size: 0.78rem; padding: 0.48rem 0.85rem; display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer;"
-					        title="Pick any upcoming seminary event for 1-tap Add to Google Calendar">
+					        class="btn-seminary-primary gcal-action-btn px-3.5 py-2 text-xs"
+					        style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer;"
+					        title="Add individual events or open all upcoming seminary events in Google Calendar">
 						<i class="fa-brands fa-google"></i>
-						<span>Add to Google Calendar</span>
+						<span>Add All to Google Calendar</span>
 					</button>
 					<?php if ($can_archive_events) { ?>
 						<a href="timetable.php?year=<?php echo (int)$year; ?>&month=<?php echo (int)$month; ?>&archived=<?php echo $show_archived ? 0 : 1; ?>" class="action-btn-secondary" style="font-size: 0.8rem; padding: 0.48rem 0.85rem;">
@@ -452,21 +431,13 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                     </span>
                                 </td>
                                 <td style="white-space: nowrap; text-align: right;">
-                                    <a href="export_calendar.php?event_id=<?php echo (int)$row['id']; ?>"
-                                       download="enformasys-calendar.ics"
-                                       data-no-loading="1"
-                                       class="action-btn-secondary"
-                                       style="padding: 0.3rem 0.6rem; font-size: 0.75rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem;"
-                                       title="Save this event to your phone or computer calendar (.ics)">
-                                        <i class="fas fa-calendar-plus"></i> .ics
-                                    </a>
                                     <a href="<?php echo htmlspecialchars(timetable_google_calendar_url($row)); ?>"
                                        target="_blank"
                                        rel="noopener noreferrer"
                                        class="action-btn-secondary gcal-action-btn"
                                        style="padding: 0.3rem 0.6rem; font-size: 0.75rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem;"
                                        title="Add this event directly to Google Calendar with one tap">
-                                        <i class="fa-brands fa-google"></i> Google
+                                        <i class="fa-brands fa-google"></i> Add to Google Calendar
                                     </a>
                                     <button type="button" class="viewEventBtn action-btn-secondary" 
                                         data-event-id="<?php echo (int)$row['id']; ?>"
@@ -563,20 +534,11 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 </div>
 
                 <div class="modal-actions" style="margin-top: 1.25rem; flex-wrap: wrap;">
-                    <a id="viewEventExportIcs"
-                       href="export_calendar.php"
-                       download="enformasys-calendar.ics"
-                       data-no-loading="1"
-                       class="btn-seminary-primary"
-                       style="padding: 0.45rem 0.85rem; font-size: 0.78rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;"
-                       title="Opening this .ics file adds the event and a 1-hour reminder to your built-in calendar">
-                        <i class="fas fa-calendar-plus"></i> Save to Calendar (.ics)
-                    </a>
                     <a id="viewEventGoogleCal"
                        href="https://calendar.google.com/calendar/render?action=TEMPLATE"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="action-btn-secondary gcal-action-btn"
+                       class="btn-seminary-primary gcal-action-btn"
                        style="padding: 0.45rem 0.85rem; font-size: 0.78rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;"
                        title="Add this event directly to Google Calendar with one tap">
                         <i class="fa-brands fa-google"></i> Add to Google Calendar
@@ -750,16 +712,16 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
     <?php } ?>
 
     <div class="modal" id="googleCalQuickModal" aria-hidden="true">
-        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="googleCalQuickTitle" style="max-width: 580px;">
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="googleCalQuickTitle" style="max-width: 600px;">
             <div class="modal-header">
-                <div class="modal-title" id="googleCalQuickTitle"><i class="fa-brands fa-google"></i> Add Event to Google Calendar</div>
+                <div class="modal-title" id="googleCalQuickTitle"><i class="fa-brands fa-google"></i> Google Calendar Event Sync</div>
                 <button type="button" class="modal-close" data-modal-close aria-label="Close">&times;</button>
             </div>
             <div class="modal-body">
                 <div style="font-size: 0.82rem; color: #64748b; margin-bottom: 0.85rem; font-weight: 600;">
-                    Tap any event below to add it directly to Google Calendar on mobile or desktop, or download the full <code>.ics</code> file for bulk import.
+                    Click any event below for one-tap Google Calendar sync, or use <strong>Open All in Google Calendar</strong> to launch tabs for every listed event.
                 </div>
-                <div style="max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6rem;">
+                <div id="timetableGcalBatchList" style="max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6rem;">
                     <?php if (empty($upcoming_rows)) { ?>
                         <div class="empty-state" style="padding: 1.25rem; text-align: center; border-radius: 0.75rem;">
                             No upcoming seminary events scheduled yet.
@@ -778,21 +740,24 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             <a href="<?php echo htmlspecialchars(timetable_google_calendar_url($gRow)); ?>"
                                target="_blank"
                                rel="noopener noreferrer"
-                               class="btn-seminary-primary"
+                               class="timetable-gcal-item-link btn-seminary-primary"
                                style="padding: 0.42rem 0.8rem; font-size: 0.75rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap;">
                                 <i class="fa-brands fa-google"></i> Add Event
                             </a>
                         </div>
                     <?php } } ?>
                 </div>
+                <div id="timetableGcalPopupHint" class="hidden" style="margin-top: 0.85rem; padding: 0.65rem 0.85rem; border-radius: 0.75rem; background: rgba(245, 158, 11, 0.10); border: 1px solid rgba(245, 158, 11, 0.28); font-size: 0.76rem; font-weight: 600;"></div>
                 <div class="modal-actions" style="margin-top: 1.1rem; justify-content: space-between; flex-wrap: wrap;">
-                    <a href="export_calendar.php?scope=<?php echo ($role === 'Student') ? 'all' : 'events'; ?>"
-                       download="enformasys-calendar.ics"
-                       data-no-loading="1"
-                       class="btn-seminary-primary"
-                       style="padding: 0.48rem 0.9rem; font-size: 0.78rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;">
-                        <i class="fa-solid fa-download"></i> Download Full Schedule (.ics)
-                    </a>
+                    <button type="button"
+                            id="timetableOpenAllGcalBtn"
+                            <?php echo empty($upcoming_rows) ? 'disabled' : ''; ?>
+                            class="btn-seminary-primary"
+                            style="padding: 0.48rem 0.95rem; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer;"
+                            title="Allow pop-ups if prompted so multiple Google Calendar tabs can open">
+                        <i class="fa-brands fa-google"></i>
+                        <span>Open All in Google Calendar (<?php echo count($upcoming_rows); ?>)</span>
+                    </button>
                     <button type="button" class="modal-close" data-modal-close>Close</button>
                 </div>
             </div>
@@ -832,7 +797,6 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
         const viewType = document.getElementById('viewEventValueType');
         const viewDate = document.getElementById('viewEventValueDate');
         const viewTime = document.getElementById('viewEventValueTime');
-        const viewExportIcs = document.getElementById('viewEventExportIcs');
         const viewGoogleCal = document.getElementById('viewEventGoogleCal');
         const deleteId = document.getElementById('deleteEventId');
         const openEditFromView = document.getElementById('openEditFromView');
@@ -903,9 +867,6 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             if (viewType) viewType.textContent = ev.type || '';
             if (viewDate) viewDate.textContent = ev.date || '';
             if (viewTime) viewTime.textContent = ev.time || '';
-            if (viewExportIcs && ev.id) {
-                viewExportIcs.href = 'export_calendar.php?event_id=' + encodeURIComponent(ev.id);
-            }
             if (viewGoogleCal) {
                 viewGoogleCal.href = buildGoogleCalendarUrl(ev);
             }
@@ -1203,6 +1164,16 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                 const closeBtn = gcalQuickModal.querySelector('[data-modal-close]');
                 openModal(gcalQuickModal, closeBtn);
             });
+            const batchBtn = document.getElementById('timetableOpenAllGcalBtn');
+            const batchHint = document.getElementById('timetableGcalPopupHint');
+            if (batchBtn) {
+                batchBtn.addEventListener('click', function () {
+                    const urls = Array.from(gcalQuickModal.querySelectorAll('.timetable-gcal-item-link')).map(function (a) { return a.href; });
+                    if (typeof window.enformasysOpenAllGoogleCal === 'function') {
+                        window.enformasysOpenAllGoogleCal(urls, batchHint);
+                    }
+                });
+            }
         }
 
         document.addEventListener('keydown', function (e) {

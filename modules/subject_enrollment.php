@@ -400,12 +400,16 @@ if ($student_id > 0) {
         $res_sg = $stmt_sg->get_result();
         while ($r = $res_sg->fetch_assoc()) {
             $sub_id = (int)$r['subject_id'];
+            $raw_retake_g = $r['final_computed_grade'] ?? $r['final_grade'];
+            $fmt_retake_g = ($raw_retake_g !== null && $raw_retake_g !== '' && is_numeric($raw_retake_g))
+                ? (string)(int)round((float)$raw_retake_g, 0, PHP_ROUND_HALF_UP)
+                : '';
             $retake_candidates[$sub_id] = [
                 'id' => $sub_id,
                 'code' => (string)$r['subject_code'],
                 'name' => (string)$r['subject_name'],
                 'units' => (float)$r['units'],
-                'note' => 'Term ' . (string)$r['academic_year'] . ' ' . (string)$r['semester'] . ' (' . ($r['status'] !== 'Completed' ? $r['status'] : 'Grade: ' . ($r['final_computed_grade'] ?? $r['final_grade'])) . ')',
+                'note' => 'Term ' . (string)$r['academic_year'] . ' ' . (string)$r['semester'] . ' (' . ($r['status'] !== 'Completed' ? $r['status'] : 'Grade: ' . $fmt_retake_g) . ')',
             ];
         }
     }

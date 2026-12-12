@@ -1185,9 +1185,22 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         </tr>
                                     <?php } else { ?>
                                         <?php foreach ($active_subjects as $sub) {
-                                            $grade_val = $sub['sg_final_grade'] ?? $sub['final_computed_grade'] ?? $sub['final_grade'] ?? null;
+                                            $p_val = isset($sub['prelim_grade']) && is_numeric($sub['prelim_grade']) ? (float)$sub['prelim_grade'] : null;
+                                            $m_val = isset($sub['midterm_grade']) && is_numeric($sub['midterm_grade']) ? (float)$sub['midterm_grade'] : null;
+                                            $f_val = isset($sub['sg_final_grade']) && is_numeric($sub['sg_final_grade']) ? (float)$sub['sg_final_grade'] : null;
+                                            $sg_st = trim((string)($sub['sg_status'] ?? ''));
+                                            $grade_val = null;
+                                            if ($sg_st !== 'Dropped') {
+                                                if ($p_val !== null && $m_val !== null && $f_val !== null) {
+                                                    $grade_val = (int) round(($p_val * 0.30) + ($m_val * 0.30) + ($f_val * 0.40), 0, PHP_ROUND_HALF_UP);
+                                                } elseif (isset($sub['final_computed_grade']) && is_numeric($sub['final_computed_grade']) && $sg_st !== 'Incomplete') {
+                                                    $grade_val = (int) round((float)$sub['final_computed_grade'], 0, PHP_ROUND_HALF_UP);
+                                                } elseif ($f_val !== null && $p_val === null && $m_val === null && $sg_st !== 'Incomplete') {
+                                                    $grade_val = (int) round($f_val, 0, PHP_ROUND_HALF_UP);
+                                                }
+                                            }
                                             $sub_st = (string)($sub['subject_status'] ?: 'Enrolled');
-                                            if (!empty($sub['sg_status']) && $sub['sg_status'] === 'Completed') {
+                                            if ($sg_st === 'Completed') {
                                                 $sub_st = 'Completed';
                                             }
                                         ?>
@@ -1198,11 +1211,11 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                             <td class="px-4 py-3 font-semibold text-[#59443F]">
                                                 <?php echo htmlspecialchars((string)$sub['subject_name']); ?>
                                             </td>
-                                            <td class="px-4 py-3 text-center font-bold text-slate-600">
+                                            <td class="px-4 py-3 text-center font-bold text-slate-600 tabular-nums">
                                                 <?php echo (float)($sub['units'] ?: $sub['catalog_units']); ?>
                                             </td>
-                                            <td class="px-4 py-3 text-center font-bold text-slate-800">
-                                                <?php echo $grade_val !== null && $grade_val !== '' ? htmlspecialchars((string)$grade_val) : '<span class="text-xs text-slate-400">In Progress</span>'; ?>
+                                            <td class="px-4 py-3 text-center font-bold text-slate-800 tabular-nums">
+                                                <?php echo $grade_val !== null ? htmlspecialchars((string)$grade_val) : '<span class="text-xs text-slate-400">In Progress</span>'; ?>
                                             </td>
                                             <td class="px-4 py-3 text-right">
                                                 <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold <?php echo $sub_st === 'Completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200'; ?>">

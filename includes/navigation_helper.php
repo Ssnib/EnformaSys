@@ -122,7 +122,6 @@ if (!function_exists('enformasys_can_role_access_return_path')) {
             'privacy.php',
             'terms.php',
             'modules/ajax.php',
-            'modules/export_calendar.php',
             'modules/export_excel.php',
             'modules/export_pdf.php',
         ];

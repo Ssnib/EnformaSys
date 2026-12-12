@@ -1040,8 +1040,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             const f = parseTermScore(finalRaw);
 
             if (p !== null && m !== null && f !== null) {
-                const weighted = ((p * 0.30) + (m * 0.30) + (f * 0.40)).toFixed(2);
-                const num = Number(weighted);
+                const num = Math.round((p * 0.30) + (m * 0.30) + (f * 0.40));
                 if (num >= 88) {
                     return { grade: num, remark: 'Passed', cls: 'bg-green-100 text-green-700' };
                 }
@@ -1067,9 +1066,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
         function formatGradeDisplay(val) {
             if (val === null || val === undefined || val === '' || isNaN(Number(val))) return '—';
-            const rounded = Math.round((Number(val) + Number.EPSILON) * 100) / 100;
-            if (Math.abs(rounded) < 0.005) return '0';
-            return parseFloat(rounded.toFixed(2)).toString();
+            return String(Math.round(Number(val)));
         }
 
         function updateModalPreview() {

@@ -38,7 +38,6 @@ class ModernMiniCalendar {
     }
 
     renderStructure() {
-        const exportUrl = this.timetableUrl.replace(/timetable\.php(?:.*)?$/, 'export_calendar.php?scope=events');
         const curRet = encodeURIComponent((((window.location.pathname || '').replace(/^\/?(?:capstone\/)?/, '')) || 'index.php') + (window.location.search || ''));
         const ttUrlRet = this.timetableUrl + (this.timetableUrl.includes('?') ? '&' : '?') + 'return_to=' + curRet;
         this.container.innerHTML = `
@@ -47,13 +46,9 @@ class ModernMiniCalendar {
                 <div class="flex flex-wrap items-center justify-between mb-3 gap-2">
                     <h4 class="mc-title font-heading font-extrabold text-sm text-[#59443F] tracking-tight truncate"></h4>
                     <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
-                        <a href="${exportUrl}" download="enformasys-calendar.ics" data-no-loading="1" class="mc-export-ics-btn inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-[#59443F] hover:bg-[#462a23] text-white text-[10px] font-bold transition shadow-2xs no-underline" title="Download Calendar (.ics) — Opening this file adds seminary events &amp; 1-hour reminders to your phone or computer's built-in calendar" aria-label="Download Calendar (.ics)">
-                            <i class="fa-solid fa-download text-[9px]"></i>
-                            <span>Download Calendar (.ics)</span>
-                        </a>
-                        <button type="button" class="mc-google-cal-btn gcal-action-btn inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs cursor-pointer" title="Pick an event for 1-tap Add to Google Calendar or download full .ics" aria-label="Add to Google Calendar">
+                        <button type="button" class="mc-google-cal-btn gcal-action-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#59443F] hover:bg-[#462a23] text-white text-[10px] font-bold transition shadow-2xs cursor-pointer" title="Add individual or all monthly events directly to Google Calendar" aria-label="Add All to Google Calendar">
                             <i class="fa-brands fa-google text-[9px]"></i>
-                            <span class="hidden sm:inline">Google</span>
+                            <span>Add All to Google Calendar</span>
                         </button>
                         <a href="${ttUrlRet}" class="mc-full-timetable-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] text-[10px] font-bold transition border border-[#E8C7C5]/60 shadow-2xs" title="Open Full View Timetable">
                             <i class="fa-solid fa-calendar-days text-[10px] text-[#D6A6A6]"></i>
@@ -105,7 +100,7 @@ class ModernMiniCalendar {
         this.prevBtn.addEventListener('click', () => this.changeMonth(-1));
         this.nextBtn.addEventListener('click', () => this.changeMonth(1));
         if (this.googleCalBtn) {
-            this.googleCalBtn.addEventListener('click', () => this.openGoogleCalQuickModal(exportUrl));
+            this.googleCalBtn.addEventListener('click', () => this.openGoogleCalQuickModal());
         }
 
         this.container.querySelectorAll('.mc-filter-pill').forEach(btn => {
@@ -381,7 +376,7 @@ class ModernMiniCalendar {
         return url;
     }
 
-    openGoogleCalQuickModal(exportUrl) {
+    openGoogleCalQuickModal() {
         const old = document.getElementById('mcGoogleCalQuickModal');
         if (old) old.remove();
         const allEvents = [];
@@ -399,7 +394,7 @@ class ModernMiniCalendar {
                             <div class="text-xs font-extrabold text-[#59443F] truncate">${this.escapeHtml(ev.event)}</div>
                             <div class="text-[11px] font-medium text-[#8B7168] truncate">${this.escapeHtml(ev.date)} · ${this.escapeHtml(tLabel)}${locLabel}</div>
                         </div>
-                        <a href="${this.escapeHtml(this.buildGoogleCalUrl(ev))}" target="_blank" rel="noopener noreferrer" class="btn-seminary-primary px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 inline-flex items-center justify-center gap-1.5 no-underline">
+                        <a href="${this.escapeHtml(this.buildGoogleCalUrl(ev))}" target="_blank" rel="noopener noreferrer" class="mc-gcal-item-link btn-seminary-primary px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 inline-flex items-center justify-center gap-1.5 no-underline">
                             <i class="fa-brands fa-google text-[10px]"></i>
                             <span>Add Event</span>
                         </a>
@@ -417,23 +412,36 @@ class ModernMiniCalendar {
                     <div class="flex items-center gap-2.5">
                         <span class="w-8 h-8 rounded-xl bg-[#F8EEEE] text-[#59443F] flex items-center justify-center border border-[#E8C7C5]/60"><i class="fa-brands fa-google text-xs"></i></span>
                         <div>
-                            <h3 class="font-heading font-extrabold text-sm text-[#59443F]">Add Event to Google Calendar</h3>
-                            <p class="text-[11px] text-[#8B7168]">Pick an event for 1-tap add or download full <code>.ics</code></p>
+                            <h3 class="font-heading font-extrabold text-sm text-[#59443F]">Add Events to Google Calendar</h3>
+                            <p class="text-[11px] text-[#8B7168]">Pick an event for 1-tap add or open all listed events at once</p>
                         </div>
                     </div>
                     <button type="button" class="mc-gcq-close w-7 h-7 rounded-full bg-[#F8EEEE] text-[#59443F] flex items-center justify-center cursor-pointer" aria-label="Close"><i class="fa-solid fa-xmark text-xs"></i></button>
                 </div>
-                <div class="p-4 overflow-y-auto space-y-2 flex-1">${listHtml}</div>
+                <div class="p-4 overflow-y-auto space-y-2 flex-1">
+                    ${listHtml}
+                    <div class="mc-gcq-popup-hint hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900"></div>
+                </div>
                 <div class="px-5 py-3 border-t border-[#E8C7C5]/40 bg-[#F8EEEE]/40 flex flex-wrap items-center justify-between gap-2">
-                    <a href="${this.escapeHtml(exportUrl)}" download="enformasys-calendar.ics" data-no-loading="1" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#59443F] text-white text-xs font-bold no-underline">
-                        <i class="fa-solid fa-download text-[10px]"></i>
-                        <span>Download Full Schedule (.ics)</span>
-                    </a>
+                    <button type="button" class="mc-gcq-open-all inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#59443F] text-white text-xs font-bold cursor-pointer border-0" ${allEvents.length === 0 ? 'disabled' : ''} title="Allow pop-ups if prompted so all Google Calendar tabs can open">
+                        <i class="fa-brands fa-google text-[10px]"></i>
+                        <span>Open All in Google Calendar (${allEvents.length})</span>
+                    </button>
                     <button type="button" class="mc-gcq-close px-3.5 py-1.5 rounded-xl bg-white border border-[#E8C7C5]/70 text-xs font-bold text-[#59443F] cursor-pointer">Close</button>
                 </div>
             </div>
         `;
         document.body.appendChild(wrap);
+        const openAllBtn = wrap.querySelector('.mc-gcq-open-all');
+        const popupHint = wrap.querySelector('.mc-gcq-popup-hint');
+        if (openAllBtn) {
+            openAllBtn.addEventListener('click', () => {
+                const urls = Array.from(wrap.querySelectorAll('.mc-gcal-item-link')).map((a) => a.href);
+                if (typeof window.enformasysOpenAllGoogleCal === 'function') {
+                    window.enformasysOpenAllGoogleCal(urls, popupHint);
+                }
+            });
+        }
         wrap.querySelectorAll('.mc-gcq-close').forEach((b) => b.addEventListener('click', () => wrap.remove()));
         wrap.addEventListener('click', (e) => { if (e.target === wrap) wrap.remove(); });
     }

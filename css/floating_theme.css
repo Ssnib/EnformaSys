@@ -2393,6 +2393,7 @@ html[data-theme="dark"] select option {
 
 html[data-theme="dark"] #appShell input::placeholder,
 html[data-theme="dark"] #appShell textarea::placeholder,
+html[data-theme="dark"] #topbarSearch::placeholder,
 html[data-theme="dark"] [data-global-modal="1"] input::placeholder,
 html[data-theme="dark"] [data-global-modal="1"] textarea::placeholder,
 html[data-theme="dark"] #requestEditModalGlobal textarea::placeholder,
@@ -2400,6 +2401,81 @@ html[data-theme="dark"] #requestEditModal textarea::placeholder,
 html[data-theme="dark"] #editGradeModal input::placeholder,
 html[data-theme="dark"] #assignTeacherModal input::placeholder {
     color: rgba(184, 174, 167, 0.58) !important;
+}
+
+/* Global Top Search Bar & Frosted Results Dropdown (Light & Dark Mode) */
+.topbar-search-results {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-color: rgba(92, 58, 49, 0.14);
+}
+.topbar-search-category {
+    color: #8B7168;
+}
+.topbar-search-item {
+    color: #3f2822;
+}
+.topbar-search-item:hover,
+.topbar-search-item.is-active {
+    background: #faf6f3;
+}
+.topbar-search-icon {
+    background: #F8EEEE;
+    color: #5c3a31;
+    border: 1px solid rgba(92, 58, 49, 0.12);
+}
+.topbar-search-title {
+    color: #3f2822;
+}
+.topbar-search-sub,
+.topbar-search-empty,
+.topbar-search-loading {
+    color: #7b6158;
+}
+
+html[data-theme="dark"] #topbarSearch {
+    background-color: #161312 !important;
+    border-color: rgba(245, 240, 236, 0.14) !important;
+    color: #f5f0ec !important;
+}
+html[data-theme="dark"] #topbarSearch + kbd {
+    background-color: #231f1d !important;
+    border-color: rgba(245, 240, 236, 0.14) !important;
+    color: #b8aea7 !important;
+}
+html[data-theme="dark"] #mobileSearchToggle {
+    background-color: #231f1d !important;
+    border-color: rgba(245, 240, 236, 0.14) !important;
+    color: #f5f0ec !important;
+}
+html[data-theme="dark"] .topbar-search-results {
+    background: rgba(27, 24, 23, 0.96) !important;
+    border-color: rgba(245, 240, 236, 0.14) !important;
+    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65) !important;
+}
+html[data-theme="dark"] .topbar-search-category {
+    color: #b8aea7 !important;
+}
+html[data-theme="dark"] .topbar-search-item {
+    color: #f5f0ec !important;
+}
+html[data-theme="dark"] .topbar-search-item:hover,
+html[data-theme="dark"] .topbar-search-item.is-active {
+    background: #272220 !important;
+}
+html[data-theme="dark"] .topbar-search-icon {
+    background: #231f1d !important;
+    color: #c98a6b !important;
+    border-color: rgba(245, 240, 236, 0.12) !important;
+}
+html[data-theme="dark"] .topbar-search-title {
+    color: #f5f0ec !important;
+}
+html[data-theme="dark"] .topbar-search-sub,
+html[data-theme="dark"] .topbar-search-empty,
+html[data-theme="dark"] .topbar-search-loading {
+    color: #b8aea7 !important;
 }
 
 html[data-theme="dark"] .likert-btn {
