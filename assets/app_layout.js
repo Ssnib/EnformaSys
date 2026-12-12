@@ -123,6 +123,14 @@
         }
       }
     });
+
+    // Auto-close mobile sidebar drawer whenever a navigation link is tapped
+    sidebar.addEventListener('click', (e) => {
+      const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (link && window.innerWidth < 1024 && !link.hasAttribute('data-confirm') && !(link.getAttribute('href') || '').includes('logout.php')) {
+        close();
+      }
+    });
   }
 
   // 2. Mobile Compact Search Bar Toggle (< 1024px) & Global Top Header Live Search (#topbarSearch)

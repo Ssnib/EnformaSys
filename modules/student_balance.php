@@ -226,12 +226,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             </div>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <a href="<?php echo htmlspecialchars($student_soa_url); ?>" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
+                    <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                        <a href="<?php echo htmlspecialchars($student_soa_url); ?>" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition min-h-[44px]">
                             <i class="fa-solid fa-eye"></i>
                             <span>View Official SOA</span>
                         </a>
-                        <button type="button" onclick="document.getElementById('soaSentNotificationBanner')?.remove()" class="p-2 rounded-xl text-emerald-700 hover:bg-emerald-100 transition cursor-pointer" title="Dismiss notification">
+                        <button type="button" onclick="document.getElementById('soaSentNotificationBanner')?.remove()" class="min-w-[44px] min-h-[44px] p-2 rounded-xl text-emerald-700 hover:bg-emerald-100 transition cursor-pointer inline-flex items-center justify-center" title="Dismiss notification" aria-label="Dismiss notification">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -299,7 +299,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
             <!-- Request Statement of Account (SOA) Card — Hidden Once Requested for Active Term -->
             <?php if (!$has_active_term_request) { ?>
-                <div id="requestSoaCard" class="bg-white rounded-3xl border border-[#E8C7C5]/50 p-6 sm:p-7 shadow-soft mb-6">
+                <div id="requestSoaCard" class="bg-white rounded-3xl border border-[#E8C7C5]/50 p-4 sm:p-7 shadow-soft mb-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-[#E8C7C5]/30">
                         <div>
                             <h3 class="font-heading font-extrabold text-base sm:text-lg text-[#59443F] flex items-center gap-2.5">
@@ -320,7 +320,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
                         <div class="sm:col-span-5">
                             <label for="soaAcademicYear" class="block text-xs font-bold uppercase tracking-wider text-[#8B7168] mb-1.5">Academic Year</label>
-                            <select id="soaAcademicYear" name="academic_year" class="w-full px-4 py-2.5 rounded-2xl bg-[#F8EEEE] border border-[#E8C7C5]/70 text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition" required>
+                            <select id="soaAcademicYear" name="academic_year" class="w-full px-4 py-2.5 rounded-2xl bg-[#F8EEEE] border border-[#E8C7C5]/70 text-base sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition min-h-[44px]" required>
                                 <?php foreach ($ay_options as $ay) { ?>
                                     <option value="<?php echo htmlspecialchars($ay); ?>" <?php echo $ay === $active_ay ? 'selected' : ''; ?>>
                                         <?php echo htmlspecialchars($ay); ?>
@@ -330,13 +330,13 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         </div>
                         <div class="sm:col-span-4">
                             <label for="soaSemester" class="block text-xs font-bold uppercase tracking-wider text-[#8B7168] mb-1.5">Semester</label>
-                            <select id="soaSemester" name="semester" class="w-full px-4 py-2.5 rounded-2xl bg-[#F8EEEE] border border-[#E8C7C5]/70 text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition" required>
+                            <select id="soaSemester" name="semester" class="w-full px-4 py-2.5 rounded-2xl bg-[#F8EEEE] border border-[#E8C7C5]/70 text-base sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition min-h-[44px]" required>
                                 <option value="1st" <?php echo $active_sem === '1st' ? 'selected' : ''; ?>>First Semester</option>
                                 <option value="2nd" <?php echo $active_sem === '2nd' ? 'selected' : ''; ?>>Second Semester</option>
                             </select>
                         </div>
                         <div class="sm:col-span-3">
-                            <button type="submit" name="request_soa" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-[#D6A6A6] hover:bg-[#E8C7C5] text-[#59443F] text-sm font-bold shadow-soft hover:shadow-soft-lg hover:-translate-y-0.5 transition duration-200 cursor-pointer" onclick="return confirm('Submit SOA request to Cashier?');">
+                            <button type="submit" name="request_soa" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-[#D6A6A6] hover:bg-[#E8C7C5] text-[#59443F] text-sm font-bold shadow-soft hover:shadow-soft-lg hover:-translate-y-0.5 transition duration-200 cursor-pointer min-h-[44px]" onclick="return confirm('Submit SOA request to Cashier?');">
                                 <i class="fa-solid fa-paper-plane text-xs"></i>
                                 <span>Submit Request</span>
                             </button>
@@ -346,7 +346,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
             <?php } ?>
 
             <!-- Persistent Approved Statements / SOA History Card (All Terms, Filterable) -->
-            <div id="approvedSoaPersistentCard" class="bg-white rounded-3xl border border-emerald-200/80 p-6 sm:p-7 shadow-soft mb-6">
+            <div id="approvedSoaPersistentCard" class="bg-white rounded-3xl border border-emerald-200/80 p-4 sm:p-7 shadow-soft mb-6">
                 <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 mb-5 border-b border-emerald-100">
                     <div class="flex items-center gap-3">
                         <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0 text-lg">
@@ -364,14 +364,14 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     </div>
 
                     <?php if (!empty($approved_soas)) { ?>
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <select id="historyYearFilter" aria-label="Filter by Academic Year" class="px-3.5 py-2 rounded-xl bg-[#F8EEEE] border border-[#E8C7C5]/70 text-xs font-bold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition">
+                        <div class="grid grid-cols-1 min-[420px]:grid-cols-2 sm:flex items-center gap-2.5 w-full lg:w-auto">
+                            <select id="historyYearFilter" aria-label="Filter by Academic Year" class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-[#F8EEEE] border border-[#E8C7C5]/70 text-base sm:text-xs font-bold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition min-h-[44px]">
                                 <option value="all">All Years</option>
                                 <?php foreach ($approved_years as $yr) { ?>
                                     <option value="<?php echo htmlspecialchars($yr); ?>">AY <?php echo htmlspecialchars($yr); ?></option>
                                 <?php } ?>
                             </select>
-                            <select id="historySemesterFilter" aria-label="Filter by Semester" class="px-3.5 py-2 rounded-xl bg-[#F8EEEE] border border-[#E8C7C5]/70 text-xs font-bold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition">
+                            <select id="historySemesterFilter" aria-label="Filter by Semester" class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-[#F8EEEE] border border-[#E8C7C5]/70 text-base sm:text-xs font-bold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition min-h-[44px]">
                                 <option value="all">All Semesters</option>
                                 <option value="1st">First Semester</option>
                                 <option value="2nd">Second Semester</option>
@@ -418,7 +418,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         </p>
                                     </div>
                                 </div>
-                                <a href="<?php echo htmlspecialchars($a_url); ?>" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition shrink-0">
+                                <a href="<?php echo htmlspecialchars($a_url); ?>" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition shrink-0 min-h-[44px]">
                                     <i class="fa-solid fa-eye"></i>
                                     <span>View Official SOA</span>
                                 </a>

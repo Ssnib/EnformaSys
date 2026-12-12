@@ -69,6 +69,7 @@
 /* Base resets, sticky-safe overflow clipping & typography hierarchy */
 html {
     scroll-padding-top: 6.75rem;
+    overflow-x: hidden;
     overflow-x: clip;
     max-width: 100%;
 }
@@ -77,6 +78,7 @@ body {
     background-color: var(--bg-canvas) !important;
     color: var(--text-primary) !important;
     font-family: var(--font-body) !important;
+    overflow-x: hidden;
     overflow-x: clip;
     max-width: 100%;
     -webkit-font-smoothing: antialiased;
@@ -227,7 +229,7 @@ table td {
 #sidebarBackdrop,
 #mobileDrawerBackdrop,
 .sidebar-backdrop {
-    z-index: 1040;
+    z-index: 1040 !important;
 }
 
 #sidebarBackdrop.hidden,
@@ -249,8 +251,10 @@ table td {
 }
 
 @media (max-width: 1023.98px) {
-    #sidebar {
-        z-index: 1050;
+    #sidebar,
+    #sidebarDrawer {
+        z-index: 1050 !important;
+        pointer-events: auto !important;
     }
 }
 
@@ -4659,31 +4663,87 @@ time {
         --space-section: 1.15rem;
     }
 
+    html,
+    body {
+        overflow-x: hidden;
+        overflow-x: clip;
+        max-width: 100%;
+    }
+
+    .table-responsive,
+    .overflow-x-auto {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+    }
+
     #appShell button[type="submit"],
+    #appShell button:not([data-toggle-pw]):not(.cal-day-cell),
+    #appShell a.sidebar-nav-item,
     #appShell .action-btn-primary,
     #appShell .action-btn-secondary:not([style*="0.3rem"]),
     #appShell .btn-seminary-primary,
     #appShell .btn-bubble-primary,
     #appShell .btn-primary,
     #appShell .btn-secondary,
+    #appShell .pill-btn,
+    #appShell .tab-btn,
+    #appShell .back-link,
+    #appShell .enforma-back-btn,
+    #appShell .gcal-action-btn,
     #appShell select,
-    #appShell input[type="text"],
-    #appShell input[type="email"],
-    #appShell input[type="password"],
-    #appShell input[type="date"],
-    #appShell input[type="time"],
-    #appShell input[type="number"],
-    #appShell input[type="search"],
+    #appShell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+    #appShell textarea,
     body.student-portal-page #sidebarDrawer nav a,
+    body.student-portal-page #mobileMenuBtn,
+    body.student-portal-page #closeDrawerBtn,
+    body.student-portal-page #mobileSearchToggle,
+    body.student-portal-page #mobileProfileMenuBtn,
+    body.student-portal-page [data-theme-toggle],
+    body.student-portal-page .js-notif-bell-btn,
+    body.student-portal-page .student-cal-filter,
+    body.student-portal-page .gcal-action-btn,
     body.login-page button[type="submit"],
     body.login-page input {
         min-height: 44px;
     }
 
+    #openSidebar,
+    #closeSidebar,
+    #mobileMenuBtn,
+    #closeDrawerBtn,
+    #mobileSearchToggle,
+    [data-theme-toggle],
+    .js-notif-bell-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    /* Prevent iOS/Android auto-zoom when focusing inputs/selects/textareas */
+    #appShell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+    #appShell select,
+    #appShell textarea,
+    body.student-portal-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+    body.student-portal-page select,
+    body.student-portal-page textarea,
+    [data-global-modal="1"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+    [data-global-modal="1"] select,
+    [data-global-modal="1"] textarea {
+        font-size: 16px !important;
+    }
+
     .modal-panel,
     .global-modal-panel,
-    [data-global-modal="1"] > div:has(.modal-body) {
+    [data-global-modal="1"] > div {
+        max-width: calc(100vw - 24px) !important;
         max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-panel:has(.modal-body),
+    .global-modal-panel:has(.modal-body),
+    [data-global-modal="1"] > div:has(.modal-body) {
         display: flex !important;
         flex-direction: column !important;
         overflow: hidden !important;

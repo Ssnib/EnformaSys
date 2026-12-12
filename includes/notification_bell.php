@@ -65,7 +65,7 @@ $notif_csrf = (string)($_SESSION['csrf_token'] ?? '');
      data-server-unread="<?= $notif_event_unread ?>"
      data-alerts-unread="<?= $notif_alerts_unread ?>">
     <button type="button"
-            class="js-notif-bell-btn relative inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F8EEEE] hover:bg-white text-[#59443F] border border-[#E8C7C5]/70 hover:border-[#D6A6A6] transition shadow-2xs hover:shadow-xs cursor-pointer"
+            class="js-notif-bell-btn relative inline-flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded-full bg-[#F8EEEE] hover:bg-white text-[#59443F] border border-[#E8C7C5]/70 hover:border-[#D6A6A6] transition shadow-2xs hover:shadow-xs cursor-pointer"
             aria-label="Notifications"
             aria-expanded="false"
             title="<?= $notif_is_af ? 'System Alerts &amp; Upcoming Events' : 'Upcoming Events (Next 7 days)' ?>">

@@ -304,20 +304,20 @@ enformasys_render_head_meta([
 <body class="student-portal-page bg-[#F8EEEE] text-[#59443F] min-h-screen">
 
     <!-- Mobile Top Navigation Bar (< 1024px) -->
-    <header class="lg:hidden bg-white/95 backdrop-blur-md sticky top-0 z-40 border-b border-[#E8C7C5]/50 px-4 py-3 flex items-center justify-between shadow-xs">
-        <div class="flex items-center gap-3">
-            <button id="mobileMenuBtn" type="button" class="w-10 h-10 rounded-2xl bg-[#F8EEEE] text-[#59443F] flex items-center justify-center border border-[#E8C7C5]/70 text-base" aria-label="Toggle Navigation">
+    <header class="lg:hidden bg-white/95 backdrop-blur-md sticky top-0 z-40 border-b border-[#E8C7C5]/50 px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 shadow-xs">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button id="mobileMenuBtn" type="button" class="w-11 h-11 rounded-2xl bg-[#F8EEEE] text-[#59443F] flex items-center justify-center border border-[#E8C7C5]/70 text-base shrink-0 cursor-pointer" aria-label="Toggle Navigation" aria-controls="sidebarDrawer" aria-expanded="false">
                 <i class="fa-solid fa-bars"></i>
             </button>
-            <div class="flex items-center gap-2">
-                <img src="../assets/LOGO%20(2).jpg" alt="Logo" class="w-8 h-8 rounded-xl object-cover shadow-xs border border-[#E8C7C5]/50">
-                <span class="font-heading font-extrabold text-[#59443F] text-base tracking-tight">EnformaSys</span>
+            <div class="flex items-center gap-2 min-w-0">
+                <img src="../assets/LOGO%20(2).jpg" alt="Logo" class="w-8 h-8 rounded-xl object-cover shadow-xs border border-[#E8C7C5]/50 shrink-0">
+                <span class="font-heading font-extrabold text-[#59443F] text-sm sm:text-base tracking-tight truncate">EnformaSys</span>
             </div>
         </div>
-        <div class="flex items-center gap-2 relative" id="mobileProfileMenuWrap">
+        <div class="flex items-center gap-1.5 relative shrink-0" id="mobileProfileMenuWrap">
             <button id="mobileSearchToggle"
                     type="button"
-                    class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F8EEEE] hover:bg-white text-[#59443F] border border-[#E8C7C5]/70 hover:border-[#D6A6A6] transition shadow-2xs cursor-pointer shrink-0"
+                    class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#F8EEEE] hover:bg-white text-[#59443F] border border-[#E8C7C5]/70 hover:border-[#D6A6A6] transition shadow-2xs cursor-pointer shrink-0"
                     aria-label="Toggle search"
                     aria-expanded="false"
                     aria-controls="headerSearchWrap">
@@ -325,7 +325,7 @@ enformasys_render_head_meta([
             </button>
             <button type="button"
                     data-theme-toggle="1"
-                    class="enformasys-theme-toggle inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F8EEEE] hover:bg-white text-[#59443F] border border-[#E8C7C5]/70 hover:border-[#D6A6A6] transition shadow-2xs hover:shadow-xs cursor-pointer shrink-0"
+                    class="enformasys-theme-toggle inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#F8EEEE] hover:bg-white text-[#59443F] border border-[#E8C7C5]/70 hover:border-[#D6A6A6] transition shadow-2xs hover:shadow-xs cursor-pointer shrink-0"
                     aria-label="Toggle dark mode"
                     aria-pressed="false"
                     title="Switch to dark mode">
@@ -340,7 +340,7 @@ enformasys_render_head_meta([
                     aria-expanded="false"
                     aria-controls="mobileProfilePopover"
                     aria-label="Open Profile Menu"
-                    class="relative inline-flex items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition-transform active:scale-95 cursor-pointer">
+                    class="relative inline-flex h-11 w-11 items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition-transform active:scale-95 cursor-pointer shrink-0">
                 <?php if ($seminarian_avatar_url): ?>
                     <img src="<?php echo htmlspecialchars($seminarian_avatar_url, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($seminarian_name, ENT_QUOTES, 'UTF-8'); ?>" class="w-9 h-9 rounded-full object-cover border-2 border-[#E8C7C5] shadow-xs">
                 <?php else: ?>
@@ -405,7 +405,7 @@ enformasys_render_head_meta([
     </header>
 
     <!-- Mobile Sidebar Drawer Backdrop -->
-    <div id="mobileDrawerBackdrop" class="fixed inset-0 bg-[#59443F]/40 backdrop-blur-xs z-50 hidden lg:hidden transition-opacity"></div>
+    <div id="mobileDrawerBackdrop" class="fixed inset-0 bg-[#59443F]/40 backdrop-blur-xs z-[1040] hidden lg:hidden transition-opacity" aria-hidden="true"></div>
 
     <!-- MAIN 3-COLUMN DASHBOARD CONTAINER -->
     <div class="max-w-[1780px] mx-auto p-3 sm:p-5 lg:p-6 min-h-screen">
@@ -414,7 +414,7 @@ enformasys_render_head_meta([
             <!-- ========================================================================= -->
             <!-- COLUMN 1: LEFT SIDEBAR (NAVIGATION)                                       -->
             <!-- ========================================================================= -->
-            <aside id="sidebarDrawer" class="fixed lg:sticky top-0 lg:top-6 left-0 h-full lg:h-[calc(100vh-3rem)] w-72 lg:w-full z-50 lg:z-10 bg-white rounded-none lg:rounded-[2rem] border-r lg:border border-[#E8C7C5]/50 p-5 flex flex-col justify-between shadow-soft -translate-x-full lg:translate-x-0 transition-transform duration-300 overflow-y-auto">
+            <aside id="sidebarDrawer" class="fixed lg:sticky top-0 lg:top-6 left-0 h-full lg:h-[calc(100vh-3rem)] w-72 lg:w-full z-[1050] lg:z-10 bg-white rounded-none lg:rounded-[2rem] border-r lg:border border-[#E8C7C5]/50 p-5 flex flex-col justify-between shadow-soft -translate-x-full lg:translate-x-0 transition-transform duration-300 overflow-y-auto">
                 <div>
                     <!-- 1. System Logo & Brand at Top -->
                     <div class="flex items-center justify-between pb-6 mb-6 border-b border-[#E8C7C5]/30">
@@ -427,7 +427,7 @@ enformasys_render_head_meta([
                                 <p class="text-[11px] font-semibold text-[#8B7168] tracking-wider uppercase">Seminarian Portal</p>
                             </div>
                         </div>
-                        <button id="closeDrawerBtn" type="button" class="lg:hidden text-[#8B7168] hover:text-[#59443F] text-lg p-1" aria-label="Close menu">
+                        <button id="closeDrawerBtn" type="button" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-[#8B7168] hover:text-[#59443F] hover:bg-[#F8EEEE] text-lg cursor-pointer transition" aria-label="Close menu">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -545,7 +545,7 @@ enformasys_render_head_meta([
                 </div>
 
                 <!-- 1. Center Header Greeting -->
-                <div class="bg-white rounded-[2rem] border border-[#E8C7C5]/50 p-6 sm:p-8 shadow-soft flex flex-col md:flex-row md:items-center md:justify-between gap-5 relative">
+                <div class="bg-white rounded-[2rem] border border-[#E8C7C5]/50 p-5 sm:p-8 shadow-soft flex flex-col md:flex-row md:items-center md:justify-between gap-4 sm:gap-5 relative">
                     <!-- Subtle background decoration -->
                     <div class="absolute right-0 bottom-0 w-44 h-44 rounded-full bg-[#F8EEEE] pointer-events-none opacity-60 overflow-hidden"></div>
                     <div class="relative z-10">
@@ -596,7 +596,7 @@ enformasys_render_head_meta([
                 </div>
 
                 <!-- 2. Academic Summary KPI Cards (4 Soft Modern Cards) -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
                     <!-- Card 1: Enrolled Units -->
                     <div class="bg-white rounded-2xl border border-[#E8C7C5]/50 p-4 shadow-soft hover:shadow-soft-lg transition-all">
                         <div class="flex items-center justify-between mb-2">
@@ -707,8 +707,8 @@ enformasys_render_head_meta([
                 <?php endif; ?>
 
                 <!-- 3. Formative 4-Pillar Evaluation Balance Overview -->
-                <div class="bg-white rounded-3xl border border-[#E8C7C5]/50 p-6 shadow-soft">
-                    <div class="flex items-center justify-between gap-3 mb-5 pb-3 border-b border-[#E8C7C5]/30">
+                <div class="bg-white rounded-3xl border border-[#E8C7C5]/50 p-5 sm:p-6 shadow-soft">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-5 pb-3 border-b border-[#E8C7C5]/30">
                         <div>
                             <h3 class="font-heading font-extrabold text-base sm:text-lg text-[#59443F] tracking-tight flex items-center gap-2">
                                 <i class="fa-solid fa-cross text-[#D6A6A6]"></i>
@@ -716,12 +716,12 @@ enformasys_render_head_meta([
                             </h3>
                             <p class="text-xs text-[#8B7168] font-medium">Ratings across Academic, Spiritual, Human, and Pastoral pillars</p>
                         </div>
-                        <span class="text-xs font-bold text-[#59443F] bg-[#F8EEEE] px-3 py-1 rounded-xl border border-[#E8C7C5]/60">
+                        <span class="text-xs font-bold text-[#59443F] bg-[#F8EEEE] px-3 py-1 rounded-xl border border-[#E8C7C5]/60 self-start sm:self-auto shrink-0">
                             Overall <?php echo (int)$overall_percent; ?>%
                         </span>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
                         <div class="p-4 rounded-2xl bg-[#F8EEEE]/60 border border-[#E8C7C5]/40">
                             <span class="text-[10px] font-bold text-[#8B7168] uppercase tracking-wider block mb-1">Academic</span>
                             <?php if ($can_view_grades): ?>
@@ -908,17 +908,37 @@ enformasys_render_head_meta([
             if (sidebarDrawer && backdrop) {
                 sidebarDrawer.classList.remove('-translate-x-full');
                 backdrop.classList.remove('hidden');
+                backdrop.setAttribute('aria-hidden', 'false');
+                document.body.classList.add('overflow-hidden', 'lg:overflow-auto');
+                if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'true');
             }
         }
         function closeDrawer() {
             if (sidebarDrawer && backdrop) {
                 sidebarDrawer.classList.add('-translate-x-full');
                 backdrop.classList.add('hidden');
+                backdrop.setAttribute('aria-hidden', 'true');
+                document.body.classList.remove('overflow-hidden', 'lg:overflow-auto');
+                if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
             }
         }
         if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', openDrawer);
         if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
         if (backdrop) backdrop.addEventListener('click', closeDrawer);
+        if (sidebarDrawer) {
+            sidebarDrawer.querySelectorAll('nav a[href]').forEach((link) => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 1024 && !link.hasAttribute('data-confirm') && !(link.getAttribute('href') || '').includes('logout.php')) {
+                        closeDrawer();
+                    }
+                });
+            });
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && sidebarDrawer && !sidebarDrawer.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                closeDrawer();
+            }
+        });
 
         // 2. Dynamic Calendar Events (Strictly Read-Only for Students)
         /**

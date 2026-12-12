@@ -606,11 +606,42 @@ if (!function_exists('soa_render_styles')) {
 }
 
 @media (max-width: 768px) {
+    .soa-header {
+        padding: 1.15rem 1rem;
+        gap: 0.85rem;
+    }
+    .soa-header .brand {
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+    .soa-header h1 {
+        font-size: 1.2rem;
+        letter-spacing: 0.06em;
+    }
+    .soa-body {
+        padding: 1rem;
+    }
     .soa-grid {
         grid-template-columns: 1fr;
     }
     .soa-header .title-area {
         text-align: left;
+    }
+    .soa-row {
+        flex-wrap: wrap;
+        gap: 0.25rem 0.75rem;
+    }
+    .soa-val {
+        text-align: left;
+    }
+    .soa-summary-grid {
+        grid-template-columns: 1fr;
+        padding: 0.9rem;
+    }
+    .soa-footer {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        margin-top: 1.75rem;
     }
 }
 

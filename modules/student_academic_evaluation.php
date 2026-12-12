@@ -302,25 +302,25 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         Comprehensive assessments across the four pillars of priestly formation &mdash; scoped per Academic Year &amp; Semester.
                     </p>
                 </div>
-                <form method="get" class="flex flex-wrap items-center gap-2 m-0 p-0 bg-transparent border-none shadow-none">
-                    <select name="academic_year" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-[#E8C7C5]/70 text-[#59443F] focus:outline-none">
+                <form method="get" class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full md:w-auto m-0 p-0 bg-transparent border-none shadow-none">
+                    <select name="academic_year" class="w-full sm:w-auto px-3 py-2 rounded-xl text-base sm:text-xs font-semibold bg-white border border-[#E8C7C5]/70 text-[#59443F] focus:outline-none min-h-[44px]">
                         <?php foreach ($ay_filter_options as $ayOpt) { ?>
                             <option value="<?php echo htmlspecialchars($ayOpt); ?>" <?php echo $ayOpt === $filter_ay ? 'selected' : ''; ?>><?php echo htmlspecialchars($ayOpt); ?></option>
                         <?php } ?>
                     </select>
-                    <select name="semester" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-[#E8C7C5]/70 text-[#59443F] focus:outline-none">
+                    <select name="semester" class="w-full sm:w-auto px-3 py-2 rounded-xl text-base sm:text-xs font-semibold bg-white border border-[#E8C7C5]/70 text-[#59443F] focus:outline-none min-h-[44px]">
                         <?php foreach (['1st', '2nd', 'Summer'] as $semOpt) { ?>
                             <option value="<?php echo $semOpt; ?>" <?php echo $semOpt === $filter_sem ? 'selected' : ''; ?>><?php echo $semOpt; ?> Sem</option>
                         <?php } ?>
                     </select>
-                    <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#59443F] hover:bg-[#8B7168] text-white shadow-xs transition cursor-pointer">
+                    <button type="submit" class="col-span-2 sm:w-auto px-4 py-2 rounded-xl text-xs font-bold bg-[#59443F] hover:bg-[#8B7168] text-white shadow-xs transition cursor-pointer min-h-[44px]">
                         <i class="fa-solid fa-filter text-[10px] mr-1"></i> Filter
                     </button>
                 </form>
             </div>
 
             <!-- 2. Modern Pill Tabs Navigation -->
-            <div class="overflow-x-auto pb-1">
+            <div class="table-responsive overflow-x-auto pb-1">
                 <div class="inline-flex items-center gap-1.5 p-1.5 bg-white rounded-2xl border border-[#E8C7C5]/50 shadow-soft" role="tablist" aria-label="Formation Evaluation Pillars">
                     <!-- Academic Tab -->
                     <button type="button" 
@@ -329,7 +329,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             aria-selected="true" 
                             aria-controls="tab-pane-academic" 
                             data-tab="academic"
-                            class="tab-btn active inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#E8C7C5] text-[#59443F] shadow-xs border border-[#E8C7C5] transition-all duration-200 cursor-pointer">
+                            class="tab-btn active inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#E8C7C5] text-[#59443F] shadow-xs border border-[#E8C7C5] transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]">
                         <i class="fa-solid fa-graduation-cap text-base"></i>
                         <span>Academic</span>
                     </button>
@@ -341,7 +341,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             aria-selected="false" 
                             aria-controls="tab-pane-spiritual" 
                             data-tab="spiritual"
-                            class="tab-btn inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#8B7168] hover:text-[#59443F] hover:bg-[#F8EEEE] border border-transparent transition-all duration-200 cursor-pointer">
+                            class="tab-btn inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#8B7168] hover:text-[#59443F] hover:bg-[#F8EEEE] border border-transparent transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]">
                         <i class="fa-solid fa-hands-praying text-base"></i>
                         <span>Spiritual</span>
                     </button>
@@ -353,7 +353,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             aria-selected="false" 
                             aria-controls="tab-pane-human" 
                             data-tab="human"
-                            class="tab-btn inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#8B7168] hover:text-[#59443F] hover:bg-[#F8EEEE] border border-transparent transition-all duration-200 cursor-pointer">
+                            class="tab-btn inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#8B7168] hover:text-[#59443F] hover:bg-[#F8EEEE] border border-transparent transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]">
                         <i class="fa-solid fa-user-check text-base"></i>
                         <span>Human</span>
                     </button>
@@ -365,7 +365,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             aria-selected="false" 
                             aria-controls="tab-pane-pastoral" 
                             data-tab="pastoral"
-                            class="tab-btn inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#8B7168] hover:text-[#59443F] hover:bg-[#F8EEEE] border border-transparent transition-all duration-200 cursor-pointer">
+                            class="tab-btn inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#8B7168] hover:text-[#59443F] hover:bg-[#F8EEEE] border border-transparent transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]">
                         <i class="fa-solid fa-hands-holding-circle text-base"></i>
                         <span>Pastoral</span>
                     </button>
@@ -443,7 +443,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             Academic Pillar
                         </span>
                     </div>
-                    <div class="overflow-x-auto">
+                    <div class="table-responsive overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-[#F8EEEE]/60 border-b border-[#E8C7C5]/40 text-[11px] font-extrabold uppercase tracking-wider text-[#8B7168]">
@@ -607,7 +607,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             Spiritual Pillar
                         </span>
                     </div>
-                    <div class="overflow-x-auto">
+                    <div class="table-responsive overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-[#F8EEEE]/60 border-b border-[#E8C7C5]/40 text-[11px] font-extrabold uppercase tracking-wider text-[#8B7168]">
@@ -753,7 +753,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             Human Pillar
                         </span>
                     </div>
-                    <div class="overflow-x-auto">
+                    <div class="table-responsive overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-[#F8EEEE]/60 border-b border-[#E8C7C5]/40 text-[11px] font-extrabold uppercase tracking-wider text-[#8B7168]">
@@ -899,7 +899,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                             Pastoral Pillar
                         </span>
                     </div>
-                    <div class="overflow-x-auto">
+                    <div class="table-responsive overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-[#F8EEEE]/60 border-b border-[#E8C7C5]/40 text-[11px] font-extrabold uppercase tracking-wider text-[#8B7168]">

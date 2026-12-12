@@ -142,7 +142,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     <div class="data-card-header">
                         <h3><i class="fas fa-list"></i> Evaluation History</h3>
                     </div>
-                    <div style="overflow-x: auto;">
+                    <div class="table-responsive overflow-x-auto" style="overflow-x: auto;">
                         <table>
                             <thead>
                                 <tr>

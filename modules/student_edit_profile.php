@@ -481,7 +481,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
                 <!-- SECTION 2: Official Academic Record (Read-Only) -->
                 <div class="bg-white rounded-3xl border border-[#E8C7C5]/50 shadow-lg p-6 sm:p-8">
-                    <div class="flex items-center justify-between pb-4 mb-5 border-b border-[#E8C7C5]/30">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-[#E8C7C5]/30">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-2xl bg-[#F8EEEE] text-[#59443F] border border-[#E8C7C5]/60 flex items-center justify-center shrink-0 shadow-xs">
                                 <i class="fa-solid fa-graduation-cap text-base text-[#D6A6A6]"></i>
@@ -491,7 +491,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                 <p class="text-xs text-[#8B7168] font-medium">Official seminary credentials managed by the Registrar.</p>
                             </div>
                         </div>
-                        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-[#F8EEEE] text-[#8B7168] border border-[#E8C7C5]/60">
+                        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-[#F8EEEE] text-[#8B7168] border border-[#E8C7C5]/60 self-start sm:self-auto shrink-0">
                             <i class="fa-solid fa-lock text-[10px]"></i> Verified Record
                         </span>
                     </div>
@@ -550,7 +550,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                    name="contact_number" 
                                    value="<?php echo htmlspecialchars($sep_first_non_empty([$profile['contact_number'] ?? '', $profile['contact'] ?? '', $student_static['contact_number'] ?? '', $applicant['contact'] ?? '']), ENT_QUOTES, 'UTF-8'); ?>"
                                    placeholder="e.g. 0917-123-4567"
-                                   class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
+                                   class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-base sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                    <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>>
                         </div>
 
@@ -564,7 +564,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                    name="email_address" 
                                    value="<?php echo htmlspecialchars($sep_first_non_empty([$profile['email_address'] ?? '', $profile['email'] ?? '', $student_static['email_address'] ?? '', $student_static['email'] ?? '']), ENT_QUOTES, 'UTF-8'); ?>"
                                    placeholder="seminarian@example.com"
-                                   class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
+                                   class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-base sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                    <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>>
                         </div>
 
@@ -578,7 +578,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                    name="guardian_name" 
                                    value="<?php echo htmlspecialchars($sep_first_non_empty([$profile['guardian_name'] ?? '', $student_static['guardian_name'] ?? '']), ENT_QUOTES, 'UTF-8'); ?>"
                                    placeholder="Full name of parent or guardian"
-                                   class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
+                                   class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-base sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                    <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>>
                         </div>
 
@@ -592,7 +592,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                    name="guardian_contact_number" 
                                    value="<?php echo htmlspecialchars($sep_first_non_empty([$profile['guardian_contact_number'] ?? '', $student_static['guardian_contact'] ?? '']), ENT_QUOTES, 'UTF-8'); ?>"
                                    placeholder="Guardian phone number"
-                                   class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
+                                   class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-base sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                    <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>>
                         </div>
                     </div>
@@ -647,7 +647,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                       name="permanent_address" 
                                       rows="2"
                                       placeholder="House/Street, Barangay, City/Municipality, Province"
-                                      class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
+                                      class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-base sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                       <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>><?php echo htmlspecialchars($val_perm_addr, ENT_QUOTES, 'UTF-8'); ?></textarea>
                         </div>
 
@@ -660,7 +660,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                       name="present_address" 
                                       rows="2"
                                       placeholder="Current boarding, parish, or local residence address (optional)"
-                                      class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
+                                      class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-base sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                       <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>><?php echo htmlspecialchars($val_present_addr, ENT_QUOTES, 'UTF-8'); ?></textarea>
                         </div>
 
@@ -674,7 +674,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                        id="religion" 
                                        name="religion" 
                                        value="<?php echo htmlspecialchars($sep_first_non_empty([$profile['religion'] ?? '', $student_static['religion'] ?? '', 'Roman Catholic']), ENT_QUOTES, 'UTF-8'); ?>"
-                                       class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
+                                       class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-base sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                        <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>>
                             </div>
 
@@ -688,7 +688,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                        name="parish_priest" 
                                        value="<?php echo htmlspecialchars($sep_first_non_empty([$profile['parish_priest'] ?? '', $student_static['parish_priest'] ?? '']), ENT_QUOTES, 'UTF-8'); ?>"
                                        placeholder="Rev. Fr. Name"
-                                       class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
+                                       class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-base sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                        <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>>
                             </div>
 
@@ -702,7 +702,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                        name="parish_chaplaincy" 
                                        value="<?php echo htmlspecialchars($sep_first_non_empty([$profile['parish_chaplaincy'] ?? '', $student_static['parish_chaplaincy'] ?? '']), ENT_QUOTES, 'UTF-8'); ?>"
                                        placeholder="Parish name"
-                                       class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-xs sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
+                                       class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/70 bg-[#F8EEEE]/40 focus:bg-white text-base sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition <?php echo $cooldown['is_active'] ? 'opacity-60 cursor-not-allowed' : ''; ?>"
                                        <?php echo $cooldown['is_active'] ? 'disabled' : ''; ?>>
                             </div>
                         </div>
@@ -779,7 +779,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                    minlength="3"
                                    maxlength="50"
                                    placeholder="Enter your username"
-                                   class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/80 bg-[#F8EEEE]/40 focus:bg-white text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition">
+                                   class="w-full px-4 py-3 rounded-2xl border border-[#E8C7C5]/80 bg-[#F8EEEE]/40 focus:bg-white text-base sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition">
                             <p class="text-[11px] font-medium text-[#8B7168] mt-1.5 mb-0">
                                 Must be 3–50 characters (letters, numbers, underscores, hyphens, or dots).
                             </p>
@@ -798,12 +798,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                            autocomplete="current-password"
                                            required
                                            placeholder="Enter your current password to confirm changes"
-                                           class="w-full px-4 py-3 pr-11 rounded-2xl border border-[#E8C7C5]/80 bg-[#F8EEEE]/40 focus:bg-white text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition">
+                                           class="w-full px-4 py-3 pr-12 rounded-2xl border border-[#E8C7C5]/80 bg-[#F8EEEE]/40 focus:bg-white text-base sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition">
                                     <button type="button"
                                             data-toggle-pw="current_password"
                                             aria-label="Toggle current password visibility"
-                                            class="absolute right-3 top-1/2 -translate-y-1/2 text-[#8B7168] hover:text-[#59443F] p-1 cursor-pointer bg-transparent border-0"
-                                            style="width:auto;margin:0;box-shadow:none;">
+                                            class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 inline-flex items-center justify-center text-[#8B7168] hover:text-[#59443F] cursor-pointer bg-transparent border-0"
+                                            style="margin:0;box-shadow:none;">
                                         <i class="fa-regular fa-eye text-sm"></i>
                                     </button>
                                 </div>
@@ -825,12 +825,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                                autocomplete="new-password"
                                                minlength="8"
                                                placeholder="Minimum 8 characters"
-                                               class="w-full px-4 py-3 pr-11 rounded-2xl border border-[#E8C7C5]/80 bg-[#F8EEEE]/40 focus:bg-white text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition">
+                                               class="w-full px-4 py-3 pr-12 rounded-2xl border border-[#E8C7C5]/80 bg-[#F8EEEE]/40 focus:bg-white text-base sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition">
                                         <button type="button"
                                                 data-toggle-pw="new_password"
                                                 aria-label="Toggle new password visibility"
-                                                class="absolute right-3 top-1/2 -translate-y-1/2 text-[#8B7168] hover:text-[#59443F] p-1 cursor-pointer bg-transparent border-0"
-                                                style="width:auto;margin:0;box-shadow:none;">
+                                                class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 inline-flex items-center justify-center text-[#8B7168] hover:text-[#59443F] cursor-pointer bg-transparent border-0"
+                                                style="margin:0;box-shadow:none;">
                                             <i class="fa-regular fa-eye text-sm"></i>
                                         </button>
                                     </div>
@@ -851,12 +851,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                                autocomplete="new-password"
                                                minlength="8"
                                                placeholder="Re-enter new password"
-                                               class="w-full px-4 py-3 pr-11 rounded-2xl border border-[#E8C7C5]/80 bg-[#F8EEEE]/40 focus:bg-white text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition">
+                                               class="w-full px-4 py-3 pr-12 rounded-2xl border border-[#E8C7C5]/80 bg-[#F8EEEE]/40 focus:bg-white text-base sm:text-sm font-semibold text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#D6A6A6] transition">
                                         <button type="button"
                                                 data-toggle-pw="confirm_password"
                                                 aria-label="Toggle confirm password visibility"
-                                                class="absolute right-3 top-1/2 -translate-y-1/2 text-[#8B7168] hover:text-[#59443F] p-1 cursor-pointer bg-transparent border-0"
-                                                style="width:auto;margin:0;box-shadow:none;">
+                                                class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 inline-flex items-center justify-center text-[#8B7168] hover:text-[#59443F] cursor-pointer bg-transparent border-0"
+                                                style="margin:0;box-shadow:none;">
                                             <i class="fa-regular fa-eye text-sm"></i>
                                         </button>
                                     </div>

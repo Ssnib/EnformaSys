@@ -339,7 +339,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     $raw_end = $subj['raw_end'] ?? '09:30 AM';
                     $raw_room = $subj['raw_room'] ?? 'St. Thomas Hall 201';
                 ?>
-                <div class="bg-white rounded-3xl border border-[#E8C7C5]/50 p-5 sm:p-6 shadow-soft hover:shadow-soft-lg hover:-translate-y-0.5 transition-all duration-300" data-card-code="<?php echo htmlspecialchars($code); ?>">
+                <div class="bg-white rounded-3xl border border-[#E8C7C5]/50 p-4 sm:p-6 shadow-soft hover:shadow-soft-lg hover:-translate-y-0.5 transition-all duration-300" data-card-code="<?php echo htmlspecialchars($code); ?>">
                     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
                         <!-- Subject Details Left Section -->
                         <div class="flex-1 min-w-0">
@@ -416,21 +416,21 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 <!-- EDIT SCHEDULE MODAL (Single-Subject Customizer)                           -->
 <!-- ========================================================================= -->
 <div id="editScheduleModal" data-global-modal="1" class="<?php echo htmlspecialchars(global_modal_overlay_classes('transition-opacity hidden'), ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true" role="dialog" aria-labelledby="editScheduleModalTitle">
-    <div class="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-xl border border-[#E8C7C5] shadow-2xl p-6 sm:p-7 flex flex-col">
+    <div class="global-modal-panel relative w-full max-w-[calc(100vw-24px)] sm:max-w-lg max-h-[90dvh] overflow-y-auto bg-white rounded-2xl border border-[#E8C7C5] shadow-2xl p-5 sm:p-7 flex flex-col">
         <!-- Modal Header -->
-        <div class="flex items-center justify-between pb-4 border-b border-[#E8C7C5]/40">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-[#F8EEEE] text-[#59443F] flex items-center justify-center border border-[#E8C7C5]/60 shadow-xs">
+        <div class="flex items-center justify-between gap-3 pb-4 border-b border-[#E8C7C5]/40">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-[#F8EEEE] text-[#59443F] flex items-center justify-center border border-[#E8C7C5]/60 shadow-xs shrink-0">
                     <i class="fa-solid fa-calendar-days text-[#D6A6A6]"></i>
                 </div>
-                <div>
-                    <h3 id="editScheduleModalTitle" class="font-heading font-extrabold text-base text-[#59443F] tracking-tight">
+                <div class="min-w-0">
+                    <h3 id="editScheduleModalTitle" class="font-heading font-extrabold text-base text-[#59443F] tracking-tight truncate">
                         Edit Subject Schedule
                     </h3>
                     <p class="text-xs text-[#8B7168] font-medium">Customize days, timing, and classroom for this subject</p>
                 </div>
             </div>
-            <button id="closeEditScheduleBtn" type="button" class="w-8 h-8 rounded-full bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] flex items-center justify-center transition cursor-pointer" aria-label="Close modal">
+            <button id="closeEditScheduleBtn" type="button" class="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Close modal">
                 <i class="fa-solid fa-xmark text-xs"></i>
             </button>
         </div>
@@ -462,7 +462,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         <label for="modalDays" class="block text-[10px] font-bold text-[#8B7168] uppercase tracking-wider mb-1">
                             Lecture Day(s)
                         </label>
-                        <input type="text" id="modalDays" name="schedules[0][days]" placeholder="e.g. MWF, TTH, Mon" class="w-full px-3.5 py-2 rounded-xl border border-[#E8C7C5] bg-[#F8EEEE]/30 text-[#59443F] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#D6A6A6]">
+                        <input type="text" id="modalDays" name="schedules[0][days]" placeholder="e.g. MWF, TTH, Mon" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8C7C5] bg-[#F8EEEE]/30 text-[#59443F] text-base sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#D6A6A6]">
                     </div>
 
                     <!-- Room Input -->
@@ -470,7 +470,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         <label for="modalRoom" class="block text-[10px] font-bold text-[#8B7168] uppercase tracking-wider mb-1">
                             Room / Hall
                         </label>
-                        <input type="text" id="modalRoom" name="schedules[0][room]" placeholder="e.g. St. Thomas Hall 201" class="w-full px-3.5 py-2 rounded-xl border border-[#E8C7C5] bg-[#F8EEEE]/30 text-[#59443F] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#D6A6A6]">
+                        <input type="text" id="modalRoom" name="schedules[0][room]" placeholder="e.g. St. Thomas Hall 201" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8C7C5] bg-[#F8EEEE]/30 text-[#59443F] text-base sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#D6A6A6]">
                     </div>
 
                     <!-- Start Time Input -->
@@ -478,7 +478,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         <label for="modalStartTime" class="block text-[10px] font-bold text-[#8B7168] uppercase tracking-wider mb-1">
                             Start Time
                         </label>
-                        <input type="text" id="modalStartTime" name="schedules[0][start_time]" placeholder="e.g. 08:00 AM" class="w-full px-3.5 py-2 rounded-xl border border-[#E8C7C5] bg-[#F8EEEE]/30 text-[#59443F] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#D6A6A6]">
+                        <input type="text" id="modalStartTime" name="schedules[0][start_time]" placeholder="e.g. 08:00 AM" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8C7C5] bg-[#F8EEEE]/30 text-[#59443F] text-base sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#D6A6A6]">
                     </div>
 
                     <!-- End Time Input -->
@@ -486,7 +486,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         <label for="modalEndTime" class="block text-[10px] font-bold text-[#8B7168] uppercase tracking-wider mb-1">
                             End Time
                         </label>
-                        <input type="text" id="modalEndTime" name="schedules[0][end_time]" placeholder="e.g. 09:30 AM" class="w-full px-3.5 py-2 rounded-xl border border-[#E8C7C5] bg-[#F8EEEE]/30 text-[#59443F] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#D6A6A6]">
+                        <input type="text" id="modalEndTime" name="schedules[0][end_time]" placeholder="e.g. 09:30 AM" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8C7C5] bg-[#F8EEEE]/30 text-[#59443F] text-base sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#D6A6A6]">
                     </div>
 
                     <!-- Assigned Teacher Input (Full-Width) -->
@@ -494,19 +494,19 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                         <label for="modalTeacher" class="block text-[10px] font-bold text-[#8B7168] uppercase tracking-wider mb-1">
                             Assigned Teacher
                         </label>
-                        <input type="text" id="modalTeacher" name="schedules[0][teacher]" maxlength="150" placeholder="TBA / Faculty" class="w-full px-3.5 py-2 rounded-xl border border-[#E8C7C5] bg-[#F8EEEE]/30 text-[#59443F] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#D6A6A6]">
+                        <input type="text" id="modalTeacher" name="schedules[0][teacher]" maxlength="150" placeholder="TBA / Faculty" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8C7C5] bg-[#F8EEEE]/30 text-[#59443F] text-base sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#D6A6A6]">
                     </div>
                 </div>
             </div>
 
             <!-- Modal Footer -->
-            <div class="mt-6 pt-4 border-t border-[#E8C7C5]/40 flex items-center justify-between gap-3">
+            <div class="mt-6 pt-4 border-t border-[#E8C7C5]/40 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                 <span id="scheduleSaveStatus" class="text-xs font-semibold text-[#8B7168]"></span>
-                <div class="flex items-center gap-2">
-                    <button id="cancelScheduleBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-[#8B7168] hover:bg-[#F8EEEE] transition cursor-pointer">
+                <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                    <button id="cancelScheduleBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold text-[#8B7168] hover:bg-[#F8EEEE] transition cursor-pointer min-h-[44px]">
                         Cancel
                     </button>
-                    <button id="saveScheduleBtn" type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#E8C7C5] hover:bg-[#D6A6A6] text-[#59443F] border border-[#D6A6A6]/60 shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                    <button id="saveScheduleBtn" type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#E8C7C5] hover:bg-[#D6A6A6] text-[#59443F] border border-[#D6A6A6]/60 shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px]">
                         <i class="fa-solid fa-floppy-disk text-xs"></i>
                         <span>Save Schedule</span>
                     </button>
@@ -520,23 +520,23 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 <!-- GOOGLE CALENDAR QUICK-ADD MODAL (Per-Subject 1-Tap & Batch Sync)          -->
 <!-- ========================================================================= -->
 <div id="myClassGoogleCalModal" data-global-modal="1" class="<?php echo htmlspecialchars(global_modal_overlay_classes('transition-opacity hidden'), ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true" role="dialog" aria-labelledby="myClassGoogleCalTitle">
-    <div class="relative w-full max-w-lg max-h-[88vh] overflow-hidden bg-white rounded-2xl border border-[#E8C7C5] shadow-2xl flex flex-col">
-        <div class="flex items-center justify-between px-6 py-4 border-b border-[#E8C7C5]/40 shrink-0">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-[#F8EEEE] text-[#59443F] flex items-center justify-center border border-[#E8C7C5]/60">
+    <div class="global-modal-panel relative w-full max-w-[calc(100vw-24px)] sm:max-w-lg max-h-[88dvh] overflow-hidden bg-white rounded-2xl border border-[#E8C7C5] shadow-2xl flex flex-col">
+        <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-[#E8C7C5]/40 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-[#F8EEEE] text-[#59443F] flex items-center justify-center border border-[#E8C7C5]/60 shrink-0">
                     <i class="fa-brands fa-google text-sm" aria-hidden="true"></i>
                 </div>
-                <div>
-                    <h3 id="myClassGoogleCalTitle" class="font-heading font-extrabold text-sm sm:text-base text-[#59443F]">Sync Classes to Google Calendar</h3>
+                <div class="min-w-0">
+                    <h3 id="myClassGoogleCalTitle" class="font-heading font-extrabold text-sm sm:text-base text-[#59443F] truncate">Sync Classes to Google Calendar</h3>
                     <p class="text-[11px] text-[#8B7168] font-medium">Pick any subject for weekly recurring reminders, or open all at once</p>
                 </div>
             </div>
-            <button type="button" id="closeMyClassGoogleCalBtn" class="w-8 h-8 rounded-full bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] flex items-center justify-center transition cursor-pointer" aria-label="Close modal">
+            <button type="button" id="closeMyClassGoogleCalBtn" class="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-[#F8EEEE] hover:bg-[#E8C7C5] text-[#59443F] flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Close modal">
                 <i class="fa-solid fa-xmark text-xs"></i>
             </button>
         </div>
 
-        <div class="p-5 overflow-y-auto space-y-2.5 flex-1">
+        <div class="modal-body p-4 sm:p-5 overflow-y-auto space-y-2.5 flex-1">
             <?php if (empty($enrolled_subjects)): ?>
                 <div class="p-6 text-center rounded-2xl bg-[#F8EEEE]/50 border border-[#E8C7C5]/40 text-xs text-[#8B7168] font-semibold">
                     No enrolled subjects found for <?php echo htmlspecialchars($filter_ay . ' (' . $filter_sem . ' Sem)'); ?>.

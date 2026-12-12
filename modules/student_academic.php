@@ -467,12 +467,12 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                                         <label for="request_message" class="block text-xs font-bold text-[#8B7168] uppercase tracking-wider mb-1.5">
                                             Reason or Note <span class="font-normal normal-case text-[#8B7168]/70">(Optional)</span>
                                         </label>
-                                        <input type="text" id="request_message" name="request_message" placeholder="e.g. Need to review Philosophy grades for thesis prerequisite" class="w-full px-4 py-2.5 rounded-2xl border border-[#E8C7C5] bg-[#F8EEEE]/30 text-xs text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#59443F]/20 focus:border-[#59443F]">
+                                        <input type="text" id="request_message" name="request_message" placeholder="e.g. Need to review Philosophy grades for thesis prerequisite" class="w-full px-4 py-2.5 rounded-2xl border border-[#E8C7C5] bg-[#F8EEEE]/30 text-base sm:text-xs text-[#59443F] focus:outline-none focus:ring-2 focus:ring-[#59443F]/20 focus:border-[#59443F]">
                                     </div>
 
                                     <!-- Submit Action -->
                                     <div class="pt-1 flex items-center justify-end">
-                                        <button type="submit" name="request_access" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-[#59443F] hover:bg-[#8B7168] text-white shadow-soft transition-all duration-200 cursor-pointer">
+                                        <button type="submit" name="request_access" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-[#59443F] hover:bg-[#8B7168] text-white shadow-soft transition-all duration-200 cursor-pointer min-h-[44px]">
                                             <i class="fa-solid fa-paper-plane text-[#E8C7C5]"></i>
                                             <span>Request Grade Access (<?php echo htmlspecialchars($filter_semester); ?> Semester)</span>
                                         </button>
@@ -486,9 +486,9 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
 
             <!-- Enrolled Semester Subjects & Grades Card -->
             <div class="bg-white rounded-2xl border border-[#E8C7C5]/50 shadow-soft overflow-hidden">
-                <div class="px-6 py-5 border-b border-[#E8C7C5]/30 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-white to-[#F8EEEE]/30">
+                <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-[#E8C7C5]/30 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-white to-[#F8EEEE]/30">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-[#F8EEEE] text-[#59443F] flex items-center justify-center text-base border border-[#E8C7C5]/60 shadow-xs">
+                        <div class="w-10 h-10 rounded-xl bg-[#F8EEEE] text-[#59443F] flex items-center justify-center text-base border border-[#E8C7C5]/60 shadow-xs shrink-0">
                             <i class="fa-solid fa-book-bookmark text-[#8B7168]"></i>
                         </div>
                         <div>
@@ -500,20 +500,20 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     </div>
 
                     <!-- Filter Form -->
-                    <form method="get" class="flex flex-wrap items-center gap-2 m-0 p-0">
-                        <select name="academic_year" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F8EEEE] border border-[#E8C7C5]/70 text-[#59443F] focus:outline-none focus:ring-1 focus:ring-[#8B7168]">
+                    <form method="get" class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full md:w-auto m-0 p-0">
+                        <select name="academic_year" class="w-full sm:w-auto px-3 py-2 rounded-xl text-base sm:text-xs font-semibold bg-[#F8EEEE] border border-[#E8C7C5]/70 text-[#59443F] focus:outline-none focus:ring-1 focus:ring-[#8B7168] min-h-[44px]">
                             <?php foreach ($ay_options as $ay) { ?>
                                 <option value="<?php echo htmlspecialchars($ay); ?>" <?php echo $ay === $filter_academic_year ? 'selected' : ''; ?>>
                                     <?php echo htmlspecialchars($ay); ?>
                                 </option>
                             <?php } ?>
                         </select>
-                        <select name="semester" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F8EEEE] border border-[#E8C7C5]/70 text-[#59443F] focus:outline-none focus:ring-1 focus:ring-[#8B7168]">
+                        <select name="semester" class="w-full sm:w-auto px-3 py-2 rounded-xl text-base sm:text-xs font-semibold bg-[#F8EEEE] border border-[#E8C7C5]/70 text-[#59443F] focus:outline-none focus:ring-1 focus:ring-[#8B7168] min-h-[44px]">
                             <?php foreach (['1st','2nd','Summer'] as $s) { ?>
                                 <option value="<?php echo $s; ?>" <?php echo $s === $filter_semester ? 'selected' : ''; ?>><?php echo $s; ?> Sem</option>
                             <?php } ?>
                         </select>
-                        <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#59443F] hover:bg-[#8B7168] text-white shadow-xs transition cursor-pointer">
+                        <button type="submit" class="col-span-2 sm:w-auto px-4 py-2 rounded-xl text-xs font-bold bg-[#59443F] hover:bg-[#8B7168] text-white shadow-xs transition cursor-pointer min-h-[44px]">
                             <i class="fa-solid fa-filter text-[10px] mr-1"></i> Filter
                         </button>
                     </form>
@@ -661,7 +661,7 @@ require_once __DIR__ . '/../includes/layout_app_start.php';
                     </div>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div class="table-responsive overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-[#F8EEEE]/60 border-b border-[#E8C7C5]/40 text-[11px] font-extrabold uppercase tracking-wider text-[#8B7168]">
