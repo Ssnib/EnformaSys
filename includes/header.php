@@ -142,7 +142,7 @@ if ($selected_header_ay !== '' && !in_array($selected_header_ay, $header_ay_list
                    autocomplete="off">
             <kbd class="hidden sm:inline-flex absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#7b6158] bg-white px-1.5 py-0.5 rounded-full border border-[#5c3a31]/12 shadow-2xs pointer-events-none">/</kbd>
             <div id="topbarSearchResults"
-                 class="topbar-search-results hidden absolute left-0 right-0 top-full mt-2 rounded-2xl border shadow-2xl overflow-hidden z-[120]"
+                 class="topbar-search-results hidden absolute left-0 right-0 top-full mt-2 rounded-2xl border shadow-2xl overflow-hidden z-[160]"
                  role="listbox"
                  aria-label="Search results"></div>
         </div>

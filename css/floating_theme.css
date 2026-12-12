@@ -2443,11 +2443,35 @@ html[data-theme="dark"] #assignTeacherModal input::placeholder {
 }
 
 /* Global Top Search Bar & Frosted Results Dropdown (Light & Dark Mode) */
+#appShell > header.topbar,
+#headerSearchWrap,
+#topbarSearchContainer {
+    overflow: visible !important;
+}
+#appShell > header.topbar {
+    z-index: 60 !important;
+}
+#headerSearchWrap {
+    z-index: 70 !important;
+}
 .topbar-search-results {
-    background: rgba(255, 255, 255, 0.96);
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    z-index: 160;
+    border-radius: 1rem;
+    border: 1px solid var(--border-hairline, rgba(92, 58, 49, 0.14));
+    background: var(--surface-card, rgba(255, 255, 255, 0.97));
+    box-shadow: 0 20px 44px -10px rgba(45, 27, 22, 0.22);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border-color: rgba(92, 58, 49, 0.14);
+}
+.topbar-search-results:not(.hidden) {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
 }
 .topbar-search-category {
     color: #8B7168;

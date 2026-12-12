@@ -146,11 +146,12 @@
   }
 
   const topbarSearchContainer = document.getElementById('topbarSearchContainer');
-  const topbarSearchResults = document.getElementById('topbarSearchResults');
+  const topbarSearchResults = document.getElementById('topbarSearchResults') || document.getElementById('globalSearchResults');
   if (topbarSearchInput && topbarSearchResults) {
     let gsTimer = null;
     let gsAbort = null;
     let gsActiveIdx = -1;
+    let gsLastQuery = '';
 
     const escapeHtml = (str) => String(str || '')
       .replace(/&/g, '&amp;')
@@ -207,7 +208,7 @@
         renderSearchState(
           `<div class="topbar-search-empty px-4 py-5 text-center text-xs font-medium">
              <i class="fa-solid fa-magnifying-glass-minus mb-1.5 text-sm opacity-60 block"></i>
-             No matching records or pages found for <strong>"${escapeHtml(q)}"</strong>.
+             No matching records found for <strong>"${escapeHtml(q)}"</strong>.
            </div>`
         );
         gsActiveIdx = -1;
@@ -245,7 +246,8 @@
 
     const runGlobalSearch = (rawQuery) => {
       const q = String(rawQuery || '').trim();
-      if (q.length < 2) {
+      gsLastQuery = q;
+      if (q.length < 1) {
         if (gsAbort) gsAbort.abort();
         closeTopbarSearch();
         return;
@@ -266,39 +268,74 @@
 
       fetch(url, {
         method: 'GET',
-        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+        credentials: 'same-origin',
         signal: gsAbort.signal
       })
-        .then((r) => r.json())
-        .then((data) => {
-          if (!data || !data.ok) {
-            closeTopbarSearch();
-            return;
+        .then(async (r) => {
+          const text = await r.text();
+          let data = null;
+          try {
+            data = JSON.parse(text);
+          } catch (parseErr) {
+            throw new Error('Invalid JSON response from global search (' + r.status + ')');
           }
+          if (!r.ok || !data || (!data.ok && data.status !== 'ok')) {
+            throw new Error((data && data.error) ? data.error : ('Search HTTP ' + r.status));
+          }
+          return data;
+        })
+        .then((data) => {
+          if (String(topbarSearchInput.value || '').trim() !== q) return;
           renderSearchResults(data.results || [], q);
         })
         .catch((err) => {
           if (err && err.name === 'AbortError') return;
-          closeTopbarSearch();
+          console.error('[EnformaSys Global Search]', err);
+          renderSearchState(
+            `<div class="topbar-search-empty px-4 py-4 text-center text-xs font-medium">
+               <i class="fa-solid fa-triangle-exclamation mb-1 text-sm opacity-70 block"></i>
+               Search temporarily unavailable. Please try again.
+             </div>`
+          );
         });
     };
 
-    topbarSearchInput.addEventListener('input', (e) => {
+    const scheduleGlobalSearch = (val) => {
       clearTimeout(gsTimer);
-      const val = e.target.value;
-      if (String(val || '').trim().length < 2) {
+      const q = String(val || '').trim();
+      if (q.length < 1) {
+        gsLastQuery = '';
         if (gsAbort) gsAbort.abort();
         closeTopbarSearch();
         return;
       }
-      gsTimer = setTimeout(() => runGlobalSearch(val), 220);
+      gsTimer = setTimeout(() => runGlobalSearch(q), 200);
+    };
+
+    topbarSearchInput.addEventListener('input', (e) => {
+      scheduleGlobalSearch(e.target.value);
+    });
+
+    topbarSearchInput.addEventListener('keyup', (e) => {
+      if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) {
+        return;
+      }
+      const q = String(topbarSearchInput.value || '').trim();
+      if (q !== gsLastQuery) {
+        scheduleGlobalSearch(q);
+      }
     });
 
     topbarSearchInput.addEventListener('focus', () => {
       const val = String(topbarSearchInput.value || '').trim();
-      if (val.length >= 2 && topbarSearchResults.innerHTML.trim() !== '') {
-        topbarSearchResults.classList.remove('hidden');
-        topbarSearchInput.setAttribute('aria-expanded', 'true');
+      if (val.length >= 1) {
+        if (topbarSearchResults.innerHTML.trim() !== '' && val === gsLastQuery) {
+          topbarSearchResults.classList.remove('hidden');
+          topbarSearchInput.setAttribute('aria-expanded', 'true');
+        } else {
+          runGlobalSearch(val);
+        }
       }
     });
 
@@ -306,7 +343,7 @@
       const items = getSearchItems();
       const isOpen = !topbarSearchResults.classList.contains('hidden');
       if (e.key === 'ArrowDown') {
-        if (!isOpen && String(topbarSearchInput.value || '').trim().length >= 2) {
+        if (!isOpen && String(topbarSearchInput.value || '').trim().length >= 1) {
           e.preventDefault();
           runGlobalSearch(topbarSearchInput.value);
           return;
@@ -327,6 +364,9 @@
           if (chosen && chosen.href) {
             window.location.href = chosen.href;
           }
+        } else if (String(topbarSearchInput.value || '').trim().length >= 1) {
+          e.preventDefault();
+          runGlobalSearch(topbarSearchInput.value);
         }
       } else if (e.key === 'Escape') {
         if (isOpen || topbarSearchInput.value !== '') {
@@ -338,7 +378,8 @@
     });
 
     document.addEventListener('click', (e) => {
-      if (topbarSearchContainer && !topbarSearchContainer.contains(e.target) && e.target !== mobileSearchToggle) {
+      const clickedToggle = mobileSearchToggle && (e.target === mobileSearchToggle || mobileSearchToggle.contains(e.target));
+      if (topbarSearchContainer && !topbarSearchContainer.contains(e.target) && !clickedToggle) {
         closeTopbarSearch();
       }
     });

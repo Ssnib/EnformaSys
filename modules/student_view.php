@@ -522,13 +522,13 @@ enformasys_render_head_meta([
             <main class="w-full space-y-6">
 
                 <!-- Global Search Bar (Student Portal Dashboard) -->
-                <div id="headerSearchWrap" class="hidden lg:flex w-full items-center justify-between gap-3 relative z-50">
+                <div id="headerSearchWrap" class="hidden lg:flex w-full items-center justify-between gap-3 relative z-[70]">
                     <div id="topbarSearchContainer" class="relative w-full">
                         <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-xs text-[#7b6158] pointer-events-none"></i>
                         <input type="text"
                                id="topbarSearch"
                                name="q"
-                               data-ajax-url="../modules/ajax.php"
+                               data-ajax-url="<?php echo htmlspecialchars(capstone_url('modules/ajax.php'), ENT_QUOTES, 'UTF-8'); ?>"
                                placeholder="Search courses, schedules, events, pages..."
                                class="w-full h-10 pl-10 pr-10 py-2 rounded-full bg-white/95 text-xs font-semibold text-[#3f2822] border border-[#5c3a31]/12 placeholder-[#7b6158]/70 focus:outline-none focus:border-[#5c3a31] focus:ring-[3px] focus:ring-[#5c3a31]/15 focus:bg-white transition-all shadow-soft"
                                role="combobox"
@@ -538,7 +538,7 @@ enformasys_render_head_meta([
                                autocomplete="off">
                         <kbd class="hidden sm:inline-flex absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#7b6158] bg-[#F8EEEE] px-1.5 py-0.5 rounded-full border border-[#5c3a31]/12 shadow-2xs pointer-events-none">/</kbd>
                         <div id="topbarSearchResults"
-                             class="topbar-search-results hidden absolute left-0 right-0 top-full mt-2 rounded-2xl border shadow-2xl overflow-hidden z-[120]"
+                             class="topbar-search-results hidden absolute left-0 right-0 top-full mt-2 rounded-2xl border shadow-2xl overflow-hidden z-[160]"
                              role="listbox"
                              aria-label="Search results"></div>
                     </div>
@@ -1397,7 +1397,7 @@ enformasys_render_head_meta([
         };
     })();
     </script>
-    <script defer src="../assets/app_layout.js?v=<?php echo (int)@filemtime(__DIR__ . '/../assets/app_layout.js'); ?>"></script>
+    <script defer src="<?php echo htmlspecialchars(capstone_url('assets/app_layout.js'), ENT_QUOTES, 'UTF-8'); ?>?v=<?php echo (int)@filemtime(__DIR__ . '/../assets/app_layout.js'); ?>"></script>
 <?php require __DIR__ . '/../includes/live_css_watcher.php'; ?>
 </body>
 </html>
