@@ -93,7 +93,7 @@ enformasys_render_head_meta([
     <!-- ========================================================================= -->
     <!-- FLOATING SIDEBAR CONTAINER                                                -->
     <!-- ========================================================================= -->
-    <aside id="sidebar" class="-translate-x-full fixed z-[1050] lg:z-40 flex flex-col transition-all duration-300 inset-y-0 left-0 h-[100dvh] w-72 bg-white text-[#59443F] shadow-xl border-r border-gray-200/80 lg:translate-x-0 lg:fixed lg:top-0 lg:bottom-0 lg:left-0 lg:m-4 lg:h-[calc(100vh-2rem)] lg:w-64 lg:rounded-2xl lg:border lg:border-gray-200/80 lg:bg-white lg:shadow-sm overflow-hidden">
+    <aside id="sidebar" class="-translate-x-full fixed z-[1050] lg:z-[80] flex flex-col transition-all duration-300 inset-y-0 left-0 h-[100dvh] w-72 bg-white text-[#59443F] shadow-xl border-r border-gray-200/80 lg:translate-x-0 lg:fixed lg:top-0 lg:bottom-0 lg:left-0 lg:m-4 lg:h-[calc(100vh-2rem)] lg:w-64 lg:rounded-2xl lg:border lg:border-gray-200/80 lg:bg-white lg:shadow-sm overflow-hidden">
         
         <!-- Logo & Brand Header -->
         <div class="flex items-center gap-3 px-4 py-3.5 border-b border-gray-100 shrink-0 bg-white">

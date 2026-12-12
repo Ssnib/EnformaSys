@@ -1,4 +1,5 @@
 (() => {
+  // 1. Sidebar Drawer, Collapse & Accordion Submenus (runs cleanly whenever #sidebar exists)
   const sidebar = document.getElementById('sidebar');
   const backdrop = document.getElementById('sidebarBackdrop');
   const shell = document.getElementById('appShell');
@@ -6,61 +7,144 @@
   const closeBtn = document.getElementById('closeSidebar');
   const collapseBtn = document.getElementById('toggleSidebarCollapse');
 
-  if (!sidebar || !backdrop || !shell) return;
+  if (sidebar) {
+    const textEls = Array.from(document.querySelectorAll('.sidebar-text'));
 
-  const textEls = Array.from(document.querySelectorAll('.sidebar-text'));
+    const open = () => {
+      sidebar.classList.remove('-translate-x-full');
+      if (backdrop) {
+        backdrop.classList.remove('hidden');
+        backdrop.setAttribute('aria-hidden', 'false');
+      }
+      document.body.classList.add('overflow-hidden', 'lg:overflow-auto');
+      if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    };
 
-  const open = () => {
-    sidebar.classList.remove('-translate-x-full');
-    backdrop.classList.remove('hidden');
-    document.body.classList.add('overflow-hidden', 'lg:overflow-auto');
-    if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
-    if (closeBtn) closeBtn.focus({ preventScroll: true });
-  };
+    const close = () => {
+      sidebar.classList.add('-translate-x-full');
+      if (backdrop) {
+        backdrop.classList.add('hidden');
+        backdrop.setAttribute('aria-hidden', 'true');
+      }
+      document.body.classList.remove('overflow-hidden', 'lg:overflow-auto');
+      if (openBtn) {
+        openBtn.setAttribute('aria-expanded', 'false');
+      }
+    };
 
-  const close = () => {
-    sidebar.classList.add('-translate-x-full');
-    backdrop.classList.add('hidden');
-    document.body.classList.remove('overflow-hidden', 'lg:overflow-auto');
-    if (openBtn) {
-      openBtn.setAttribute('aria-expanded', 'false');
+    const setCollapsed = (collapsed) => {
+      if (collapsed) {
+        sidebar.classList.add('lg:w-20');
+        sidebar.classList.remove('lg:w-64');
+        if (shell) {
+          shell.classList.add('lg:pl-20');
+          shell.classList.remove('lg:pl-64');
+        }
+        textEls.forEach((el) => el.classList.add('hidden'));
+        localStorage.setItem('capstone_sidebar_collapsed', '1');
+      } else {
+        sidebar.classList.add('lg:w-64');
+        sidebar.classList.remove('lg:w-20');
+        if (shell) {
+          shell.classList.add('lg:pl-64');
+          shell.classList.remove('lg:pl-20');
+        }
+        textEls.forEach((el) => el.classList.remove('hidden'));
+        localStorage.setItem('capstone_sidebar_collapsed', '0');
+      }
+    };
+
+    const collapsedSaved = localStorage.getItem('capstone_sidebar_collapsed');
+    if (collapsedSaved === '1' && collapseBtn) {
+      setCollapsed(true);
     }
-  };
 
-  const setCollapsed = (collapsed) => {
-    if (collapsed) {
-      sidebar.classList.add('lg:w-20');
-      sidebar.classList.remove('lg:w-64');
-      shell.classList.add('lg:pl-20');
-      shell.classList.remove('lg:pl-64');
-      textEls.forEach((el) => el.classList.add('hidden'));
-      localStorage.setItem('capstone_sidebar_collapsed', '1');
-    } else {
-      sidebar.classList.add('lg:w-64');
-      sidebar.classList.remove('lg:w-20');
-      shell.classList.add('lg:pl-64');
-      shell.classList.remove('lg:pl-20');
-      textEls.forEach((el) => el.classList.remove('hidden'));
-      localStorage.setItem('capstone_sidebar_collapsed', '0');
+    if (openBtn) openBtn.addEventListener('click', open);
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    if (backdrop) backdrop.addEventListener('click', close);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        close();
+        if (openBtn) openBtn.focus({ preventScroll: true });
+      }
+    });
+
+    if (collapseBtn) {
+      collapseBtn.addEventListener('click', () => {
+        const isCollapsed = sidebar.classList.contains('lg:w-20');
+        setCollapsed(!isCollapsed);
+      });
     }
-  };
 
-  const collapsedSaved = localStorage.getItem('capstone_sidebar_collapsed');
-  if (collapsedSaved === '1' && collapseBtn) {
-    setCollapsed(true);
+    // Sidebar collapsible accordion dropdown menus (delegated on #sidebar so clicks never miss)
+    sidebar.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('.sidebar-dropdown-toggle') : null;
+      if (!btn || !sidebar.contains(btn)) return;
+
+      e.preventDefault();
+      if (sidebar.classList.contains('lg:w-20')) {
+        setCollapsed(false);
+      }
+
+      const allToggles = sidebar.querySelectorAll('.sidebar-dropdown-toggle');
+      const group = btn.closest('.sidebar-dropdown-group');
+      const menu = group ? group.querySelector('.sidebar-dropdown-menu') : btn.nextElementSibling;
+      const chevron = btn.querySelector('.fa-chevron-down');
+      const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+
+      allToggles.forEach((otherBtn) => {
+        if (otherBtn !== btn) {
+          otherBtn.setAttribute('aria-expanded', 'false');
+          const otherGroup = otherBtn.closest('.sidebar-dropdown-group');
+          const otherMenu = otherGroup ? otherGroup.querySelector('.sidebar-dropdown-menu') : otherBtn.nextElementSibling;
+          const otherChevron = otherBtn.querySelector('.fa-chevron-down');
+          if (otherMenu) otherMenu.classList.remove('open');
+          if (otherChevron) {
+            otherChevron.classList.remove('rotate-180', 'text-[#59443F]');
+            otherChevron.classList.add('text-[#8B7168]');
+          }
+        }
+      });
+
+      if (isExpanded) {
+        btn.setAttribute('aria-expanded', 'false');
+        if (menu) menu.classList.remove('open');
+        if (chevron) {
+          chevron.classList.remove('rotate-180', 'text-[#59443F]');
+          chevron.classList.add('text-[#8B7168]');
+        }
+      } else {
+        btn.setAttribute('aria-expanded', 'true');
+        if (menu) menu.classList.add('open');
+        if (chevron) {
+          chevron.classList.add('rotate-180', 'text-[#59443F]');
+          chevron.classList.remove('text-[#8B7168]');
+        }
+      }
+    });
   }
 
-  if (openBtn) openBtn.addEventListener('click', open);
-  if (closeBtn) closeBtn.addEventListener('click', close);
-  backdrop.addEventListener('click', close);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
-      close();
-      if (openBtn) openBtn.focus({ preventScroll: true });
-    }
-  });
+  // 2. Mobile Compact Search Bar Toggle (< 1024px) & Global Top Header Live Search (#topbarSearch)
+  const mobileSearchToggle = document.getElementById('mobileSearchToggle');
+  const headerSearchWrap = document.getElementById('headerSearchWrap');
+  const topbarSearchInput = document.getElementById('topbarSearch');
+  if (mobileSearchToggle && headerSearchWrap) {
+    mobileSearchToggle.addEventListener('click', () => {
+      const isHidden = headerSearchWrap.classList.contains('hidden');
+      if (isHidden) {
+        headerSearchWrap.classList.remove('hidden');
+        headerSearchWrap.classList.add('flex');
+        mobileSearchToggle.setAttribute('aria-expanded', 'true');
+        if (topbarSearchInput) topbarSearchInput.focus();
+      } else {
+        headerSearchWrap.classList.add('hidden');
+        headerSearchWrap.classList.remove('flex');
+        mobileSearchToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
 
-  // Global Top Header Live Search (#topbarSearch) with Keyboard Navigation & Role-Scoped Lookup
   const topbarSearchContainer = document.getElementById('topbarSearchContainer');
   const topbarSearchResults = document.getElementById('topbarSearchResults');
   if (topbarSearchInput && topbarSearchResults) {
@@ -259,62 +343,6 @@
       }
     });
   }
-
-  if (collapseBtn) {
-    collapseBtn.addEventListener('click', () => {
-      const isCollapsed = sidebar.classList.contains('lg:w-20');
-      setCollapsed(!isCollapsed);
-    });
-  }
-
-  // Sidebar collapsible accordion dropdown menus
-  const dropdownToggles = document.querySelectorAll('.sidebar-dropdown-toggle');
-  dropdownToggles.forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const isCollapsed = sidebar.classList.contains('lg:w-20');
-      if (isCollapsed) {
-        // Expand sidebar first if clicking a dropdown while collapsed
-        setCollapsed(false);
-      }
-      
-      const group = btn.closest('.sidebar-dropdown-group');
-      const menu = group ? group.querySelector('.sidebar-dropdown-menu') : btn.nextElementSibling;
-      const chevron = btn.querySelector('.fa-chevron-down');
-      const isExpanded = btn.getAttribute('aria-expanded') === 'true';
-      
-      // Close other dropdowns for clean accordion behavior
-      dropdownToggles.forEach((otherBtn) => {
-        if (otherBtn !== btn) {
-          otherBtn.setAttribute('aria-expanded', 'false');
-          const otherGroup = otherBtn.closest('.sidebar-dropdown-group');
-          const otherMenu = otherGroup ? otherGroup.querySelector('.sidebar-dropdown-menu') : otherBtn.nextElementSibling;
-          const otherChevron = otherBtn.querySelector('.fa-chevron-down');
-          if (otherMenu) otherMenu.classList.remove('open');
-          if (otherChevron) {
-            otherChevron.classList.remove('rotate-180', 'text-[#59443F]');
-            otherChevron.classList.add('text-[#8B7168]');
-          }
-        }
-      });
-      
-      if (isExpanded) {
-        btn.setAttribute('aria-expanded', 'false');
-        if (menu) menu.classList.remove('open');
-        if (chevron) {
-          chevron.classList.remove('rotate-180', 'text-[#59443F]');
-          chevron.classList.add('text-[#8B7168]');
-        }
-      } else {
-        btn.setAttribute('aria-expanded', 'true');
-        if (menu) menu.classList.add('open');
-        if (chevron) {
-          chevron.classList.add('rotate-180', 'text-[#59443F]');
-          chevron.classList.remove('text-[#8B7168]');
-        }
-      }
-    });
-  });
 
   // =========================================================================
   // Zero-Click Filter Auto-Submission
